@@ -1,0 +1,13 @@
+[package]
+name = "our-safety"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = ["std", "serde"]
+std = ["serde?/std"]
+serde = ["dep:serde"]
+
+[dependencies]
+serde = { version = "1.0", default-features = false, features = ["derive"], optional = true }

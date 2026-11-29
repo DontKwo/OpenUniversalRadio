@@ -1,0 +1,14 @@
+id: "listen_wwv_time"
+title: "WWV 10 MHz Time and Clock Calibration"
+category: "utility"
+direction: "rx"
+center_hz: 10000000
+search_min_hz: 9995000
+search_max_hz: 10005000
+mode: "AM"
+bandwidth_hz: 10000
+decoder: "ppm_cal"
+recommended_antenna: "ant_efhw_wire"
+recommended_filter: "flt_hf_vhf_lpf_bank"
+summary: "Monitor NIST WWV standard frequency carrier at 10.000 MHz to measure SDR oscillator ppm offset."
+why_text: "Comparing the received 10 MHz carrier bin against exact 10,000,000 Hz calibrates SDR clock error in parts per million."

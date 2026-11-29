@@ -1,0 +1,417 @@
+{
+  "run_id": "playwright_e2e_real_daemon",
+  "framework": "web",
+  "interactions": [
+    {
+      "control_id": "home.quick_explore",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 1
+    },
+    {
+      "control_id": "topbar.complexity",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 2
+    },
+    {
+      "control_id": "nav.explore",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 3
+    },
+    {
+      "control_id": "explore.palette_select",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 4
+    },
+    {
+      "control_id": "explore.tune_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 5
+    },
+    {
+      "control_id": "explore.rewind_save",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 6
+    },
+    {
+      "control_id": "nav.listen",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 7
+    },
+    {
+      "control_id": "nav.lookup",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 8
+    },
+    {
+      "control_id": "nav.library",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 9
+    },
+    {
+      "control_id": "nav.maps",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 10
+    },
+    {
+      "control_id": "nav.engineering",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 11
+    },
+    {
+      "control_id": "nav.learn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 12
+    },
+    {
+      "control_id": "nav.alerts",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 13
+    },
+    {
+      "control_id": "nav.settings",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 14
+    },
+    {
+      "control_id": "nav.engineering",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 15
+    },
+    {
+      "control_id": "eng.exp_calc",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 16
+    },
+    {
+      "control_id": "eng.link_calc",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 17
+    },
+    {
+      "control_id": "eng.pwr_calc",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 18
+    },
+    {
+      "control_id": "eng.twin_run",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 19
+    },
+    {
+      "control_id": "topbar.selftest",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 20
+    },
+    {
+      "control_id": "selftest.rerun",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 21
+    },
+    {
+      "control_id": "selftest.close",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 22
+    },
+    {
+      "control_id": "topbar.why",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 23
+    },
+    {
+      "control_id": "why.close",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 24
+    },
+    {
+      "control_id": "nav.settings",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 25
+    },
+    {
+      "control_id": "settings.theme_modern_light",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 26
+    },
+    {
+      "control_id": "settings.theme_high_contrast",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 27
+    },
+    {
+      "control_id": "settings.theme_retro_dial",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 28
+    },
+    {
+      "control_id": "settings.theme_dark_tactical",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 29
+    },
+    {
+      "control_id": "settings.theme_large_print",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 30
+    },
+    {
+      "control_id": "settings.theme_modern_dark",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 31
+    },
+    {
+      "control_id": "nav.home",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 32
+    },
+    {
+      "control_id": "nav.sidebar_home",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 33
+    },
+    {
+      "control_id": "nav.transmit",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 34
+    },
+    {
+      "control_id": "tx.preset_1215",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 35
+    },
+    {
+      "control_id": "tx.preset_2m",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 36
+    },
+    {
+      "control_id": "tx.lpf_checkbox",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 37
+    },
+    {
+      "control_id": "tx.preflight_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 38
+    },
+    {
+      "control_id": "tx.arm_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 39
+    },
+    {
+      "control_id": "tx.key_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 40
+    },
+    {
+      "control_id": "topbar.godmode",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 41
+    },
+    {
+      "control_id": "godmode.fault_swr",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 42
+    },
+    {
+      "control_id": "godmode.fault_clear",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 43
+    },
+    {
+      "control_id": "godmode.close",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 44
+    },
+    {
+      "control_id": "tx.reset_fault_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 45
+    },
+    {
+      "control_id": "skin.portable",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 46
+    },
+    {
+      "control_id": "home.tile_explore",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 47
+    },
+    {
+      "control_id": "bezel.vfo_up",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 48
+    },
+    {
+      "control_id": "skin.mobile",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 49
+    },
+    {
+      "control_id": "mobile.nav_listen",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 50
+    },
+    {
+      "control_id": "mobile.nav_home",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 51
+    },
+    {
+      "control_id": "nav.settings",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 52
+    },
+    {
+      "control_id": "settings.fw_dryrun_full_x86_64",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 53
+    },
+    {
+      "control_id": "settings.wb_prompt",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 54
+    },
+    {
+      "control_id": "settings.wb_generate",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 55
+    },
+    {
+      "control_id": "settings.wb_approve",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "sequence_number": 56
+    }
+  ],
+  "cases": [
+    {
+      "name": "desktop_all_tiles_waterfall_themes",
+      "status": "passed"
+    },
+    {
+      "name": "transmit_hardfloor_safety_interlock",
+      "status": "passed"
+    },
+    {
+      "name": "portable_bezel_800x480_and_mobile_360px",
+      "status": "passed"
+    },
+    {
+      "name": "workbench_and_firmware_dryrun",
+      "status": "passed"
+    }
+  ],
+  "layout_findings": []
+}

@@ -1,0 +1,42 @@
+[package]
+name = "our-daemon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = ["full"]
+full = ["our-transmit/full"]
+ham = ["our-transmit/ham"]
+strict = ["our-transmit/strict"]
+receive-only = ["our-transmit/receive-only"]
+classroom = ["our-transmit/classroom"]
+kiosk = ["our-transmit/kiosk"]
+tethered = ["our-transmit/tethered"]
+simulator = ["our-transmit/simulator"]
+
+[dependencies]
+anyhow.workspace = true
+axum.workspace = true
+base64.workspace = true
+clap.workspace = true
+hyper.workspace = true
+hyper-util.workspace = true
+our-contracts = { path = "../our-contracts" }
+our-dsp = { path = "../our-dsp" }
+our-hal = { path = "../our-hal" }
+our-hardfloor = { path = "../our-hardfloor" }
+our-planner = { path = "../our-planner" }
+our-safety = { path = "../our-safety" }
+our-sim = { path = "../our-sim" }
+our-transmit = { path = "../our-transmit" }
+serde.workspace = true
+serde_json.workspace = true
+sha1.workspace = true
+tokio.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

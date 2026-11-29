@@ -1,0 +1,11 @@
+id: "ant_discone_wideband"
+kind: "antenna"
+name: "Diamond D130J Wideband Discone"
+min_hz: 25000000
+max_hz: 1300000000
+can_tx: true
+gain_db: 2.0
+connector: "SO-239"
+expected_swr: 1.6
+power_rating_w: 200.0
+datasheet_source: "Diamond Antenna D130J Super Discone Technical Sheet (25-1300 MHz)"

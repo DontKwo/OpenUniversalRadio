@@ -1,0 +1,11 @@
+id: custom.vhf_bandpass_filter
+kind: filter
+name: 2m Helical Bandpass Filter
+min_hz: 144000000
+max_hz: 148000000
+gain_db: -1.2
+noise_figure_db: 1.2
+power_rating_w: 50.0
+connector: N-female
+expected_swr: 1.15
+datasheet_source: Bench VNA sweep measurement 2026-11

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OURSimScenario",
+  "type": "object",
+  "required": ["id", "title", "seed", "sample_rate_hz", "center_hz", "noise_floor_dbfs", "emitters"],
+  "properties": {
+    "id": { "type": "string" },
+    "title": { "type": "string" },
+    "seed": { "type": "integer", "minimum": 0 },
+    "sample_rate_hz": { "type": "number", "minimum": 16000 },
+    "center_hz": { "type": "number", "minimum": 500 },
+    "noise_floor_dbfs": { "type": "number", "maximum": 0 },
+    "emitters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "freq_hz", "modulation", "power_dbfs", "bandwidth_hz"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "freq_hz": { "type": "number", "minimum": 500 },
+          "modulation": { "type": "string" },
+          "power_dbfs": { "type": "number" },
+          "bandwidth_hz": { "type": "number", "minimum": 10 },
+          "payload": { "type": "string" }
+        }
+      }
+    }
+  }
+}

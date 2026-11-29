@@ -1,0 +1,20 @@
+id: "hermes_lite_2"
+kind: "sdr"
+name: "Hermes Lite 2 HF Transceiver"
+min_hz: 100000
+max_hz: 38400000
+max_sample_rate_hz: 384000
+can_tx: true
+full_duplex: true
+max_rx_input_dbm: 0.0
+tx_power_max_w: 5.0
+gain_db: 38.0
+noise_figure_db: 8.0
+efficiency: 0.55
+dc_input_w: 14.0
+supply_voltage_v: 13.8
+clock_ppm: 0.5
+bias_tee_v: 0.0
+connector: "BNC"
+power_rating_w: 5.0
+datasheet_source: "Hermes Lite 2 Build 9 Hardware Manual (0.1-38.4 MHz, 5 W PA)"

@@ -1,0 +1,121 @@
+diagram_id: 03_safety_controller_schematic
+doc_number: OUR-SCH-003
+revision: "1.0"
+title: HARDWARE SAFETY CONTROLLER SCHEMATIC (RP2040 + TPS3823 + LM393 + CD4013 + PC817)
+subtitle: Hardware Watchdog, Sub-1ms Analog SWR Trip Latch, and Firmware-Independent Series Interlock Loop
+standards: "our-safety #![no_std] | Trip < 1 ms | CERN-OHL-S-2.0"
+png_filename: 03_safety_controller_schematic.png
+svg_filename: 03_safety_controller_schematic.svg
+legend_classes:
+  - safety_interlock
+  - logic_digital
+  - analog_sense
+  - power_3v3
+  - ground
+components:
+  - id: u1_rp2040
+    refdes: U1
+    name: "RP2040 Safety MCU (3.3V)"
+    category: compute
+    box: [5, 34, 42, 61]
+    specs: ["Runs our-safety #![no_std]", "Start-up & Fault Default: TX OFF"]
+    pins:
+      - {pin: "RUN", name: "HW_RST", side: "right", norm: 0.90}
+      - {pin: "GP2", name: "WDI_HB", side: "right", norm: 0.80}
+      - {pin: "GP3", name: "FW_TX_EN", side: "right", norm: 0.70}
+      - {pin: "GP4", name: "SWR_FLT_IN", side: "right", norm: 0.58}
+      - {pin: "GP5", name: "RST_CMD", side: "right", norm: 0.48}
+      - {pin: "GP6", name: "RELAY_SNS", side: "right", norm: 0.38}
+      - {pin: "GP7-10", name: "BAND_BCD", side: "right", norm: 0.28}
+      - {pin: "GP11-12", name: "ARM_ILK", side: "right", norm: 0.18}
+      - {pin: "GP26-28", name: "ADC_F/R/T", side: "right", norm: 0.08}
+      - {pin: "GP0-1", name: "UART0", side: "bottom", norm: 0.5}
+  - id: j_host
+    refdes: J2
+    name: "Host USB-CDC / UART"
+    category: connector
+    box: [5, 20, 42, 9]
+    specs: ["Heartbeat <= 500 ms + Telemetry"]
+    pins:
+      - {pin: "TX/RX", name: "Host_HB", side: "top", norm: 0.5}
+  - id: u2_tps3823
+    refdes: U2
+    name: "TPS3823-33DBVR Watchdog"
+    category: safety
+    box: [65, 76, 44, 19]
+    specs: ["SOT-23-5 | 1.6s Timeout", "Pin4: +3.3V | Pin2: GND"]
+    pins:
+      - {pin: "P5", name: "WDI", side: "left", norm: 0.52}
+      - {pin: "P3", name: "/MR", side: "left", norm: 0.20}
+      - {pin: "P1", name: "/RESET", side: "right", norm: 0.55}
+  - id: u3_lm393
+    refdes: U3
+    name: "LM393 Dual Comparator"
+    category: safety
+    box: [65, 48, 44, 22]
+    specs: ["< 1 ms Analog SWR & Temp Trip", "P8:+5V | P4:GND | 4.7k Pullup"]
+    pins:
+      - {pin: "P3", name: "IN1+_REV", side: "left", norm: 0.62}
+      - {pin: "P2", name: "IN1-_VREF", side: "left", norm: 0.44}
+      - {pin: "P5", name: "IN2+_NTC", side: "left", norm: 0.26}
+      - {pin: "P6", name: "IN2-_TLIM", side: "left", norm: 0.08}
+      - {pin: "P1/7", name: "OUT_OR", side: "right", norm: 0.45}
+  - id: u4_cd4013
+    refdes: U4
+    name: "CD4013BE Fault Latch"
+    category: safety
+    box: [65, 20, 44, 22]
+    specs: ["Latches HIGH on SWR/Temp Trip", "P5=3V3 | P6=GND | P14=3V3"]
+    pins:
+      - {pin: "P3", name: "CLK1", side: "top", norm: 0.5}
+      - {pin: "P4", name: "CLR1", side: "left", norm: 0.55}
+      - {pin: "P1", name: "Q1_FLT", side: "left", norm: 0.25}
+      - {pin: "P2", name: "/Q1_OK", side: "right", norm: 0.45}
+  - id: u5_74hc08
+    refdes: U5
+    name: "74HC08 Hardware AND Gate"
+    category: safety
+    box: [128, 76, 46, 19]
+    specs: ["TX Allowed ONLY IF:", "FW_EN=1 & /RESET=1 & /Q1=1"]
+    pins:
+      - {pin: "A1", name: "FW_EN", side: "left", norm: 0.72}
+      - {pin: "B1", name: "/WDT_RST", side: "left", norm: 0.45}
+      - {pin: "A2", name: "/LATCH_OK", side: "left", norm: 0.18}
+      - {pin: "Y2", name: "OPTO_DRV", side: "bottom", norm: 0.5}
+  - id: u6_pc817
+    refdes: U6
+    name: "PC817 Optocoupler"
+    category: passive
+    box: [128, 49, 46, 20]
+    specs: ["330 ohm Series LED (Pin 2 = GND)", "Galvanic Isolation (5kVrms)"]
+    pins:
+      - {pin: "P1", name: "Anode", side: "top", norm: 0.5}
+      - {pin: "P4", name: "Collector", side: "bottom", norm: 0.30}
+      - {pin: "P3", name: "Emitter", side: "bottom", norm: 0.72}
+  - id: interlock_loop
+    refdes: J1/SW1
+    name: "Series Interlock & DE-9 Out"
+    category: alert
+    box: [128, 20, 46, 22]
+    specs: ["NO FIRMWARE IN LOOP:", "SW1 Arm -> Door -> PA Temp -> Fault"]
+    pins:
+      - {pin: "KEY+", name: "DE9_P1", side: "top", norm: 0.30}
+      - {pin: "ILK+", name: "Loop_In", side: "top", norm: 0.72}
+      - {pin: "SENSE", name: "To_ADC", side: "left", norm: 0.35}
+nets:
+  - {net_id: hb_host, net_class: logic_digital, from_comp: j_host, from_pin: TX/RX, to_comp: u1_rp2040, to_pin: GP0-1, label: "UART HB", arrow: both, route: straight}
+  - {net_id: wdi_pulse, net_class: logic_digital, from_comp: u1_rp2040, from_pin: GP2, to_comp: u2_tps3823, to_pin: P5, label: "50ms Pulse", arrow: to, route: straight}
+  - {net_id: wdt_rst_mcu, net_class: safety_interlock, from_comp: u2_tps3823, from_pin: P1, to_comp: u1_rp2040, to_pin: RUN, label: "/RESET", arrow: to, route: mid_y, mid_y: 97}
+  - {net_id: wdt_rst_gate, net_class: safety_interlock, from_comp: u2_tps3823, from_pin: P1, to_comp: u5_74hc08, to_pin: B1, label: "/WDT_OK", arrow: to, route: mid_x, mid_x: 118}
+  - {net_id: fw_en, net_class: logic_digital, from_comp: u1_rp2040, from_pin: GP3, to_comp: u5_74hc08, to_pin: A1, label: "FW_TX_EN", arrow: to, route: mid_y, mid_y: 73}
+  - {net_id: swr_trip, net_class: safety_interlock, from_comp: u3_lm393, from_pin: P1/7, to_comp: u4_cd4013, to_pin: P3, label: "<1ms Trip", arrow: to, route: mid_x, mid_x: 114}
+  - {net_id: latch_q, net_class: analog_sense, from_comp: u4_cd4013, from_pin: P1, to_comp: u1_rp2040, to_pin: GP4, label: "Fault IRQ", label_pos: [51.0, 42.0], label_ha: center, arrow: to, route: mid_x, mid_x: 52}
+  - {net_id: latch_clr, net_class: logic_digital, from_comp: u1_rp2040, from_pin: GP5, to_comp: u4_cd4013, to_pin: P4, label: "Manual Reset", label_pos: [57.5, 31.5], label_ha: center, arrow: to, route: mid_x, mid_x: 57}
+  - {net_id: latch_ok, net_class: safety_interlock, from_comp: u4_cd4013, from_pin: P2, to_comp: u5_74hc08, to_pin: A2, label: "/LATCH_OK", label_pos: [120.5, 37.0], label_ha: center, arrow: to, route: mid_x, mid_x: 121}
+  - {net_id: opto_drv, net_class: logic_digital, from_comp: u5_74hc08, from_pin: Y2, to_comp: u6_pc817, to_pin: P1, label: "330R", arrow: to, route: straight}
+  - {net_id: de9_key_p1, net_class: safety_interlock, from_comp: u6_pc817, from_pin: P4, to_comp: interlock_loop, to_pin: KEY+, label: "PTT+", arrow: both, route: straight}
+  - {net_id: de9_key_p2, net_class: safety_interlock, from_comp: u6_pc817, from_pin: P3, to_comp: interlock_loop, to_pin: ILK+, label: "Series NC", arrow: both, route: straight}
+  - {net_id: adc_sense, net_class: analog_sense, from_comp: interlock_loop, from_pin: SENSE, to_comp: u1_rp2040, to_pin: GP26-28, label: "FWD/REV/Temp", arrow: to, route: mid_y, mid_y: 19}
+  - {net_id: rev_comp, net_class: analog_sense, from_comp: interlock_loop, from_pin: SENSE, to_comp: u3_lm393, to_pin: P3, label: "REV_SWR", arrow: to, route: mid_x, mid_x: 60}
+callouts: []
+tables: []

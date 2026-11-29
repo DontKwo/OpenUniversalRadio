@@ -1,0 +1,78 @@
+tier_id: tier1_k1_our_nano
+tier_name: OUR-Nano
+kit_ids:
+  - K1
+build_class: class0_laptop
+power_class: P0
+budget_range_usd:
+  min_usd: 55.0
+  max_usd: 95.0
+description: Minimum viable receive hardware sled with wideband RTL-SDR V4, FM bandstop notch, and USB ferrite chokes.
+notes:
+  - Prices are US-dollar street checks (November 2026); verify current stock before ordering.
+  - Supplies real HF/VHF/UHF IQ captures for OUR-Sim calibration and starter decode tasks.
+slots:
+  - slot_id: sdr_rx_primary
+    role: Wideband receive SDR dongle and starter dipole kit (0.5 MHz - 1.766 GHz)
+    quantity: 1
+    mass_g: 165.0
+    power_w: 1.5
+    peak_power_w: 1.8
+    thermal_limit_c: 65.0
+    connector: SMA-F
+    alternatives:
+      - part: RTL-SDR Blog V4 R828D + Dipole Antenna Kit
+        vendor: RTL-SDR Blog Store
+        sku: RTLSDR-V4-DIPOLE-KIT
+        unit_usd: 39.95
+        source_url_or_ref: https://www.rtl-sdr.com/buy-rtl-sdr-dvb-t-dongles/
+      - part: Nooelec NESDR SMArt v5 + Dipole Bundle
+        vendor: Nooelec
+        sku: NESDR-SMART-V5-BUNDLE
+        unit_usd: 49.95
+        source_url_or_ref: https://www.nooelec.com/store/sdr/sdr-receivers/nesdr-smart-v5-bundle.html
+  - slot_id: usb_ferrite_filter_pack
+    role: Fair-Rite Mix 31/43 clamp ferrites and shielded USB-A extension lead
+    quantity: 1
+    mass_g: 85.0
+    power_w: 0.0
+    peak_power_w: 0.0
+    thermal_limit_c: 85.0
+    connector: USB-A
+    alternatives:
+      - part: Fair-Rite 0431164281 Ferrite Set (x3) + Tripp Lite Shielded USB Cable
+        vendor: DigiKey
+        sku: DK-0431164281-USB
+        unit_usd: 10.50
+        source_url_or_ref: https://www.digikey.com/en/products/detail/fair-rite-products-corp/0431164281/8594218
+      - part: Wurth Elektronik WE-STAR-TEC Ferrite Kit + StarTech USB 2.0 Shielded Lead
+        vendor: Mouser Electronics
+        sku: MOU-710-74271132S
+        unit_usd: 18.50
+        source_url_or_ref: https://www.mouser.com/ProductDetail/Wurth-Elektronik/74271132S
+  - slot_id: nano_rf_frontend_protection
+    role: Broadcast FM bandstop filter (88-108 MHz) and 50-ohm SMA terminator cap
+    quantity: 1
+    mass_g: 42.0
+    power_w: 0.0
+    peak_power_w: 0.0
+    thermal_limit_c: 70.0
+    connector: SMA-M/F
+    alternatives:
+      - part: Nooelec Flamingo FM v2 Notch Filter + 50-ohm SMA Load Cap
+        vendor: Nooelec
+        sku: NOO-100790-TERM
+        unit_usd: 14.95
+        source_url_or_ref: https://www.nooelec.com/store/flamingo-fm.html
+      - part: RTL-SDR Blog Broadcast FM Block Filter + Mini-Circuits ANNE-50+
+        vendor: RTL-SDR Blog / Mouser
+        sku: RTLSDR-FM-NOTCH-50
+        unit_usd: 22.00
+        source_url_or_ref: https://www.rtl-sdr.com/rtl-sdr-blog-broadcast-fm-block-filter/
+totals:
+  min_cost_usd: 65.40
+  max_cost_usd: 90.45
+  total_mass_g: 292.0
+  total_power_w: 1.5
+  peak_power_w: 1.8
+  min_thermal_limit_c: 65.0

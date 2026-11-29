@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OURHardFloor",
+  "type": "object",
+  "required": ["edition", "last_verified", "entries", "open_exclusions"],
+  "properties": {
+    "edition": { "type": "string" },
+    "last_verified": { "type": "string" },
+    "entries": {
+      "type": "array",
+      "minItems": 10,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "category", "min_hz", "max_hz", "citation", "last_checked"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "category": { "type": "string", "enum": ["distress_safety", "passive_science", "radionavigation"] },
+          "min_hz": { "type": "number", "minimum": 0 },
+          "max_hz": { "type": "number", "exclusiveMinimum": 0 },
+          "citation": { "type": "string" },
+          "last_checked": { "type": "string" },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "open_exclusions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["min_hz", "max_hz", "reason"],
+        "properties": {
+          "min_hz": { "type": "number" },
+          "max_hz": { "type": "number" },
+          "reason": { "type": "string" }
+        }
+      }
+    }
+  }
+}

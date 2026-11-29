@@ -1,0 +1,11 @@
+id: "ant_dummy_load_100w"
+kind: "antenna"
+name: "Calibrated 50-Ohm 100W Dummy Load"
+min_hz: 1000
+max_hz: 3000000000
+can_tx: true
+gain_db: -40.0
+connector: "N-type"
+expected_swr: 1.05
+power_rating_w: 100.0
+datasheet_source: "Bird / Celwave 100W 50-Ohm Convection Dummy Load Spec"

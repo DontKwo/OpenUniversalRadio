@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OURSystemConfig",
+  "type": "object",
+  "required": ["version", "build_class", "firmware_variant", "region", "policy_mode", "complexity", "theme_id", "radio"],
+  "properties": {
+    "version": { "type": "string" },
+    "build_class": { "type": "string", "enum": ["class0_laptop", "class1_portable", "class2_tethered", "class3_lite_mcu", "class4_power_addon"] },
+    "firmware_variant": { "type": "string", "enum": ["full", "ham", "strict", "receive-only", "classroom", "kiosk", "tethered", "lite-mcu", "simulator"] },
+    "region": { "type": "string", "minLength": 2 },
+    "policy_mode": { "type": "string", "enum": ["open", "strict", "classroom", "receive_only"] },
+    "complexity": { "type": "string", "enum": ["beginner", "intermediate", "expert"] },
+    "theme_id": { "type": "string" },
+    "station_identifier": { "type": "string" },
+    "language": { "type": "string" },
+    "units": { "type": "string", "enum": ["metric", "imperial"] },
+    "startup_task": { "type": "string" },
+    "radio": {
+      "type": "object",
+      "required": ["center_hz", "sample_rate_hz", "mode", "active_sdr", "active_antenna"],
+      "properties": {
+        "center_hz": { "type": "number", "minimum": 500 },
+        "sample_rate_hz": { "type": "number", "minimum": 8000 },
+        "mode": { "type": "string", "enum": ["FM", "NFM", "AM", "USB", "LSB", "CW", "FT8", "APRS"] },
+        "active_sdr": { "type": "string" },
+        "active_antenna": { "type": "string" },
+        "active_amplifier": { "type": ["string", "null"] },
+        "active_filter": { "type": ["string", "null"] },
+        "dummy_load_engaged": { "type": "boolean" },
+        "squelch_db": { "type": "number" },
+        "tx_power_limit_w": { "type": ["number", "null"], "minimum": 0 },
+        "tot_seconds": { "type": "integer", "minimum": 10, "maximum": 1800 }
+      }
+    }
+  }
+}

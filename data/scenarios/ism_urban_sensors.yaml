@@ -1,0 +1,29 @@
+id: "ism_urban_sensors"
+title: "433.92 MHz Weather Sensors and 915 MHz LoRa"
+multi_band_world: true
+seed: 42005
+sample_rate_hz: 2400000
+center_hz: 433920000
+noise_floor_dbfs: -95.0
+emitters:
+  - id: "ism_wx_acurite"
+    label: "Acurite 5n1 Weather Sensor"
+    freq_hz: 433920000
+    modulation: "ISM"
+    power_dbfs: -19.0
+    bandwidth_hz: 60000
+    payload: "TEMP 21.4C RH 48%"
+  - id: "ism_tpms_433_98"
+    label: "TPMS Tire Sensor Burst"
+    freq_hz: 433980000
+    modulation: "NFM"
+    power_dbfs: -31.0
+    bandwidth_hz: 40000
+    payload: "PSI 34.0 TEMP 28C"
+  - id: "lora_us915_ch0"
+    label: "Meshtastic US915 LongFast"
+    freq_hz: 906875000
+    modulation: "LORA"
+    power_dbfs: -21.0
+    bandwidth_hz: 250000
+    payload: "SF11 BW250 Node !our01"

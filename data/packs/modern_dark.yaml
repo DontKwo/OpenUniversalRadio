@@ -1,0 +1,14 @@
+id: "modern_dark"
+name: "Modern Dark"
+version: "1.0.0"
+author: "Open Universal Radio"
+license: "MIT"
+screen_sizes: ["desktop", "bezel_800x480", "mobile_360"]
+permissions: ["receive", "audio", "library", "position", "transmit_request"]
+tokens:
+  bg: "#0B1117"
+  surface: "#141D26"
+  text: "#F1F5F9"
+  accent: "#38BDF8"
+  danger: "#EF4444"
+  font_scale: 1.0

@@ -1,0 +1,155 @@
+tier_id: tier5_k4_k5_our_pro
+tier_name: OUR-Pro
+kit_ids:
+  - K4
+  - K5
+build_class: class4_power_addon
+power_class: P2
+budget_range_usd:
+  min_usd: 1380.0
+  max_usd: 2450.0
+description: High-end 100W P2 portable go-box with quality HF/VHF RX, Hermes Lite 2 or Hamlib rig, 100W PA, and 13.8V LiFePO4 supply.
+notes:
+  - Peak DC draw reaches 22 A at 13.8 V key-down; run 10 AWG Anderson Powerpole PP45 leads with 35A ATO inline fuse.
+  - Mandatory DE-9 safety harness links Safety Controller, LPF bank, directional coupler, and 100W PA stage.
+slots:
+  - slot_id: quality_rx_sdr
+    role: High-dynamic-range HF/VHF receiver (Airspy HF+ Discovery or SDRplay RSPdx-R2)
+    quantity: 1
+    mass_g: 180.0
+    power_w: 1.6
+    peak_power_w: 2.0
+    thermal_limit_c: 65.0
+    connector: SMA-F
+    alternatives:
+      - part: Airspy HF+ Discovery (0.5 kHz - 31 MHz, 60 - 260 MHz)
+        vendor: Airspy / Itead
+        sku: AIRSPY-HF-DISC
+        unit_usd: 179.00
+        source_url_or_ref: https://airspy.com/airspy-hf-discovery/
+      - part: SDRplay RSPdx-R2 (1 kHz - 2 GHz, 3 Antenna Inputs)
+        vendor: SDRplay / Ham Radio Outlet
+        sku: SDRPLAY-RSPDX-R2
+        unit_usd: 269.00
+        source_url_or_ref: https://www.sdrplay.com/rspdxr2/
+  - slot_id: hf_transceiver_exciter
+    role: Clean HF/6m transceiver or driver exciter (Hermes Lite 2 5W or Hamlib-controlled rig)
+    quantity: 1
+    mass_g: 1200.0
+    power_w: 12.0
+    peak_power_w: 35.0
+    thermal_limit_c: 70.0
+    connector: SO-239-BNC
+    alternatives:
+      - part: Hermes Lite 2 Open HF Transceiver (5W + 17dBm) + N2ADR Filter Board
+        vendor: Makerfabs
+        sku: HL2-B9-N2ADR
+        unit_usd: 325.00
+        source_url_or_ref: https://www.makerfabs.com/hermes-lite-2.html
+      - part: Yaesu FT-891 100W HF/50 MHz Portable Transceiver (Hamlib CAT Bridge)
+        vendor: Ham Radio Outlet / DX Engineering
+        sku: YSU-FT-891
+        unit_usd: 649.00
+        source_url_or_ref: https://www.dxengineering.com/parts/ysu-ft-891
+  - slot_id: pa_100w_module
+    role: Tested P2 100W HF/VHF linear amplifier with heatsink, cooling fan, and band filters
+    quantity: 1
+    mass_g: 2850.0
+    power_w: 25.0
+    peak_power_w: 260.0
+    thermal_limit_c: 85.0
+    connector: SO-239-PP45
+    alternatives:
+      - part: RM Italy HLA-150V Plus Tested 100W HF Amplifier with Built-in LPF
+        vendor: DX Engineering / Radioworld
+        sku: RM-HLA-150V-PLUS
+        unit_usd: 345.00
+        source_url_or_ref: https://www.rmitaly.com/
+      - part: Xiegu XPA125B 100W HF+6m Linear PA with Integrated ATU and LPF Bank
+        vendor: Radioddity / GigaParts
+        sku: XIEGU-XPA125B
+        unit_usd: 549.00
+        source_url_or_ref: https://www.radioddity.com/products/xiegu-xpa125b
+  - slot_id: compute_and_display
+    role: Intel N100 mini PC compute node paired with 10.1-inch field touch display
+    quantity: 1
+    mass_g: 980.0
+    power_w: 16.0
+    peak_power_w: 32.0
+    thermal_limit_c: 75.0
+    connector: DC-5525
+    alternatives:
+      - part: Beelink Mini S12 Pro (N100 16GB/500GB) + 10.1-inch IPS Touch Display
+        vendor: Beelink / Amazon
+        sku: BL-N100-10IN-KIT
+        unit_usd: 229.00
+        source_url_or_ref: https://www.bee-link.com/
+      - part: Minisforum UN100P N100 + Waveshare 10.1-inch QLED Touch Monitor
+        vendor: Minisforum / Waveshare
+        sku: MF-UN100P-10QLED
+        unit_usd: 319.00
+        source_url_or_ref: https://www.waveshare.com/
+  - slot_id: power_13v8_supply_and_lifepo4
+    role: 13.8V 30A switching PSU, 12.8V 20Ah LiFePO4 field battery, and PP45 distribution block
+    quantity: 1
+    mass_g: 4100.0
+    power_w: 4.0
+    peak_power_w: 12.0
+    thermal_limit_c: 60.0
+    connector: PP45
+    alternatives:
+      - part: Powerwerx SS-30DV 30A PSU + LiTime 12V 20Ah LiFePO4 + RIGrunner 4005
+        vendor: Powerwerx / LiTime
+        sku: PWX-SS30DV-LT20AH
+        unit_usd: 199.00
+        source_url_or_ref: https://powerwerx.com/
+      - part: Astron SS-30M 30A Metered PSU + Bioenno BLF-1220A 20Ah + PowerBlock
+        vendor: Bioenno Power / Ham Radio Outlet
+        sku: AST-SS30M-BLF1220A
+        unit_usd: 365.00
+        source_url_or_ref: https://www.bioennopower.com/
+  - slot_id: safety_lpf_coupler_dummy
+    role: RP2040 Safety Controller, 100W SWR coupler, T/R relay, 100W dummy load, and DE-9 harness
+    quantity: 1
+    mass_g: 740.0
+    power_w: 1.5
+    peak_power_w: 4.0
+    thermal_limit_c: 95.0
+    connector: N-DE9
+    alternatives:
+      - part: OUR-Safety-Ctrl + Tandem SWR Coupler + BECEN 100W Load + DE-9 Loom
+        vendor: DigiKey / BECEN RF
+        sku: OUR-PRO-SAFETY-BASE
+        unit_usd: 95.00
+        source_url_or_ref: hardware/schematics/netlists/04_amplifier_de9_harness.yaml
+      - part: Pre-tested 100W Coupler/Relay Unit + Celwave 100W Load + OUR-Safety Module
+        vendor: DX Engineering / JLCPCB
+        sku: OUR-PRO-SAFETY-PRO
+        unit_usd: 175.00
+        source_url_or_ref: hardware/schematics/netlists/04_amplifier_de9_harness.yaml
+  - slot_id: filtered_lna_and_notch
+    role: Filtered wideband LNA, FM broadcast notch filter, and 1:1 common-mode choke balun
+    quantity: 1
+    mass_g: 310.0
+    power_w: 0.4
+    peak_power_w: 0.5
+    thermal_limit_c: 75.0
+    connector: SMA-SO239
+    alternatives:
+      - part: Nooelec LaNA + Flamingo FM + Palomar 1:1 Common-Mode Choke
+        vendor: Nooelec / Palomar Engineers
+        sku: NOO-LANA-PALOMAR
+        unit_usd: 48.00
+        source_url_or_ref: https://palomar-engineers.com/
+      - part: Mini-Circuits ZFL-500LN+ Filtered LNA + DX Engineering Maxi-Choke
+        vendor: Mouser / DX Engineering
+        sku: MC-LNA-DXE-MC20
+        unit_usd: 105.00
+        source_url_or_ref: https://www.dxengineering.com/
+totals:
+  min_cost_usd: 1420.00
+  max_cost_usd: 2431.00
+  total_mass_g: 10360.0
+  total_power_w: 60.5
+  peak_power_w: 345.5
+  min_thermal_limit_c: 60.0

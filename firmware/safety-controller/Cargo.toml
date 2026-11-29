@@ -1,0 +1,19 @@
+[package]
+name = "our-safety-controller"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "RP2040 no_std hardware safety controller firmware for Open Universal Radio"
+
+[lib]
+name = "our_safety_controller"
+path = "src/lib.rs"
+
+[features]
+default = []
+rp2040-hal = []
+
+[profile.release]
+opt-level = "s"
+lto = true
+panic = "abort"

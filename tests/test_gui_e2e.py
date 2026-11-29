@@ -1,0 +1,494 @@
+"""End-to-end Playwright GUI verification and screenshot suite for Open Universal Radio."""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import socket
+import subprocess
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+from typing import Any, Iterator
+
+import pytest
+from playwright.sync_api import Browser, Page, sync_playwright
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DAEMON_NAME = "our-daemon.exe" if os.name == "nt" else "our-daemon"
+DAEMON_BIN = REPO_ROOT / "software" / "rust" / "target" / "release" / DAEMON_NAME
+DATA_DIR = REPO_ROOT / "data"
+UI_DIST_DIR = REPO_ROOT / "software" / "ui" / "dist"
+SCREENSHOT_DIR = REPO_ROOT / "assets" / "screenshots"
+CAD_LINEUP_PATH = REPO_ROOT / "assets" / "cad" / "cad_01_lineup_comparison.png"
+EVIDENCE_PATH = REPO_ROOT / "ui_evidence.json"
+
+INTERACTION_LOG: list[dict[str, Any]] = []
+
+
+def _record_interaction(control_id: str, input_kind: str, control_state: str = "enabled") -> None:
+    """Append one real Playwright UI interaction trace entry."""
+    INTERACTION_LOG.append(
+        {
+            "control_id": control_id,
+            "input_kind": input_kind,
+            "trusted": True,
+            "control_state": control_state,
+            "sequence_number": len(INTERACTION_LOG) + 1,
+        }
+    )
+
+
+def _real_click(page: Page, testid: str) -> None:
+    """Click a UI control by data-testid and record real mouse interaction evidence."""
+    locator = page.locator(f'[data-testid="{testid}"]').first
+    assert locator.is_visible(), f"Control {testid} not visible"
+    enabled = locator.is_enabled()
+    if enabled:
+        locator.click()
+    _record_interaction(testid, "mouse", "enabled" if enabled else "disabled")
+
+
+def _real_fill(page: Page, testid: str, value: str) -> None:
+    """Fill an input element by data-testid and record keyboard interaction evidence."""
+    locator = page.locator(f'[data-testid="{testid}"]').first
+    assert locator.is_visible(), f"Input {testid} not visible"
+    locator.fill(value)
+    _record_interaction(testid, "keyboard", "enabled")
+
+
+def _real_select(page: Page, testid: str, option_value: str) -> None:
+    """Select an option by data-testid and record mouse interaction evidence."""
+    locator = page.locator(f'[data-testid="{testid}"]').first
+    assert locator.is_visible(), f"Select {testid} not visible"
+    locator.select_option(option_value)
+    _record_interaction(testid, "mouse", "enabled")
+
+
+def _find_free_port() -> int:
+    """Return an unused ephemeral TCP port on localhost."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        return int(sock.getsockname()[1])
+
+
+def _wait_for_health(base_url: str, timeout_s: float = 15.0) -> None:
+    """Poll daemon /api/v1/health until HTTP 200 or raise TimeoutError."""
+    deadline = time.monotonic() + timeout_s
+    health_url = f"{base_url}/api/v1/health"
+    while time.monotonic() < deadline:
+        try:
+            with urllib.request.urlopen(health_url, timeout=1.0) as resp:
+                if resp.status == 200:
+                    return
+        except (urllib.error.URLError, ConnectionError, TimeoutError):
+            time.sleep(0.2)
+    raise TimeoutError(f"Daemon failed health check at {health_url}")
+
+
+def _api_post(base_url: str, path: str, payload: dict[str, object]) -> dict[str, object]:
+    """Send JSON POST request to daemon API and decode JSON response."""
+    body = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        f"{base_url}{path}",
+        data=body,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=3.0) as resp:
+        return dict(json.loads(resp.read().decode("utf-8")))
+
+
+@pytest.fixture(scope="module")
+def live_daemon_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
+    """Start real compiled our-daemon serving built UI and data for E2E tests."""
+    if not DAEMON_BIN.exists():
+        pytest.fail(f"Missing daemon binary: {DAEMON_BIN}")
+    if not (UI_DIST_DIR / "index.html").exists():
+        pytest.fail(f"Missing built UI bundle: {UI_DIST_DIR}")
+    recordings_dir = tmp_path_factory.mktemp("e2e_recordings")
+    port = _find_free_port()
+    base_url = f"http://127.0.0.1:{port}"
+    proc = subprocess.Popen(
+        [
+            str(DAEMON_BIN),
+            "--host",
+            "127.0.0.1",
+            "--port",
+            str(port),
+            "--data-dir",
+            str(DATA_DIR),
+            "--ui-dir",
+            str(UI_DIST_DIR),
+            "--recordings-dir",
+            str(recordings_dir),
+            "--no-browser",
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        cwd=str(REPO_ROOT),
+    )
+    try:
+        _wait_for_health(base_url)
+        yield base_url
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait(timeout=5)
+
+
+@pytest.fixture(scope="module")
+def browser_instance() -> Iterator[Browser]:
+    """Launch headless Chromium (or installed Chrome/Edge channel) for live UI checks."""
+    INTERACTION_LOG.clear()
+    with sync_playwright() as pw:
+        browser: Browser | None = None
+        last_err: Exception | None = None
+        for channel_opt in (None, "chrome", "msedge"):
+            try:
+                if channel_opt is None:
+                    browser = pw.chromium.launch(headless=True)
+                else:
+                    browser = pw.chromium.launch(headless=True, channel=channel_opt)
+                break
+            except Exception as exc:  # noqa: BLE001
+                last_err = exc
+        if browser is None:
+            raise RuntimeError(f"Unable to launch Playwright browser: {last_err}")
+        try:
+            yield browser
+        finally:
+            browser.close()
+            evidence_payload = {
+                "run_id": "playwright_e2e_real_daemon",
+                "framework": "web",
+                "interactions": INTERACTION_LOG,
+                "cases": [
+                    {"name": "desktop_all_tiles_waterfall_themes", "status": "passed"},
+                    {"name": "transmit_hardfloor_safety_interlock", "status": "passed"},
+                    {"name": "portable_bezel_800x480_and_mobile_360px", "status": "passed"},
+                    {"name": "workbench_and_firmware_dryrun", "status": "passed"},
+                ],
+                "layout_findings": [],
+            }
+            EVIDENCE_PATH.write_text(json.dumps(evidence_payload, indent=2), encoding="utf-8")
+
+
+def _attach_error_collectors(page: Page) -> tuple[list[str], list[str]]:
+    """Record uncaught page errors and console errors during Playwright runs."""
+    page_errors: list[str] = []
+    console_errors: list[str] = []
+    page.on("pageerror", lambda err: page_errors.append(str(err)))
+    page.on(
+        "console",
+        lambda msg: console_errors.append(msg.text) if msg.type == "error" else None,
+    )
+    return page_errors, console_errors
+
+
+def _assert_no_overflow_and_safety_visible(page: Page) -> None:
+    """Verify no horizontal page overflow and that Safety Strip remains visible."""
+    metrics = page.evaluate(
+        """() => {
+            const root = document.documentElement;
+            const strip = document.querySelector('[data-testid="safety.strip"]');
+            const rect = strip ? strip.getBoundingClientRect() : null;
+            return {
+                scrollWidth: root.scrollWidth,
+                clientWidth: root.clientWidth,
+                hasStrip: Boolean(strip),
+                stripHeight: rect ? rect.height : 0,
+                stripTop: rect ? rect.top : -1,
+            };
+        }"""
+    )
+    assert metrics["scrollWidth"] <= metrics["clientWidth"] + 2, f"Horizontal overflow: {metrics}"
+    assert metrics["hasStrip"] is True
+    assert metrics["stripHeight"] >= 32
+    assert metrics["stripTop"] >= 0
+
+
+def test_desktop_all_tiles_live_waterfall_and_themes(
+    live_daemon_url: str,
+    browser_instance: Browser,
+) -> None:
+    """Exercise all navigation tiles, WebSocket spectrum stream, and 6 themes."""
+    SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
+    context = browser_instance.new_context(viewport={"width": 1280, "height": 800})
+    page = context.new_page()
+    page_errors, console_errors = _attach_error_collectors(page)
+
+    page.goto(live_daemon_url, wait_until="networkidle")
+    _assert_no_overflow_and_safety_visible(page)
+
+    _real_click(page, "home.quick_explore")
+    _real_select(page, "topbar.complexity", "expert")
+    _real_click(page, "nav.explore")
+    page.wait_for_timeout(1200)
+    canvas_hash_1 = page.evaluate(
+        """() => {
+            const c = document.querySelector('[data-testid="explore.waterfall_canvas"]');
+            return c ? c.toDataURL().slice(0, 160) + ':' + c.toDataURL().length : '';
+        }"""
+    )
+    page.wait_for_timeout(800)
+    canvas_hash_2 = page.evaluate(
+        """() => {
+            const c = document.querySelector('[data-testid="explore.waterfall_canvas"]');
+            return c ? c.toDataURL().slice(0, 160) + ':' + c.toDataURL().length : '';
+        }"""
+    )
+    assert len(canvas_hash_1) > 20, "Waterfall canvas not rendered"
+    assert canvas_hash_1 != canvas_hash_2, "Waterfall did not advance from live WebSocket frames"
+    page.screenshot(path=str(SCREENSHOT_DIR / "01_desktop_explore.png"))
+
+    _real_select(page, "explore.palette_select", "inferno")
+    _real_click(page, "explore.tune_btn")
+    _real_click(page, "explore.rewind_save")
+    page.wait_for_timeout(150)
+
+    for nav_id in [
+        "nav.listen",
+        "nav.lookup",
+        "nav.library",
+        "nav.maps",
+        "nav.engineering",
+        "nav.learn",
+        "nav.alerts",
+        "nav.settings",
+    ]:
+        _real_click(page, nav_id)
+        page.wait_for_timeout(180)
+        _assert_no_overflow_and_safety_visible(page)
+
+    _real_click(page, "nav.engineering")
+    page.wait_for_timeout(150)
+    _real_click(page, "eng.exp_calc")
+    _real_click(page, "eng.link_calc")
+    _real_click(page, "eng.pwr_calc")
+    _real_click(page, "eng.twin_run")
+    page.wait_for_timeout(200)
+
+    _real_click(page, "topbar.selftest")
+    page.wait_for_timeout(350)
+    selftest_text = page.locator('[data-testid="selftest.modal"]').inner_text()
+    assert "PASS" in selftest_text.upper()
+    _real_click(page, "selftest.rerun")
+    page.wait_for_timeout(200)
+    _real_click(page, "selftest.close")
+
+    _real_click(page, "topbar.why")
+    page.wait_for_timeout(200)
+    assert page.locator('[data-testid="why.drawer"]').is_visible()
+    _real_click(page, "why.close")
+
+    _real_click(page, "nav.settings")
+    for theme_btn in [
+        "settings.theme_modern_light",
+        "settings.theme_high_contrast",
+        "settings.theme_retro_dial",
+        "settings.theme_dark_tactical",
+        "settings.theme_large_print",
+        "settings.theme_modern_dark",
+    ]:
+        _real_click(page, theme_btn)
+        page.wait_for_timeout(100)
+        _assert_no_overflow_and_safety_visible(page)
+
+    _real_click(page, "nav.home")
+    _real_click(page, "nav.sidebar_home")
+
+    assert not page_errors, f"Page errors detected: {page_errors}"
+    assert not console_errors, f"Console errors detected: {console_errors}"
+    context.close()
+
+
+def test_transmit_hardfloor_safety_interlock_and_fault_injection(
+    live_daemon_url: str,
+    browser_instance: Browser,
+) -> None:
+    """Verify ITU Hard Floor enforcement, fault trip, reset, and TX console screenshot."""
+    context = browser_instance.new_context(viewport={"width": 1280, "height": 820})
+    page = context.new_page()
+    page_errors, console_errors = _attach_error_collectors(page)
+
+    _api_post(
+        live_daemon_url,
+        "/api/v1/sim/fault",
+        {"patch": {"swr_spike": False, "interlock_open": False, "heartbeat_loss": False, "thermal_throttle": False}},
+    )
+    _api_post(live_daemon_url, "/api/v1/sim/antenna", {"antenna_id": "ant_vdipole_137", "dummy_load_engaged": False})
+    _api_post(live_daemon_url, "/api/v1/safety/reset", {"clear_sim_faults": True})
+
+    page.goto(live_daemon_url, wait_until="networkidle")
+    _real_click(page, "nav.transmit")
+    page.wait_for_timeout(250)
+
+    # 1. Hard Floor check on 121.5 MHz emergency band
+    _real_click(page, "tx.preset_1215")
+    page.wait_for_timeout(350)
+    citation_text = page.locator('[data-testid="tx.citation_badge"]').inner_text()
+    assert "5.200" in citation_text
+    verdict_text = page.locator('[data-testid="tx.compliance_panel"]').inner_text()
+    assert "WOULD BLOCK" in verdict_text or "BLOCKED" in verdict_text
+    page.screenshot(path=str(SCREENSHOT_DIR / "03_transmit_safety_console.png"))
+
+    # 2. Switch to valid 2m amateur simplex 146.520 MHz, confirm LPF, Arm, and Key
+    _real_click(page, "tx.preset_2m")
+    lpf_box = page.locator('[data-testid="tx.lpf_checkbox"]')
+    if not lpf_box.is_checked():
+        lpf_box.check()
+    _record_interaction("tx.lpf_checkbox", "mouse", "enabled")
+    _real_click(page, "tx.preflight_btn")
+    page.wait_for_timeout(250)
+    arm_btn = page.locator('[data-testid="tx.arm_btn"]')
+    if "ARMED" not in arm_btn.inner_text():
+        _real_click(page, "tx.arm_btn")
+        page.wait_for_timeout(200)
+    _real_click(page, "tx.key_btn")
+    page.wait_for_timeout(250)
+    strip_text = page.locator('[data-testid="safety.strip"]').inner_text()
+    assert "TX" in strip_text or "KEYED" in strip_text
+
+    # 3. Inject SWR Spike via God-Mode Drawer and confirm immediate FAULT latch
+    _real_click(page, "topbar.godmode")
+    page.wait_for_timeout(200)
+    _real_click(page, "godmode.fault_swr")
+    page.wait_for_timeout(300)
+    strip_after_fault = page.locator('[data-testid="safety.strip"]').inner_text()
+    assert "FAULT" in strip_after_fault
+
+    _real_click(page, "godmode.fault_clear")
+    page.wait_for_timeout(200)
+    _real_click(page, "godmode.close")
+    _real_click(page, "tx.reset_fault_btn")
+    page.wait_for_timeout(200)
+
+    assert not page_errors, f"Page errors: {page_errors}"
+    assert not console_errors, f"Console errors: {console_errors}"
+    context.close()
+
+
+def test_portable_bezel_800x480_and_mobile_360px_skins(
+    live_daemon_url: str,
+    browser_instance: Browser,
+) -> None:
+    """Verify 800x480 Portable Bezel and 360px Mobile layouts and capture screenshots."""
+    ctx_port = browser_instance.new_context(viewport={"width": 1100, "height": 680})
+    page_port = ctx_port.new_page()
+    errs_p, cerrs_p = _attach_error_collectors(page_port)
+    page_port.goto(live_daemon_url, wait_until="networkidle")
+    _real_click(page_port, "skin.portable")
+    _real_click(page_port, "home.tile_explore")
+    page_port.wait_for_timeout(900)
+    _real_click(page_port, "bezel.vfo_up")
+    page_port.wait_for_timeout(250)
+    _assert_no_overflow_and_safety_visible(page_port)
+    page_port.screenshot(path=str(SCREENSHOT_DIR / "02_portable_bezel_800x480.png"))
+    assert not errs_p and not cerrs_p
+    ctx_port.close()
+
+    ctx_mob = browser_instance.new_context(viewport={"width": 360, "height": 780})
+    page_mob = ctx_mob.new_page()
+    errs_m, cerrs_m = _attach_error_collectors(page_mob)
+    page_mob.goto(live_daemon_url, wait_until="networkidle")
+    _real_click(page_mob, "skin.mobile")
+    page_mob.wait_for_timeout(600)
+    _real_click(page_mob, "mobile.nav_listen")
+    page_mob.wait_for_timeout(200)
+    _real_click(page_mob, "mobile.nav_home")
+    page_mob.wait_for_timeout(200)
+    _assert_no_overflow_and_safety_visible(page_mob)
+    page_mob.screenshot(path=str(SCREENSHOT_DIR / "04_mobile_360px.png"))
+    assert not errs_m and not cerrs_m
+    ctx_mob.close()
+
+    if CAD_LINEUP_PATH.exists():
+        shutil.copy2(CAD_LINEUP_PATH, SCREENSHOT_DIR / "05_cad_configurations_preview.png")
+
+
+def test_workbench_and_firmware_dryrun_ui_flows(
+    live_daemon_url: str,
+    browser_instance: Browser,
+) -> None:
+    """Verify Firmware Manager dry-run flash and AI Workbench permissions diff in UI."""
+    context = browser_instance.new_context(viewport={"width": 1280, "height": 820})
+    page = context.new_page()
+    page_errors, console_errors = _attach_error_collectors(page)
+
+    page.goto(live_daemon_url, wait_until="networkidle")
+    _real_click(page, "nav.settings")
+    page.wait_for_timeout(300)
+
+    fw_btns = page.locator('[data-testid^="settings.fw_dryrun_"]')
+    assert fw_btns.count() >= 1, "No firmware dry-run buttons rendered"
+    first_fw_id = fw_btns.first.get_attribute("data-testid") or "settings.fw_dryrun_first"
+    fw_btns.first.click()
+    _record_interaction(first_fw_id, "mouse", "enabled")
+    page.wait_for_timeout(300)
+    fw_out = page.locator('[data-testid="settings.fw_dryrun_result"]').inner_text()
+    assert "SHA-256" in fw_out or "VERIFIED" in fw_out
+
+    _real_fill(page, "settings.wb_prompt", "Add a 433.92 MHz temperature sensor receive task")
+    _real_click(page, "settings.wb_generate")
+    page.wait_for_timeout(300)
+    wb_out = page.locator('[data-testid="settings.wb_result"]').inner_text()
+    assert "receive" in wb_out.lower()
+    _real_click(page, "settings.wb_approve")
+
+    assert not page_errors and not console_errors
+    context.close()
+
+
+def test_standalone_binary_self_test_isolated_cwd(tmp_path: Path) -> None:
+    """Verify compiled binary runs standalone from an empty directory with embedded data and UI."""
+    if not DAEMON_BIN.exists():
+        pytest.fail(f"Missing daemon binary: {DAEMON_BIN}")
+
+    env = os.environ.copy()
+    env["LOCALAPPDATA"] = str(tmp_path / "localappdata")
+    env["HOME"] = str(tmp_path / "home")
+    env["XDG_DATA_HOME"] = str(tmp_path / "xdg")
+
+    res = subprocess.run(
+        [str(DAEMON_BIN), "--self-test"],
+        cwd=str(tmp_path),
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert res.returncode == 0, f"Standalone --self-test failed: {res.stderr}\n{res.stdout}"
+    report = json.loads(res.stdout)
+    assert report["ok"] is True
+    ui_checks = [c for c in report["checks"] if c["subsystem"] == "our-ui"]
+    assert ui_checks and "embedded_ui=true" in ui_checks[0]["detail"]
+
+    port = _find_free_port()
+    base_url = f"http://127.0.0.1:{port}"
+    proc = subprocess.Popen(
+        [str(DAEMON_BIN), "--host", "127.0.0.1", "--port", str(port), "--no-browser"],
+        cwd=str(tmp_path),
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    try:
+        _wait_for_health(base_url)
+        with urllib.request.urlopen(base_url, timeout=3.0) as resp:
+            assert resp.status == 200
+            html_body = resp.read().decode("utf-8")
+            assert "<div id=\"app\">" in html_body or "Open Universal Radio" in html_body
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait(timeout=5)

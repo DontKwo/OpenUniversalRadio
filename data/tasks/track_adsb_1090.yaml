@@ -1,0 +1,14 @@
+id: "track_adsb_1090"
+title: "Track ADS-B Aircraft Radar"
+category: "aviation"
+direction: "rx"
+center_hz: 1090000000
+search_min_hz: 1089000000
+search_max_hz: 1091000000
+mode: "AM"
+bandwidth_hz: 2000000
+decoder: "adsb"
+recommended_antenna: "ant_adsb_1090"
+recommended_filter: "flt_fm_notch"
+summary: "Decode 1090 MHz Mode S extended squitter aircraft positions, altitude, and callsigns."
+why_text: "Commercial aircraft broadcast 1 Mbps pulse-position modulated frames at 1090 MHz; 1090 MHz lies in a Hard Floor TX block."

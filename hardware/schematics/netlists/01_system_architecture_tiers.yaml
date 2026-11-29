@@ -1,0 +1,149 @@
+diagram_id: 01_system_architecture_tiers
+doc_number: OUR-SCH-001
+revision: "1.0"
+title: OPEN UNIVERSAL RADIO - SYSTEM ARCHITECTURE & HARDWARE TIERS (K0-K7)
+subtitle: Unified HAL, TransmitService Hard Floor Boundary, and Mandatory P1-P4 Hardware Safety Controller
+standards: ITU RR 2024 | FCC OET-65 | CERN-OHL-S-2.0
+png_filename: 01_system_architecture_tiers.png
+svg_filename: 01_system_architecture_tiers.svg
+legend_classes:
+  - logic_digital
+  - safety_interlock
+  - rf_tx
+  - rf_rx
+  - power_13v8
+  - analog_sense
+components:
+  - id: tier0_sim
+    refdes: K0
+    name: "OUR-Sim | $0 | P0 Virtual"
+    category: compute
+    box: [5, 87, 46, 9]
+    specs: ["Class 0 Laptop + OUR-Sim L0-L4 + Public RX"]
+    pins:
+      - {pin: "HAL", name: "SimHal", side: "right", norm: 0.5}
+  - id: tier1_nano
+    refdes: K1
+    name: "OUR-Nano | $55-$95 | P0 RX"
+    category: rf_rx
+    box: [5, 76, 46, 9]
+    specs: ["RTL-SDR V4 + FM Notch + USB Ferrites"]
+    pins:
+      - {pin: "USB", name: "Soapy", side: "right", norm: 0.5}
+  - id: tier3_pocket
+    refdes: K3L
+    name: "OUR-Pocket | $78-$135 | Class 3"
+    category: passive
+    box: [5, 65, 46, 9]
+    specs: ["ESP32-S3/RP2040 + Si4732 + Si5351 + SX1262"]
+    pins:
+      - {pin: "SER", name: "LoRa", side: "right", norm: 0.5}
+  - id: tier2_bench
+    refdes: K2
+    name: "OUR-Bench | $115-$475 | P0-P1"
+    category: rf_tx
+    box: [5, 54, 46, 9]
+    specs: ["Pluto/SX1262 TX + V4 + Atten + LPF + Load"]
+    pins:
+      - {pin: "USB", name: "Duplex", side: "right", norm: 0.5}
+  - id: tier4_field
+    refdes: K3
+    name: "OUR-Field | $640-$1,050 | Portable"
+    category: compute
+    box: [5, 43, 46, 9]
+    specs: ["N100/Pi4 + 7in Touch + Pluto/HackRF + GNSS"]
+    pins:
+      - {pin: "BUS", name: "Portable", side: "right", norm: 0.5}
+  - id: tier5_pro
+    refdes: K4/K5
+    name: "OUR-Pro | $1,380-$2,450 | P2 100W"
+    category: power
+    box: [5, 32, 46, 9]
+    specs: ["Airspy/RSPdx + HL2/Rig + 100W PA + LiFePO4"]
+    pins:
+      - {pin: "CAT", name: "Hamlib", side: "right", norm: 0.5}
+  - id: tier6_apex
+    refdes: K6/K7
+    name: "OUR-Apex | $4,900-$9,200+ | P3 1.5kW"
+    category: rf_tx
+    box: [5, 21, 46, 9]
+    specs: ["KrakenSDR + GPSDO + 1.5kW LDMOS + 50V PSU"]
+    pins:
+      - {pin: "ETH", name: "3U-Rack", side: "right", norm: 0.5}
+  - id: ui_clients
+    refdes: UI
+    name: "Svelte SPA / 800x480 Bezel / Mobile"
+    category: compute
+    box: [65, 83, 52, 13]
+    specs: ["WebGL2 Waterfall | Un-hideable TX Strip", "HTTP REST /api/v1/* & Binary WS /ws/stream"]
+    pins:
+      - {pin: "API", name: "REST/WS", side: "bottom", norm: 0.5}
+  - id: our_daemon
+    refdes: CORE
+    name: "our-daemon (Rust Core + HAL + Planner)"
+    category: compute
+    box: [65, 57, 52, 20]
+    specs: ["HAL: Soapy | Sim | File | Net | Hamlib | LoRa | AmpLink", "DSP Core (our-dsp) | Rewindable IQ | Antenna Scorer"]
+    pins:
+      - {pin: "UI_IN", name: "JSON/WS", side: "top", norm: 0.5}
+      - {pin: "HAL_IN", name: "Devices", side: "left", norm: 0.5}
+      - {pin: "TX_REQ", name: "TX_Plan", side: "bottom", norm: 0.5}
+      - {pin: "AMP_RX", name: "Telemetry", side: "right", norm: 0.5}
+  - id: transmit_gate
+    refdes: TX-SVC
+    name: "TransmitService (our-transmit + Hard Floor)"
+    category: safety
+    show_pin_labels: false
+    box: [65, 21, 52, 29]
+    specs: ["1. Policy Gate (Open / Strict / Classroom / RX-Only)", "2. our-hardfloor (ITU RR 2024: Center + BW + LO + Image)", "3. Drive Ladder Attenuation + Band LPF Check", "4. FCC OET-65 Exposure + TOT/Dead-Man + Audit Log"]
+    pins:
+      - {pin: "IN", name: "Evaluate", side: "top", norm: 0.5}
+      - {pin: "HB_OUT", name: "Heartbeat+PTT", side: "right", norm: 0.72}
+      - {pin: "RF_EXC", name: "Exciter_Out", side: "right", norm: 0.25}
+  - id: safety_ctrl
+    refdes: SAFE-1
+    name: "Hardware Safety Controller (Mandatory > P0)"
+    category: safety
+    show_pin_labels: false
+    box: [131, 67, 44, 29]
+    specs: ["RP2040 + our-safety (#![no_std])", "TPS3823 1.6s HW Watchdog", "LM393 + CD4013 <1ms SWR Latch", "Series Interlock Loop (Arm/Door/Temp)"]
+    pins:
+      - {pin: "HB_IN", name: "Host_HB", side: "left", norm: 0.30}
+      - {pin: "TLM_OUT", name: "Status", side: "left", norm: 0.74}
+      - {pin: "DE9_OUT", name: "DE-9_Ctrl", side: "bottom", norm: 0.5}
+  - id: de9_bus
+    refdes: J1/J2
+    name: "Universal DE-9 + Powerpole Bus"
+    category: connector
+    box: [131, 45, 44, 15]
+    specs: ["DE-9: Keying + Interlock + SWR + BCD", "PP45 (13.8V 30A) / PP75 (50V 50A)"]
+    pins:
+      - {pin: "CTRL_IN", name: "From_Safe", side: "top", norm: 0.5}
+      - {pin: "PA_DRV", name: "To_PA", side: "bottom", norm: 0.5}
+  - id: pa_rf_chain
+    refdes: PA-OUT
+    name: "External RF Chain (P1 to P4)"
+    category: rf_tx
+    show_pin_labels: false
+    box: [131, 21, 44, 18]
+    specs: ["P1 5W -> P2 100W -> P3 1.5kW -> P4", "LPF -> T/R -> Coupler -> Ant / Load"]
+    pins:
+      - {pin: "RF_IN", name: "Drive", side: "left", norm: 0.45}
+      - {pin: "CTL_IN", name: "Key/BCD", side: "top", norm: 0.5}
+nets:
+  - {net_id: n_k0, net_class: logic_digital, from_comp: tier0_sim, from_pin: HAL, to_comp: our_daemon, to_pin: HAL_IN, label: "SimHal", label_pos: [57.5, 84.0], label_ha: center, arrow: to, route: mid_x, mid_x: 57}
+  - {net_id: n_k1, net_class: rf_rx, from_comp: tier1_nano, from_pin: USB, to_comp: our_daemon, to_pin: HAL_IN, label: "", arrow: to, route: mid_x, mid_x: 57}
+  - {net_id: n_k3l, net_class: logic_digital, from_comp: tier3_pocket, from_pin: SER, to_comp: our_daemon, to_pin: HAL_IN, label: "", arrow: to, route: mid_x, mid_x: 57}
+  - {net_id: n_k2, net_class: rf_tx, from_comp: tier2_bench, from_pin: USB, to_comp: our_daemon, to_pin: HAL_IN, label: "HAL Bus", label_pos: [57.5, 58.0], label_ha: center, arrow: both, route: mid_x, mid_x: 57}
+  - {net_id: n_k3, net_class: logic_digital, from_comp: tier4_field, from_pin: BUS, to_comp: our_daemon, to_pin: HAL_IN, label: "", arrow: both, route: mid_x, mid_x: 57}
+  - {net_id: n_k5, net_class: power_13v8, from_comp: tier5_pro, from_pin: CAT, to_comp: our_daemon, to_pin: HAL_IN, label: "", arrow: both, route: mid_x, mid_x: 57}
+  - {net_id: n_k7, net_class: rf_tx, from_comp: tier6_apex, from_pin: ETH, to_comp: our_daemon, to_pin: HAL_IN, label: "", arrow: both, route: mid_x, mid_x: 57}
+  - {net_id: n_ui, net_class: logic_digital, from_comp: ui_clients, from_pin: API, to_comp: our_daemon, to_pin: UI_IN, label: "REST / WS", arrow: both, route: straight}
+  - {net_id: n_tx_gate, net_class: safety_interlock, from_comp: our_daemon, from_pin: TX_REQ, to_comp: transmit_gate, to_pin: IN, label: "TX Request", arrow: to, route: straight}
+  - {net_id: n_hb, net_class: safety_interlock, from_comp: transmit_gate, from_pin: HB_OUT, to_comp: safety_ctrl, to_pin: HB_IN, label: "HB + Key", label_pos: [124.0, 52.0], label_ha: center, arrow: to, route: mid_x, mid_x: 124}
+  - {net_id: n_tlm, net_class: analog_sense, from_comp: safety_ctrl, from_pin: TLM_OUT, to_comp: our_daemon, to_pin: AMP_RX, label: "SWR/Temp", label_pos: [124.0, 81.5], label_ha: center, arrow: to, route: mid_x, mid_x: 122}
+  - {net_id: n_rf_exc, net_class: rf_tx, from_comp: transmit_gate, from_pin: RF_EXC, to_comp: pa_rf_chain, to_pin: RF_IN, label: "P0 Drive", arrow: to, route: straight}
+  - {net_id: n_de9_1, net_class: safety_interlock, from_comp: safety_ctrl, from_pin: DE9_OUT, to_comp: de9_bus, to_pin: CTRL_IN, label: "DE-9 Loop", arrow: both, route: straight}
+  - {net_id: n_de9_2, net_class: safety_interlock, from_comp: de9_bus, from_pin: PA_DRV, to_comp: pa_rf_chain, to_pin: CTL_IN, label: "PTT + SWR", arrow: both, route: straight}
+callouts: []
+tables: []

@@ -1,0 +1,14 @@
+id: "dark_tactical"
+name: "Dark Tactical"
+version: "1.0.0"
+author: "Open Universal Radio"
+license: "MIT"
+screen_sizes: ["desktop", "bezel_800x480", "mobile_360"]
+permissions: ["receive", "audio", "library", "position", "transmit_request"]
+tokens:
+  bg: "#090404"
+  surface: "#170A0A"
+  text: "#FECACA"
+  accent: "#EF4444"
+  danger: "#FF2E2E"
+  font_scale: 1.0

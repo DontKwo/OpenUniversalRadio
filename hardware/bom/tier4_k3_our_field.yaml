@@ -1,0 +1,175 @@
+tier_id: tier4_k3_our_field
+tier_name: OUR-Field
+kit_ids:
+  - K1
+  - K2
+  - K3
+build_class: class1_portable
+power_class: P0-P1
+budget_range_usd:
+  min_usd: 640.0
+  max_usd: 1050.0
+description: Portable 7-inch touchscreen field radio with N100/Pi 4 compute, Pluto/HackRF Pro TX, V4 RX, GNSS, and USB-PD battery.
+notes:
+  - Intel N100 runs full 20 Msps SDR streams on 12V USB-PD trigger; Pi 4 suits lightweight portable builds with A/B tryboot.
+  - Includes standalone RP2040 Hardware Safety Controller ready for external P1-P4 amplifier keying via DE-9.
+slots:
+  - slot_id: compute_sbc
+    role: Portable compute host (Intel N100 mini PC or Raspberry Pi 4B 8GB with NVMe/SATA SSD)
+    quantity: 1
+    mass_g: 420.0
+    power_w: 9.0
+    peak_power_w: 22.0
+    thermal_limit_c: 80.0
+    connector: DC-5525
+    alternatives:
+      - part: Raspberry Pi 4B 8GB + Argon ONE M.2 Case + 256GB SATA SSD
+        vendor: CanaKit / DigiKey
+        sku: PI4-8GB-ARGON-256
+        unit_usd: 135.00
+        source_url_or_ref: https://www.raspberrypi.com/products/raspberry-pi-4-model-b/
+      - part: Beelink Mini S12 Pro (Intel N100, 16GB RAM, 500GB NVMe, 12V DC In)
+        vendor: Beelink / Amazon
+        sku: BL-S12PRO-N100
+        unit_usd: 169.00
+        source_url_or_ref: https://www.bee-link.com/
+  - slot_id: touch_display
+    role: 7-inch capacitive touchscreen (800x480 or 1024x600 IPS/QLED) for field UI skin
+    quantity: 1
+    mass_g: 290.0
+    power_w: 3.8
+    peak_power_w: 5.0
+    thermal_limit_c: 65.0
+    connector: HDMI-USB
+    alternatives:
+      - part: Elecrow 7-inch 1024x600 IPS HDMI Capacitive Touch Monitor
+        vendor: Elecrow
+        sku: EC-LCD7-HDMI-CAP
+        unit_usd: 58.00
+        source_url_or_ref: https://www.elecrow.com/
+      - part: Waveshare 7-inch QLED Capacitive Touch Display (HDMI/DSI)
+        vendor: Waveshare / Mouser
+        sku: WS-7HP-CAPQLED
+        unit_usd: 84.00
+        source_url_or_ref: https://www.waveshare.com/7hp-capqled.htm
+  - slot_id: primary_tx_sdr
+    role: Primary portable TX/RX SDR (ADALM-Pluto 12-bit full duplex or HackRF Pro 0.5 ppm TCXO)
+    quantity: 1
+    mass_g: 185.0
+    power_w: 3.5
+    peak_power_w: 5.0
+    thermal_limit_c: 65.0
+    connector: SMA-F
+    alternatives:
+      - part: Analog Devices ADALM-Pluto Rev C/D (70 MHz - 6 GHz unlocked)
+        vendor: DigiKey
+        sku: ADALM-PLUTO-ND
+        unit_usd: 239.00
+        source_url_or_ref: https://www.digikey.com/en/products/detail/analog-devices-inc/ADALM-PLUTO/6624230
+      - part: Great Scott Gadgets HackRF Pro (100 kHz - 6 GHz, 0.5 ppm TCXO, HW TX Disable)
+        vendor: Great Scott Gadgets / Adafruit
+        sku: GSG-HACKRF-PRO
+        unit_usd: 400.00
+        source_url_or_ref: https://greatscottgadgets.com/hackrf/
+  - slot_id: secondary_rx_sdr
+    role: Dedicated secondary monitor SDR plus externally powered USB 3.0 hub
+    quantity: 1
+    mass_g: 210.0
+    power_w: 2.5
+    peak_power_w: 4.5
+    thermal_limit_c: 65.0
+    connector: SMA-F
+    alternatives:
+      - part: RTL-SDR Blog V4 Dongle + Anker 4-Port Powered USB 3.0 Hub
+        vendor: RTL-SDR Blog / Amazon
+        sku: RTLSDR-V4-HUB4
+        unit_usd: 54.00
+        source_url_or_ref: https://www.rtl-sdr.com/
+      - part: Nooelec NESDR SMArt XTR + Sabrent 4-Port Industrial USB 3.0 Hub
+        vendor: Nooelec / Sabrent
+        sku: NESDR-XTR-INDHUB
+        unit_usd: 78.00
+        source_url_or_ref: https://www.nooelec.com/
+  - slot_id: gnss_timing_puck
+    role: USB GNSS receiver puck for location, SGP4 satellite pass time, and grid mapping
+    quantity: 1
+    mass_g: 68.0
+    power_w: 0.35
+    peak_power_w: 0.45
+    thermal_limit_c: 75.0
+    connector: USB-A
+    alternatives:
+      - part: GlobalSat BU-353N5 Waterproof USB GNSS Receiver
+        vendor: GlobalSat / Amazon
+        sku: GS-BU353N5
+        unit_usd: 32.00
+        source_url_or_ref: https://www.globalsat.com.tw/en/product-297270/USB-GPS-GNSS-Receiver-BU-353N5.html
+      - part: SparkFun u-blox NEO-M9N GPS Breakout with USB-C Bridge
+        vendor: SparkFun / DigiKey
+        sku: SF-GPS-15733
+        unit_usd: 58.00
+        source_url_or_ref: https://www.sparkfun.com/products/15733
+  - slot_id: usb_pd_battery
+    role: 24,000-25,600 mAh USB-PD battery pack (86-93 Wh) with 12V 5A PD trigger cable
+    quantity: 1
+    mass_g: 630.0
+    power_w: 0.5
+    peak_power_w: 1.5
+    thermal_limit_c: 55.0
+    connector: USB-C-PD
+    alternatives:
+      - part: Anker 737 PowerCore 24K (86.4 Wh) + 12V 5A USB-C PD Trigger Cable
+        vendor: Anker / Amazon
+        sku: ANK-A1289-PD12V
+        unit_usd: 85.00
+        source_url_or_ref: https://www.anker.com/products/a1289
+      - part: Shargeek Storm 2 (93.5 Wh) + 12V 5A USB-C PD Trigger Cable
+        vendor: Shargeek
+        sku: SHG-STORM2-PD12V
+        unit_usd: 129.00
+        source_url_or_ref: https://www.sharge.com/
+  - slot_id: safety_controller_unit
+    role: RP2040 Hardware Safety Controller with TPS3823 WDT, LM393/CD4013 SWR latch, PC817, and DE-9
+    quantity: 1
+    mass_g: 125.0
+    power_w: 0.8
+    peak_power_w: 1.5
+    thermal_limit_c: 75.0
+    connector: DE-9
+    alternatives:
+      - part: RP2040 Pico + TPS3823 + LM393 + CD4013 + PC817 + DE-9/PP45 Discrete Kit
+        vendor: DigiKey / Mouser
+        sku: OUR-SAFETY-KIT-REV1
+        unit_usd: 26.00
+        source_url_or_ref: hardware/schematics/netlists/03_safety_controller_schematic.yaml
+      - part: Assembled OUR-Safety-Ctrl v1.0 Interlock Module with Arm Key Switch
+        vendor: JLCPCB / Open Universal Radio BOM
+        sku: OUR-SAFETY-MOD-V1
+        unit_usd: 45.00
+        source_url_or_ref: hardware/schematics/netlists/03_safety_controller_schematic.yaml
+  - slot_id: field_rf_kit
+    role: Field antenna starter set (137 MHz V-dipole, whip, 9:1 UnUn), 25W load, and LPF
+    quantity: 1
+    mass_g: 360.0
+    power_w: 0.2
+    peak_power_w: 0.3
+    thermal_limit_c: 90.0
+    connector: SMA-BNC
+    alternatives:
+      - part: Nooelec Field Antenna Set + 9:1 Balun + BECEN 25W Dummy Load + QRP LPF
+        vendor: Nooelec / QRP Labs
+        sku: OUR-FIELD-RF-BASE
+        unit_usd: 42.00
+        source_url_or_ref: https://www.nooelec.com/
+      - part: Diamond RH77CA + Sotabeams 9:1 UnUn + Mini-Circuits 25W Load + Multi-Band LPF
+        vendor: DX Engineering / Sotabeams
+        sku: OUR-FIELD-RF-PRO
+        unit_usd: 82.00
+        source_url_or_ref: https://www.dxengineering.com/
+totals:
+  min_cost_usd: 671.00
+  max_cost_usd: 1045.00
+  total_mass_g: 2288.0
+  total_power_w: 20.65
+  peak_power_w: 40.25
+  min_thermal_limit_c: 55.0

@@ -1,0 +1,16 @@
+id: "hackrf_pro"
+kind: "sdr"
+name: "Great Scott Gadgets HackRF Pro"
+min_hz: 100000
+max_hz: 6000000000
+max_sample_rate_hz: 20000000
+can_tx: true
+full_duplex: false
+max_rx_input_dbm: -5.0
+tx_power_max_w: 0.032
+gain_db: 47.0
+noise_figure_db: 6.0
+clock_ppm: 0.5
+bias_tee_v: 3.3
+connector: "SMA-F"
+datasheet_source: "Great Scott Gadgets HackRF Pro Hardware Specification (100 kHz-6 GHz)"

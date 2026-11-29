@@ -1,0 +1,15 @@
+id: "airspy_hf_discovery"
+kind: "sdr"
+name: "Airspy HF+ Discovery"
+min_hz: 500
+max_hz: 260000000
+max_sample_rate_hz: 768000
+can_tx: false
+full_duplex: false
+max_rx_input_dbm: 10.0
+gain_db: 30.0
+noise_figure_db: 1.8
+clock_ppm: 0.5
+bias_tee_v: 0.0
+connector: "SMA-F"
+datasheet_source: "Airspy HF+ Discovery Technical Specification (0.5 kHz-31 MHz, 60-260 MHz)"

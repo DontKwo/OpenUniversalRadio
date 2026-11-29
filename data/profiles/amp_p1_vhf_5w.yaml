@@ -1,0 +1,16 @@
+id: "amp_p1_vhf_5w"
+kind: "amplifier"
+name: "P1 5W VHF/UHF Driver PA Module"
+min_hz: 136000000
+max_hz: 470000000
+can_tx: true
+tx_power_max_w: 5.0
+required_drive_dbm: 13.0
+max_input_drive_dbm: 17.0
+gain_db: 24.0
+efficiency: 0.45
+dc_input_w: 12.0
+supply_voltage_v: 13.8
+connector: "SMA-F"
+power_rating_w: 5.0
+datasheet_source: "Mitsubishi RA07M1317M / RA07H4047M Reference PA Module Spec"

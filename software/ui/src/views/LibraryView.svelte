@@ -1,0 +1,183 @@
+<script lang="ts">
+  import { apiClient, normalizeArrayPayload } from '../lib/api';
+  import { pushToast, toFriendlyError } from '../lib/errors';
+  import { daemonStatus, recordingsList } from '../lib/stores';
+  import { formatBytes, formatFrequencyHz } from '../lib/strings';
+  import type { RecordingItem } from '../lib/types';
+
+  let selectedRecording: RecordingItem | null = null;
+  let saving = false;
+  let loading = false;
+  let rewindNotes = 'Manual SigMF rewind capture';
+
+  async function refreshLibrary(): Promise<void> {
+    loading = true;
+    try {
+      const listPayload = await apiClient.getRecordings();
+      recordingsList.set(normalizeArrayPayload<RecordingItem>(listPayload, 'recordings'));
+    } catch (err: unknown) {
+      pushToast('error', toFriendlyError(err));
+    } finally {
+      loading = false;
+    }
+  }
+
+  async function saveRewindBuffer(): Promise<void> {
+    if (saving) {
+      return;
+    }
+    saving = true;
+    try {
+      const created = await apiClient.saveRewind(30, rewindNotes.trim() || 'Rewind capture');
+      recordingsList.update((prev) => [created, ...prev]);
+      selectedRecording = created;
+      pushToast('info', `Saved recording ${created.filename}`);
+    } catch (err: unknown) {
+      pushToast('error', toFriendlyError(err));
+    } finally {
+      saving = false;
+    }
+  }
+
+  function downloadSigmfMetadata(item: RecordingItem): void {
+    const metaPayload = item.sigmf_meta ?? {
+      global: {
+        'core:datatype': 'cf32_le',
+        'core:sample_rate': item.sample_rate_hz,
+        'core:description': item.notes,
+        'core:recorder': 'Open Universal Radio',
+      },
+      captures: [
+        {
+          'core:sample_start': 0,
+          'core:frequency': item.center_hz,
+          'core:datetime': item.created_utc,
+        },
+      ],
+      annotations: [],
+    };
+    const jsonText = JSON.stringify(metaPayload, null, 2);
+    const blob = new Blob([jsonText], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const linkEl = document.createElement('a');
+    linkEl.href = url;
+    linkEl.download = `${item.filename}.sigmf-meta`;
+    document.body.appendChild(linkEl);
+    linkEl.click();
+    document.body.removeChild(linkEl);
+    URL.revokeObjectURL(url);
+    pushToast('info', `Exported ${item.filename}.sigmf-meta`);
+  }
+</script>
+
+<section class="stack" aria-label="SigMF IQ Library">
+  <div class="card row-wrap" style="justify-content: space-between;">
+    <div class="row-wrap">
+      <div class="field-group">
+        <label class="field-label" for="library-notes">Rewind Capture Label</label>
+        <input
+          id="library-notes"
+          type="text"
+          data-testid="library.rewind_notes"
+          aria-label="Notes label for saved rewind capture"
+          title="Capture Metadata Description"
+          bind:value={rewindNotes}
+        />
+      </div>
+
+      <button
+        type="button"
+        class="btn-primary"
+        disabled={saving}
+        data-testid="library.save_rewind"
+        aria-label="Save rolling 30 second IQ rewind buffer"
+        title="Persist Last 30s IQ Rewind Buffer"
+        on:click={saveRewindBuffer}
+      >
+        {saving ? 'Saving Buffer...' : `Save Rewind Buffer (${formatFrequencyHz($daemonStatus.center_hz)})`}
+      </button>
+    </div>
+
+    <button
+      type="button"
+      disabled={loading}
+      data-testid="library.refresh"
+      aria-label="Refresh recorded captures list"
+      title="Refresh Recording Catalog"
+      on:click={refreshLibrary}
+    >
+      {loading ? 'Loading...' : 'Refresh Library'}
+    </button>
+  </div>
+
+  <div class="grid-two">
+    <div class="card stack">
+      <strong>Recorded SigMF &amp; IQ Captures</strong>
+      {#if $recordingsList.length === 0}
+        <p class="muted-text" data-testid="library.empty">
+          No IQ recordings found yet. Click Save Rewind Buffer to capture the rolling buffer.
+        </p>
+      {:else}
+        <div class="table-scroll">
+          <table data-testid="library.table">
+            <thead>
+              <tr>
+                <th>Filename</th>
+                <th>Frequency</th>
+                <th>Duration</th>
+                <th>Size</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {#each $recordingsList as rec (rec.id)}
+                <tr>
+                  <td class="mono">{rec.filename}</td>
+                  <td class="mono">{formatFrequencyHz(rec.center_hz)}</td>
+                  <td class="mono">{rec.duration_s.toFixed(1)} s</td>
+                  <td class="mono">{formatBytes(rec.size_bytes)}</td>
+                  <td class="row-wrap">
+                    <button
+                      type="button"
+                      data-testid={`library.inspect_${rec.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                      aria-label={`Inspect SigMF metadata for ${rec.filename}`}
+                      title="Inspect Recording Metadata"
+                      on:click={() => (selectedRecording = rec)}
+                    >
+                      Inspect
+                    </button>
+                    <button
+                      type="button"
+                      data-testid={`library.export_${rec.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                      aria-label={`Export SigMF metadata JSON for ${rec.filename}`}
+                      title="Export SigMF Metadata"
+                      on:click={() => downloadSigmfMetadata(rec)}
+                    >
+                      Export
+                    </button>
+                  </td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+      {/if}
+    </div>
+
+    <div class="card stack" data-testid="library.inspector">
+      <strong>SigMF Metadata Viewer</strong>
+      {#if !selectedRecording}
+        <p class="muted-text">Select a recording row to inspect sample rate, frequency, and SigMF fields.</p>
+      {:else}
+        <div class="card-elevated stack">
+          <div><strong>File:</strong> <span class="mono">{selectedRecording.filename}</span></div>
+          <div><strong>Format:</strong> <span class="mono">{selectedRecording.format}</span></div>
+          <div><strong>Center:</strong> <span class="mono">{formatFrequencyHz(selectedRecording.center_hz)}</span></div>
+          <div><strong>Sample Rate:</strong> <span class="mono">{(selectedRecording.sample_rate_hz / 1_000_000).toFixed(3)} Msps</span></div>
+          <div><strong>Recorded:</strong> <span class="mono">{selectedRecording.created_utc}</span></div>
+          <div><strong>Notes:</strong> {selectedRecording.notes}</div>
+        </div>
+      {/if}
+    </div>
+  </div>
+</section>

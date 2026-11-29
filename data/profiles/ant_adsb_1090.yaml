@@ -1,0 +1,11 @@
+id: "ant_adsb_1090"
+kind: "antenna"
+name: "1090 MHz Collinear ADS-B Antenna"
+min_hz: 960000000
+max_hz: 1250000000
+can_tx: false
+gain_db: 5.5
+connector: "SMA-M"
+expected_swr: 1.3
+power_rating_w: 25.0
+datasheet_source: "FlightAware 1090 MHz 5.5 dBi Omni Datasheet"

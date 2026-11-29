@@ -1,0 +1,13 @@
+id: "ant_gnss_active_patch"
+kind: "antenna"
+name: "Active GNSS L1/L2 Ceramic Patch"
+min_hz: 1164000000
+max_hz: 1610000000
+can_tx: false
+gain_db: 28.0
+noise_figure_db: 1.5
+bias_tee_v: 3.3
+connector: "SMA-M"
+expected_swr: 1.5
+power_rating_w: 0.0
+datasheet_source: "u-blox ANN-MB Multi-Band Active GNSS Antenna Datasheet"

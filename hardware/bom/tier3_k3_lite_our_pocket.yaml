@@ -1,0 +1,154 @@
+tier_id: tier3_k3_lite_our_pocket
+tier_name: OUR-Pocket
+kit_ids:
+  - K3-Lite
+build_class: class3_lite_mcu
+power_class: P0-P1
+budget_range_usd:
+  min_usd: 78.0
+  max_usd: 135.0
+description: Class 3 handheld microcontroller radio with Si4732 all-band RX, Si5351 clock TX + LPF, SX1262 LoRa, and 2.8-inch TFT.
+notes:
+  - Si5351 square-wave output requires the mandatory per-band LPF inline before any TX port connection.
+  - Supports ESP32-S3 dual-partition WebSerial OTA rollback or RP2040 UF2 drag-and-drop firmware.
+slots:
+  - slot_id: lite_mcu_board
+    role: Handheld host microcontroller (RP2040 Pico or ESP32-S3 dual-core with PSRAM)
+    quantity: 1
+    mass_g: 12.0
+    power_w: 0.45
+    peak_power_w: 1.1
+    thermal_limit_c: 85.0
+    connector: USB-C
+    alternatives:
+      - part: Raspberry Pi Pico RP2040 / Pico 2 Microcontroller Board
+        vendor: DigiKey
+        sku: SC0915-RP2040
+        unit_usd: 5.00
+        source_url_or_ref: https://www.digikey.com/en/products/detail/raspberry-pi/SC0915/13684020
+      - part: Espressif ESP32-S3-DevKitC-1-N16R8 (16MB Flash / 8MB PSRAM)
+        vendor: Mouser Electronics
+        sku: MOU-356-ESP32S3DKC1168
+        unit_usd: 15.95
+        source_url_or_ref: https://www.mouser.com/ProductDetail/Espressif-Systems/ESP32-S3-DevKitC-1-N16R8
+  - slot_id: broadcast_rx_chip
+    role: Si4732-A10 all-band AM/FM/SW/LW DSP broadcast receiver module
+    quantity: 1
+    mass_g: 8.0
+    power_w: 0.12
+    peak_power_w: 0.15
+    thermal_limit_c: 75.0
+    connector: I2C-Header
+    alternatives:
+      - part: Si4732-A10 Breakout Module with 32.768 kHz Crystal
+        vendor: LCSC / ElectroDragon
+        sku: ED-SI4732-MOD
+        unit_usd: 11.50
+        source_url_or_ref: https://www.silabs.com/documents/public/data-sheets/Si4730-31-34-35-D60.pdf
+      - part: PU2CLR Reference Si4732 All-Band Receiver Carrier Board
+        vendor: Tindie / SparkFun Partner
+        sku: PU2CLR-SI4732-V2
+        unit_usd: 19.95
+        source_url_or_ref: https://github.com/pu2clr/SI4735
+  - slot_id: clock_gen_tx
+    role: Si5351A I2C programmable clock generator with 25 MHz TCXO (square-wave exciter)
+    quantity: 1
+    mass_g: 6.0
+    power_w: 0.10
+    peak_power_w: 0.15
+    thermal_limit_c: 85.0
+    connector: SMA-F
+    alternatives:
+      - part: CJMCU-5351 Si5351A I2C Clock Generator Module
+        vendor: HiLetgo / Amazon
+        sku: HL-CJMCU-5351
+        unit_usd: 6.50
+        source_url_or_ref: https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si5351-B.pdf
+      - part: Adafruit STEMMA QT Si5351A Clock Generator Breakout
+        vendor: Adafruit
+        sku: ADA-PID-2045
+        unit_usd: 10.95
+        source_url_or_ref: https://www.adafruit.com/product/2045
+  - slot_id: subghz_lora_module
+    role: SX1262 +22 dBm (160 mW) sub-GHz LoRa and FSK packet transceiver module
+    quantity: 1
+    mass_g: 10.0
+    power_w: 0.15
+    peak_power_w: 0.65
+    thermal_limit_c: 85.0
+    connector: IPEX-SMA
+    alternatives:
+      - part: Waveshare Core1262-868M / 915M SX1262 Module
+        vendor: Waveshare
+        sku: WS-CORE1262-868M
+        unit_usd: 9.50
+        source_url_or_ref: https://www.waveshare.com/core1262-868m.htm
+      - part: Heltec HT-RA62 SX1262 Module + Integrated SAW Filter
+        vendor: Heltec Automation
+        sku: HT-RA62-915
+        unit_usd: 16.50
+        source_url_or_ref: https://heltec.org/project/ht-ra62/
+  - slot_id: pocket_display_ui
+    role: 2.8-inch 320x240 ILI9341 SPI TFT display, EC11 encoder, and mono speaker driver
+    quantity: 1
+    mass_g: 62.0
+    power_w: 0.45
+    peak_power_w: 0.70
+    thermal_limit_c: 70.0
+    connector: SPI-Header
+    alternatives:
+      - part: 2.8-inch ILI9341 SPI TFT Module + EC11 Rotary Encoder + 8-ohm Speaker
+        vendor: HiLetgo / DigiKey
+        sku: LCD-ILI9341-EC11-KIT
+        unit_usd: 14.50
+        source_url_or_ref: https://www.displayfuture.com/Display/datasheet/controller/ILI9341.pdf
+      - part: Waveshare 2.8-inch SPI TFT + Bourns PEC11R Encoder + PAM8302 Amp
+        vendor: Waveshare / Mouser
+        sku: WS-28TFT-PEC11R-KIT
+        unit_usd: 23.50
+        source_url_or_ref: https://www.waveshare.com/2.8inch-tft-touch-shield.htm
+  - slot_id: pocket_lipo_power
+    role: 3.7V 2500-3000 mAh LiPo cell, USB-C BMS charger, 3.3V LDO, and TX kill slide switch
+    quantity: 1
+    mass_g: 64.0
+    power_w: 0.05
+    peak_power_w: 0.10
+    thermal_limit_c: 60.0
+    connector: JST-PH-2
+    alternatives:
+      - part: EEMB 3.7V 3000mAh 103450 LiPo + TP4056 USB-C + ME6211 LDO + Slide Switch
+        vendor: EEMB / DigiKey
+        sku: EEMB-103450-TP4056
+        unit_usd: 13.50
+        source_url_or_ref: https://www.eemb.com/
+      - part: Adafruit 3.7V 2500mAh LiPo + BQ24074 USB-C Charger + Slide Kill Switch
+        vendor: Adafruit
+        sku: ADA-328-4755
+        unit_usd: 21.90
+        source_url_or_ref: https://www.adafruit.com/product/328
+  - slot_id: pocket_lpf_and_whip
+    role: Mandatory 7-pole LPF module for Si5351 TX plus dual-band SMA whip and 915 MHz stub
+    quantity: 1
+    mass_g: 75.0
+    power_w: 0.0
+    peak_power_w: 0.0
+    thermal_limit_c: 85.0
+    connector: SMA-M
+    alternatives:
+      - part: QRP Labs LPF Module + Telescopic SMA Whip + 915 MHz Stub Antenna
+        vendor: QRP Labs / Nooelec
+        sku: QRP-LPF-WHIP-915
+        unit_usd: 18.50
+        source_url_or_ref: https://www.qrp-labs.com/lpfkit.html
+      - part: Sotabeams LPF Module + Diamond SRH77CA Dual-Band SMA Whip
+        vendor: Sotabeams / DX Engineering
+        sku: SB-LPF-SRH77CA
+        unit_usd: 24.50
+        source_url_or_ref: https://www.dxengineering.com/parts/dmn-srh77ca
+totals:
+  min_cost_usd: 79.00
+  max_cost_usd: 133.25
+  total_mass_g: 237.0
+  total_power_w: 1.32
+  peak_power_w: 2.85
+  min_thermal_limit_c: 60.0

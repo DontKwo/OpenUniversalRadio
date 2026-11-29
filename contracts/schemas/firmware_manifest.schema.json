@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OURFirmwareManifest",
+  "type": "object",
+  "required": ["variant", "target_arch", "version", "sha256", "size_bytes", "rollback_capable", "flash_method"],
+  "properties": {
+    "variant": { "type": "string" },
+    "target_arch": { "type": "string", "enum": ["x86_64", "aarch64-pi4", "rp2040", "esp32s3", "wasm32"] },
+    "version": { "type": "string" },
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "size_bytes": { "type": "integer", "minimum": 1 },
+    "rollback_capable": { "type": "boolean" },
+    "flash_method": { "type": "string", "enum": ["uf2", "webserial", "pi_tryboot_ab", "native_installer"] }
+  }
+}

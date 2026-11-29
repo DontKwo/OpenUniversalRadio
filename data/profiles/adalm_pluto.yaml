@@ -1,0 +1,16 @@
+id: "adalm_pluto"
+kind: "sdr"
+name: "Analog Devices ADALM-Pluto (Unlocked)"
+min_hz: 70000000
+max_hz: 6000000000
+max_sample_rate_hz: 56000000
+can_tx: true
+full_duplex: true
+max_rx_input_dbm: -2.0
+tx_power_max_w: 0.01
+gain_db: 73.0
+noise_figure_db: 3.5
+clock_ppm: 25.0
+bias_tee_v: 0.0
+connector: "SMA-F"
+datasheet_source: "Analog Devices ADALM-Pluto AD9363 Reference Manual (+/-25 ppm XO)"

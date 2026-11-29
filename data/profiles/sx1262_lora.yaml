@@ -1,0 +1,20 @@
+id: "sx1262_lora"
+kind: "sdr"
+name: "Semtech SX1262 Sub-GHz Packet Transceiver"
+min_hz: 150000000
+max_hz: 960000000
+max_sample_rate_hz: 500000
+can_tx: true
+full_duplex: false
+max_rx_input_dbm: 10.0
+tx_power_max_w: 0.16
+gain_db: 22.0
+noise_figure_db: 4.5
+efficiency: 0.45
+dc_input_w: 0.42
+supply_voltage_v: 3.3
+clock_ppm: 10.0
+bias_tee_v: 0.0
+connector: "SMA-F"
+power_rating_w: 0.2
+datasheet_source: "Semtech SX1261/SX1262 Datasheet Rev 2.1 (+22 dBm max)"

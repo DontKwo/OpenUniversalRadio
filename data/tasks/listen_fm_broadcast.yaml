@@ -1,0 +1,14 @@
+id: "listen_fm_broadcast"
+title: "Listen to FM Broadcast Radio"
+category: "broadcast"
+direction: "rx"
+center_hz: 100100000
+search_min_hz: 88100000
+search_max_hz: 107900000
+mode: "FM"
+bandwidth_hz: 200000
+decoder: "rds"
+recommended_antenna: "ant_telescopic_whip"
+recommended_filter: null
+summary: "Wideband stereo FM broadcast reception with RDS station metadata."
+why_text: "FM radio broadcasts at 88-108 MHz with +/-75 kHz deviation and a 19 kHz stereo pilot tone."

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OURHardwareProfile",
+  "type": "object",
+  "required": ["id", "kind", "name", "min_hz", "max_hz", "connector", "datasheet_source"],
+  "properties": {
+    "id": { "type": "string" },
+    "kind": { "type": "string", "enum": ["sdr", "antenna", "amplifier", "filter", "lna", "converter"] },
+    "name": { "type": "string" },
+    "min_hz": { "type": "number", "minimum": 0 },
+    "max_hz": { "type": "number", "exclusiveMinimum": 0 },
+    "max_sample_rate_hz": { "type": "number", "minimum": 0 },
+    "can_tx": { "type": "boolean" },
+    "full_duplex": { "type": "boolean" },
+    "max_rx_input_dbm": { "type": "number" },
+    "tx_power_max_w": { "type": "number", "minimum": 0 },
+    "required_drive_dbm": { "type": "number" },
+    "max_input_drive_dbm": { "type": "number" },
+    "gain_db": { "type": "number" },
+    "noise_figure_db": { "type": "number", "minimum": 0 },
+    "efficiency": { "type": "number", "minimum": 0.01, "maximum": 0.95 },
+    "dc_input_w": { "type": "number", "minimum": 0 },
+    "supply_voltage_v": { "type": "number", "minimum": 0 },
+    "clock_ppm": { "type": "number", "minimum": 0 },
+    "bias_tee_v": { "type": "number", "minimum": 0 },
+    "connector": { "type": "string" },
+    "expected_swr": { "type": "number", "minimum": 1.0 },
+    "power_rating_w": { "type": "number", "minimum": 0 },
+    "datasheet_source": { "type": "string", "minLength": 3 }
+  }
+}

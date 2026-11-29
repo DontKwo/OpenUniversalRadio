@@ -1,0 +1,10 @@
+id: "flt_fm_notch"
+kind: "filter"
+name: "Flamingo+ FM Bandstop Notch Filter (88-108 MHz)"
+min_hz: 100000
+max_hz: 2000000000
+can_tx: false
+gain_db: -1.2
+connector: "SMA"
+power_rating_w: 0.5
+datasheet_source: "Nooelec Flamingo+ FM Bandstop v2 Insertion Loss Curve"

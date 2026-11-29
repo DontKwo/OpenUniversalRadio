@@ -1,0 +1,9 @@
+[package]
+name = "our-hardfloor"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+our-contracts = { path = "../our-contracts" }
+serde.workspace = true

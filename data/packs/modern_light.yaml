@@ -1,0 +1,14 @@
+id: "modern_light"
+name: "Modern Light"
+version: "1.0.0"
+author: "Open Universal Radio"
+license: "MIT"
+screen_sizes: ["desktop", "bezel_800x480", "mobile_360"]
+permissions: ["receive", "audio", "library", "position", "transmit_request"]
+tokens:
+  bg: "#F8FAFC"
+  surface: "#FFFFFF"
+  text: "#0F172A"
+  accent: "#0369A1"
+  danger: "#B91C1C"
+  font_scale: 1.0

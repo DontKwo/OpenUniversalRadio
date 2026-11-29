@@ -1,0 +1,230 @@
+import type { ViewId } from './types';
+
+export interface GlossaryEntry {
+  id: string;
+  term: string;
+  summary: string;
+  safetyNote: string;
+}
+
+export interface LessonItem {
+  id: string;
+  title: string;
+  level: 'beginner' | 'intermediate' | 'expert';
+  summary: string;
+  practiceFreqHz: number;
+  practiceMode: string;
+  scenarioId: string;
+  question: string;
+  choices: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export const UI_STRINGS = {
+  appName: 'Open Universal Radio',
+  daemonOfflineTitle: 'Daemon link offline or starting',
+  daemonOfflineDetail: 'Unable to reach our-daemon REST or WebSocket service. Start our-daemon or retry below.',
+  retryConnection: 'Retry Connection',
+  dismissBanner: 'Dismiss',
+  simActiveLabel: 'SIMULATION',
+  noHardcodedError: 'Unexpected interface error occurred. Review your active settings or retry the action.',
+  networkFailureFriendly: 'Radio daemon did not respond. Check that our-daemon is running and try again.',
+  timeoutFriendly: 'Request timed out while waiting for radio hardware or simulator response.',
+  validationFriendly: 'Entered parameters are outside allowed physical or schema limits.',
+  confirmRevertConfig: 'Revert configuration to the last verified good backup? Unsaved editor changes will be replaced.',
+  confirmFaultInject: 'Inject this virtual hardware fault inside OUR-Sim?',
+  confirmFlashDryRun: 'Run dry-run SHA-256 verification and A/B boot slot simulation for this firmware image?',
+  confirmWorkbenchApply: 'Approve these permissions and previewed artifact changes?',
+} as const;
+
+export const VIEW_TITLES: Record<ViewId, { label: string; subtitle: string; why: string }> = {
+  home: {
+    label: 'Home',
+    subtitle: 'Goal-driven radio workspace across receive, transmit, maps, and engineering',
+    why: 'Start from what you want to hear or test instead of memorizing frequencies first.',
+  },
+  listen: {
+    label: 'Listen',
+    subtitle: 'One-tap reception tasks with honest antenna suitability checks',
+    why: 'Every antenna has a narrow sweet spot. Task cards compare your connected antenna against the target frequency before tuning.',
+  },
+  explore: {
+    label: 'Explore',
+    subtitle: 'Live spectrum analyzer, scrolling waterfall, and 30-second IQ rewind buffer',
+    why: 'A waterfall plots frequency across width, signal strength as brightness or color, and time moving downward so short bursts stay visible.',
+  },
+  lookup: {
+    label: 'Look Up',
+    subtitle: 'Decoded ADS-B aircraft, AIS vessels, NOAA weather passes, and APRS packets',
+    why: 'Digital telemetry stations broadcast structured packets on standardized channels that OUR decoders parse into live tables.',
+  },
+  transmit: {
+    label: 'Transmit',
+    subtitle: 'Hard Floor compliance, drive ladder, Safety Controller arming, and PTT control',
+    why: 'Every transmit path routes through TransmitService so ITU Radio Regulations Hard Floor bands, LPF checks, and amplifier ratings are verified before keying.',
+  },
+  library: {
+    label: 'Library',
+    subtitle: 'Recorded SigMF IQ captures, metadata inspection, and rewind buffer persistence',
+    why: 'Saving raw IQ lets you replay real RF worlds offline, run different decoders later, and reproduce signal bugs deterministically.',
+  },
+  maps: {
+    label: 'Maps',
+    subtitle: 'Offline local azimuth and range radar plot for ADS-B, AIS, and APRS tracks',
+    why: 'Plotting decoded positions locally on range rings helps verify antenna directional horizon without relying on external internet maps.',
+  },
+  engineering: {
+    label: 'Engineering',
+    subtitle: 'FCC OET-65 exposure, link budget, DC power drop, digital twin, and SWR plot',
+    why: 'Real stations fail from voltage drop, antenna mismatch, or overdrive before software limits. Engineering calculators model physical margins beforehand.',
+  },
+  learn: {
+    label: 'Learn',
+    subtitle: 'Guided RF lessons, OUR-Sim lab presets, and interactive check questions',
+    why: 'Practicing inside OUR-Sim lets you observe modulation, SWR faults, and Hard Floor behavior safely with zero radiated RF.',
+  },
+  alerts: {
+    label: 'Alerts',
+    subtitle: 'Spectrum occupancy watch rules and automatic threshold event log',
+    why: 'Watch rules monitor narrow channels in the live FFT stream and record timestamped bursts above your squelch threshold.',
+  },
+  settings: {
+    label: 'Settings',
+    subtitle: 'Policy mode, 6 themes, live YAML editor, firmware dry-run, and AI Workbench',
+    why: 'One YAML config drives every screen size and hardware class, with one-tap rollback to the last known good configuration.',
+  },
+};
+
+export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
+  {
+    id: 'hard_floor',
+    term: 'ITU RR 2024 Hard Floor',
+    summary: 'A small set of distress, radionavigation, and passive science bands where transmit is blocked globally unless in dummy-load or simulator mode.',
+    safetyNote: 'Checks cover center frequency plus occupied bandwidth, local oscillator leakage, and image spurs.',
+  },
+  {
+    id: 'safety_controller',
+    term: 'Safety Controller & Interlock',
+    summary: 'An independent microcontroller with a hardware watchdog and sub-1 ms analog SWR trip that drops amplifier keying if heartbeat or interlock opens.',
+    safetyNote: 'Required above P0 (50 mW); starts disarmed on power-up and after any latched fault.',
+  },
+  {
+    id: 'drive_ladder',
+    term: 'Drive Ladder & Attenuators',
+    summary: 'Calibrated gain and attenuation stages between SDR exciter, driver, and power amplifier so no input exceeds max dBm ratings.',
+    safetyNote: 'Overdriving an amplifier distorts modulation, generates splatter harmonics, and can destroy input transistors.',
+  },
+  {
+    id: 'lpf',
+    term: 'Low-Pass Filter (LPF)',
+    summary: 'Band-specific filter removing second, third, and higher harmonics before signals reach the directional coupler and antenna.',
+    safetyNote: 'Mandatory for clean emissions, especially with square-wave clock outputs or wideband SDR exciters.',
+  },
+  {
+    id: 'oet65',
+    term: 'FCC OET-65 RF Exposure',
+    summary: 'Power density safe-distance calculation S = P * G / (4 * pi * R^2) including ground reflection margin.',
+    safetyNote: 'Compare uncontrolled public and controlled occupational limits before keying above P1.',
+  },
+  {
+    id: 'sigmf',
+    term: 'SigMF IQ Recording',
+    summary: 'Signal Metadata Format pairing raw interleaved IQ sample streams with JSON center frequency, sample rate, and hardware records.',
+    safetyNote: 'Enables reproducible offline analysis and simulator calibration.',
+  },
+];
+
+export const RF_LESSONS: LessonItem[] = [
+  {
+    id: 'lesson_fm_vs_nfm',
+    title: 'Wide FM Broadcast vs Narrowband FM Utility',
+    level: 'beginner',
+    summary: 'Compare 200 kHz broadcast FM width against 12.5 kHz VHF marine and weather channels on the waterfall.',
+    practiceFreqHz: 98_500_000,
+    practiceMode: 'FM',
+    scenarioId: 'vhf_starter',
+    question: 'Why does a broadcast FM station appear much wider on the waterfall than a NOAA weather channel?',
+    choices: [
+      'Broadcast FM uses +/-75 kHz deviation (~200 kHz occupied bandwidth) versus +/-5 kHz for NFM.',
+      'Broadcast FM transmits at lower frequency so pixels stretch automatically.',
+      'Weather channels use negative frequencies that fold into half width.',
+    ],
+    correctIndex: 0,
+    explanation: 'Wider frequency deviation carries stereo and RDS music fidelity, occupying roughly 200 kHz compared to 12 to 16 kHz for NFM voice.',
+  },
+  {
+    id: 'lesson_hardfloor_1215',
+    title: 'Hard Floor Protection on 121.5 MHz Emergency',
+    level: 'intermediate',
+    summary: 'Test how TransmitService enforces ITU RR 5.200 on 121.5 MHz while distinguishing 118-137 MHz advisory confirmations.',
+    practiceFreqHz: 121_500_000,
+    practiceMode: 'AM',
+    scenarioId: 'vhf_starter',
+    question: 'What happens if an emission image or sideband overlaps 121.5 MHz +/- 12.5 kHz on a real antenna?',
+    choices: [
+      'TransmitService blocks keying with ITU RR 5.200 citation regardless of license class.',
+      'TransmitService lowers TX power to 10 mW and allows keying.',
+      'Only Strict mode checks 121.5 MHz.',
+    ],
+    correctIndex: 0,
+    explanation: 'The Hard Floor checks occupied bandwidth, LO leakage, and image spurs in all modes except dummy-load and simulator diagnostic tests.',
+  },
+  {
+    id: 'lesson_swr_lpf',
+    title: 'SWR Trip Thresholds and Low-Pass Filtering',
+    level: 'expert',
+    summary: 'Explore how reflected power trips the Safety Controller latch and why harmonics require per-band LPFs.',
+    practiceFreqHz: 14_074_000,
+    practiceMode: 'USB',
+    scenarioId: 'hf_digital',
+    question: 'Where should the directional SWR coupler sit in a P1-P4 transmit chain?',
+    choices: [
+      'Nearest the antenna after the low-pass filter and T/R relay so it measures true forward and reflected antenna power.',
+      'Between the SDR output and the driver input before filtering.',
+      'Inside the DC power supply lead.',
+    ],
+    correctIndex: 0,
+    explanation: 'Placing the coupler closest to the antenna measures actual load mismatch and protects the amplifier output stage.',
+  },
+];
+
+export function formatTemplate(
+  template: string,
+  values: Record<string, string | number>,
+): string {
+  let rendered = template;
+  for (const [paramKey, paramValue] of Object.entries(values)) {
+    rendered = rendered.replaceAll(`{${paramKey}}`, String(paramValue));
+  }
+  return rendered;
+}
+
+export function formatFrequencyHz(freqHz: number): string {
+  if (!Number.isFinite(freqHz) || freqHz <= 0) {
+    return '0.000 MHz';
+  }
+  if (freqHz >= 1_000_000_000) {
+    return `${(freqHz / 1_000_000_000).toFixed(6)} GHz`;
+  }
+  if (freqHz >= 1_000_000) {
+    return `${(freqHz / 1_000_000).toFixed(3)} MHz`;
+  }
+  if (freqHz >= 1_000) {
+    return `${(freqHz / 1_000).toFixed(2)} kHz`;
+  }
+  return `${freqHz.toFixed(0)} Hz`;
+}
+
+export function formatBytes(sizeBytes: number): string {
+  if (!Number.isFinite(sizeBytes) || sizeBytes < 1024) {
+    return `${Math.max(0, Math.round(sizeBytes))} B`;
+  }
+  if (sizeBytes < 1024 * 1024) {
+    return `${(sizeBytes / 1024).toFixed(1)} KB`;
+  }
+  if (sizeBytes < 1024 * 1024 * 1024) {
+    return `${(sizeBytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+  return `${(sizeBytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+}

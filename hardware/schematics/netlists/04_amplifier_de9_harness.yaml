@@ -1,0 +1,81 @@
+diagram_id: 04_amplifier_de9_harness
+doc_number: OUR-SCH-004
+revision: "1.0"
+title: UNIVERSAL P1-P4 AMPLIFIER DE-9 HARNESS & PINOUT STANDARD
+subtitle: Shielded 9-Conductor Control Loom, Hardware Series Interlock Loop, and Long-Run RS-485 Rack Bridge
+standards: DE-9 IEC 60807-2 | Identical P1-P4 Interface | CERN-OHL-S-2.0
+png_filename: 04_amplifier_de9_harness.png
+svg_filename: 04_amplifier_de9_harness.svg
+legend_classes:
+  - safety_interlock
+  - analog_sense
+  - logic_digital
+  - ground
+  - rf_tx
+components:
+  - id: j1_ctrl
+    refdes: J1
+    name: "Safety Controller (DE-9 Male)"
+    category: safety
+    box: [5, 39, 41, 57]
+    specs: ["Controller Panel | Ferrite @ Exit"]
+    pins:
+      - {pin: "P1", name: "KEY_OUT+", side: "right", norm: 0.92}
+      - {pin: "P2", name: "KEY_RET-", side: "right", norm: 0.83}
+      - {pin: "P3", name: "FWD_PWR_IN", side: "right", norm: 0.74}
+      - {pin: "P4", name: "REV_SWR_IN", side: "right", norm: 0.65}
+      - {pin: "P5", name: "ILK_SEND", side: "right", norm: 0.48}
+      - {pin: "P6", name: "ILK_RTN", side: "right", norm: 0.36}
+      - {pin: "P7", name: "BCD/RS485+", side: "right", norm: 0.21}
+      - {pin: "P8", name: "TEMP/RS485-", side: "right", norm: 0.12}
+      - {pin: "P9", name: "SHIELD_GND", side: "right", norm: 0.04}
+  - id: ilk_junction
+    refdes: ILK-EXT
+    name: "Series Interlock Contacts (20 AWG)"
+    category: alert
+    box: [65, 54.5, 48, 14.5]
+    specs: ["SW1 Arm -> Door NC -> PA Thermal NC", "Opening any contact drops keying"]
+    pins:
+      - {pin: "IN", name: "P5_In", side: "left", norm: 0.68}
+      - {pin: "OUT", name: "P6_Rtn", side: "left", norm: 0.25}
+      - {pin: "PA_T", name: "PA_NC", side: "right", norm: 0.50}
+  - id: j2_pa
+    refdes: J2
+    name: "External PA Port (DE-9 Female)"
+    category: rf_tx
+    box: [132, 39, 42, 57]
+    specs: ["P1-P4 Amplifier | Ferrite @ Entry"]
+    pins:
+      - {pin: "P1", name: "PTT_KEY+", side: "left", norm: 0.92}
+      - {pin: "P2", name: "PTT_GND-", side: "left", norm: 0.83}
+      - {pin: "P3", name: "CPL_FWD", side: "left", norm: 0.74}
+      - {pin: "P4", name: "CPL_REV", side: "left", norm: 0.65}
+      - {pin: "P5", name: "PA_ILK_A", side: "left", norm: 0.48}
+      - {pin: "P6", name: "PA_ILK_B", side: "left", norm: 0.36}
+      - {pin: "P7", name: "BAND_DATA", side: "left", norm: 0.21}
+      - {pin: "P8", name: "NTC_TEMP", side: "left", norm: 0.12}
+      - {pin: "P9", name: "CHASSIS_GND", side: "left", norm: 0.04}
+      - {pin: "EXT", name: "Rack_Bus", side: "bottom", norm: 0.5}
+  - id: rack_ext
+    refdes: U-485
+    name: "Rack Site Bridge (> 3m Cable)"
+    category: compute
+    box: [132, 20, 42, 13]
+    specs: ["Isolated RS-485 / Ethernet", "Own Local Rack Safety Ctrl"]
+    pins:
+      - {pin: "BUS", name: "Diff_Pair", side: "top", norm: 0.5}
+nets:
+  - {net_id: pin1, net_class: safety_interlock, from_comp: j1_ctrl, from_pin: P1, to_comp: j2_pa, to_pin: P1, label: "Pin1 Red 22AWG Opto PTT+ (30V/50mA)", arrow: to, route: straight}
+  - {net_id: pin2, net_class: ground, from_comp: j1_ctrl, from_pin: P2, to_comp: j2_pa, to_pin: P2, label: "Pin2 Black 22AWG Isolated PTT Return", arrow: from, route: straight}
+  - {net_id: pin3, net_class: analog_sense, from_comp: j2_pa, from_pin: P3, to_comp: j1_ctrl, to_pin: P3, label: "Pin3 Purple 24AWG FWD (0-3.3V, 1k+TVS)", arrow: to, route: straight}
+  - {net_id: pin4, net_class: analog_sense, from_comp: j2_pa, from_pin: P4, to_comp: j1_ctrl, to_pin: P4, label: "Pin4 Violet 24AWG REV SWR (<1ms Trip)", arrow: to, route: straight}
+  - {net_id: pin5, net_class: safety_interlock, from_comp: j1_ctrl, from_pin: P5, to_comp: ilk_junction, to_pin: IN, label: "P5 Orange +12V", label_pos: [55.5, 65.8], label_ha: center, arrow: to, route: straight}
+  - {net_id: pin6, net_class: safety_interlock, from_comp: ilk_junction, from_pin: OUT, to_comp: j1_ctrl, to_pin: P6, label: "P6 Amber Rtn", label_pos: [55.5, 54.5], label_ha: center, arrow: to, route: straight}
+  - {net_id: pin56_pa, net_class: safety_interlock, from_comp: ilk_junction, from_pin: PA_T, to_comp: j2_pa, to_pin: P5, label: "PA Loop", label_pos: [122.5, 64.0], label_ha: center, arrow: both, route: straight}
+  - {net_id: pin7, net_class: logic_digital, from_comp: j1_ctrl, from_pin: P7, to_comp: j2_pa, to_pin: P7, label: "Pin7 Green 24AWG Band BCD / RS-485+", arrow: both, route: straight}
+  - {net_id: pin8, net_class: analog_sense, from_comp: j2_pa, from_pin: P8, to_comp: j1_ctrl, to_pin: P8, label: "Pin8 Teal 24AWG PA Temp / RS-485-", arrow: to, route: straight}
+  - {net_id: pin9, net_class: ground, from_comp: j1_ctrl, from_pin: P9, to_comp: j2_pa, to_pin: P9, label: "Pin9 Slate Drain + Braided Shield", arrow: none, route: straight}
+  - {net_id: ext_bus, net_class: logic_digital, from_comp: j2_pa, from_pin: EXT, to_comp: rack_ext, to_pin: BUS, label: "RS-485", arrow: both, route: straight}
+callouts:
+  - {box: [5, 20, 120, 14], text: "DE-9 CABLE RULES: Shielded 9-conductor foil+braid cable; solder shield drain to Pin 9 + metal backshell; place Fair-Rite 31/43 clamp ferrites at both connectors. Route RF Drive Coax (RG-316/RG-400) >= 50 mm away from DE-9 control harness.", category: connector}
+tables: []

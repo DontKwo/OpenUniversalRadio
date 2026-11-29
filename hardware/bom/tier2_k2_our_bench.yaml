@@ -1,0 +1,122 @@
+tier_id: tier2_k2_our_bench
+tier_name: OUR-Bench
+kit_ids:
+  - K1
+  - K2
+build_class: class0_laptop
+power_class: P0-P1
+budget_range_usd:
+  min_usd: 115.0
+  max_usd: 475.0
+description: Low-power bench transmit and harmonic verification setup (LoRa sub-GHz entry through full-duplex Pluto SDR).
+notes:
+  - Entry bench builds use a sub-GHz SX1262 packet exciter ($118.95); wideband full-duplex builds use Pluto-class SDR ($468.95).
+  - Always terminate TX chain into the calibrated 50-ohm dummy load and attenuator ladder before antenna attachment.
+slots:
+  - slot_id: tx_exciter_sdr
+    role: Bench TX exciter (sub-GHz SX1262 packet transceiver or full-duplex Pluto SDR)
+    quantity: 1
+    mass_g: 115.0
+    power_w: 3.5
+    peak_power_w: 5.0
+    thermal_limit_c: 65.0
+    connector: SMA-F
+    alternatives:
+      - part: Waveshare SX1262 868/915 MHz USB-C Transceiver Exciter
+        vendor: Waveshare
+        sku: WS-SX1262-868M-USB
+        unit_usd: 28.00
+        source_url_or_ref: https://www.waveshare.com/sx1262-lorawan-hat.htm
+      - part: Analog Devices ADALM-Pluto Rev C/D (70 MHz - 6 GHz Full-Duplex)
+        vendor: DigiKey
+        sku: ADALM-PLUTO-ND
+        unit_usd: 239.00
+        source_url_or_ref: https://www.digikey.com/en/products/detail/analog-devices-inc/ADALM-PLUTO/6624230
+      - part: MicroPhase Pluto+ Dual-Channel Zynq AD9363 TCXO SDR
+        vendor: Elecrow
+        sku: MP-PLUTO-PLUS-V2
+        unit_usd: 245.00
+        source_url_or_ref: https://www.elecrow.com/pluto-plus-sdr.html
+  - slot_id: rx_monitor_sdr
+    role: Dedicated receive monitor SDR for harmonic, spur, and spectral mask checks
+    quantity: 1
+    mass_g: 165.0
+    power_w: 1.5
+    peak_power_w: 1.8
+    thermal_limit_c: 65.0
+    connector: SMA-F
+    alternatives:
+      - part: RTL-SDR Blog V4 R828D + Dipole Kit
+        vendor: RTL-SDR Blog Store
+        sku: RTLSDR-V4-DIPOLE-KIT
+        unit_usd: 39.95
+        source_url_or_ref: https://www.rtl-sdr.com/buy-rtl-sdr-dvb-t-dongles/
+      - part: Nooelec NESDR SMArt XTR + Dipole Kit
+        vendor: Nooelec
+        sku: NESDR-SMART-XTR-KIT
+        unit_usd: 54.95
+        source_url_or_ref: https://www.nooelec.com/store/nesdr-smart-xtr.html
+  - slot_id: calibrated_attenuator_kit
+    role: 50-ohm SMA 2W fixed attenuator ladder (3 dB, 10 dB, 20 dB, 30 dB)
+    quantity: 1
+    mass_g: 95.0
+    power_w: 0.0
+    peak_power_w: 0.0
+    thermal_limit_c: 85.0
+    connector: SMA-M/F
+    alternatives:
+      - part: BECEN 2W SMA-M/F Attenuator 4-Piece Set (3/10/20/30 dB)
+        vendor: BECEN RF
+        sku: BC-AT2W-SET4
+        unit_usd: 22.00
+        source_url_or_ref: https://www.becenrf.com/
+      - part: Mini-Circuits VAT-3+/10+/20+/30+ Precision SMA Attenuators
+        vendor: Mini-Circuits / Mouser
+        sku: MC-VAT-4PACK
+        unit_usd: 72.00
+        source_url_or_ref: https://www.minicircuits.com/WebStore/Attenuators.html
+  - slot_id: bench_dummy_load
+    role: Calibrated 50-ohm DC-3 GHz RF dummy load (10 W - 25 W continuous)
+    quantity: 1
+    mass_g: 70.0
+    power_w: 0.0
+    peak_power_w: 0.0
+    thermal_limit_c: 100.0
+    connector: SMA-M
+    alternatives:
+      - part: BECEN 10W DC-3 GHz SMA Male 50-ohm Dummy Load
+        vendor: BECEN RF
+        sku: BC-DL10-3G
+        unit_usd: 12.50
+        source_url_or_ref: https://www.becenrf.com/
+      - part: Mini-Circuits B25-50-SMA+ 25W Precision Termination
+        vendor: Mouser Electronics
+        sku: MC-B25-50-SMA
+        unit_usd: 42.00
+        source_url_or_ref: https://www.minicircuits.com/
+  - slot_id: bench_lowpass_filter
+    role: Band-matched 7-pole low-pass filter module for harmonic suppression (>= 45 dB)
+    quantity: 1
+    mass_g: 45.0
+    power_w: 0.2
+    peak_power_w: 0.3
+    thermal_limit_c: 85.0
+    connector: SMA-F
+    alternatives:
+      - part: QRP Labs 5-Stage Harmonic LPF Module (SMA Modified)
+        vendor: QRP Labs
+        sku: QRP-LPF-KIT
+        unit_usd: 16.50
+        source_url_or_ref: https://www.qrp-labs.com/lpfkit.html
+      - part: Sotabeams Multi-Band Switched LPF Assembly
+        vendor: Sotabeams / DX Engineering
+        sku: SB-LPF-MULTIBAND
+        unit_usd: 55.00
+        source_url_or_ref: https://www.sotabeams.co.uk/
+totals:
+  min_cost_usd: 118.95
+  max_cost_usd: 468.95
+  total_mass_g: 490.0
+  total_power_w: 5.2
+  peak_power_w: 7.1
+  min_thermal_limit_c: 65.0

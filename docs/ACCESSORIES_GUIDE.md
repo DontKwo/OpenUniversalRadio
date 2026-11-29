@@ -1,0 +1,83 @@
+# Accessories Guide
+
+Every accessory below shares Open Universal Radio mounting rails, standard RF connectors (SMA for receive/low-power, N-type/SO-239 above `5 W`), and parametric CAD files under `hardware/cad/`.
+
+![Modular Accessories CAD Catalog](../assets/cad/cad_08_accessories_catalog.png)
+
+---
+
+## 1. Standalone P1-P4 Safety Controller (`acc_safety_controller_box`)
+
+![Safety Controller CAD Detail](../assets/cad/cad_09_safety_controller_detail.png)
+
+![Safety Controller Schematic](../assets/diagrams/03_safety_controller_schematic.png)
+
+- **Purpose**: Mandatory protection unit for any external amplifier (`P1` 5 W through `P4` 1.5 kW+).
+- **How to Wire**: Connect between your SDR/exciter USB port, the directional SWR coupler (`FWD` / `REF` SMA sense ports), and your PA via the universal [DE-9 Amplifier Harness](../assets/diagrams/04_amplifier_de9_harness.png).
+- **Hardware Failsafes**: Uses an analog LM393 comparator and CD4013 flip-flop latch to trip PA keying in `< 1 ms` on high SWR without waiting for software. The physical series interlock loop (door switch, thermal switch, E-STOP mushroom switch, Arm keyswitch) drops keying even if microcontroller firmware halts.
+
+---
+
+## 2. 6-Band Low-Pass Filter Bank (`acc_lpf_filter_bank`)
+
+- **Purpose**: Strips 2nd, 3rd, and higher transmitter harmonics so SDR outputs (`HackRF Pro`, `ADALM-Pluto`, driver modules) meet clean spectral masks before reaching an amplifier or antenna.
+- **Assembly**: Print the housing (`145 x 95 x 40 mm`) in PETG/ASA with copper-tape or CNC-milled shield septums separating each toroidal filter bay; wire the 4-bit BCD control header to DE-9 Pin 8 or manual rotary selector.
+
+---
+
+## 3. Directional SWR & Power Coupler (`acc_swr_coupler_bridge`)
+
+- **Purpose**: Dual-port N-type directional coupler (`86 x 54 x 32 mm`) installed **nearest the antenna** after the T/R relay and LPF bank so it measures true forward and reflected antenna power.
+- **Usage**: Connect its `FWD` and `REF` SMA outputs directly to the Safety Controller analog comparator inputs.
+
+---
+
+## 4. 137 MHz V-Dipole Weather Satellite Mast Hub (`acc_vdipole_mast_hub`)
+
+- **Purpose**: Rigid `120-degree` V-dipole center hub with `1/4-20` tripod thread and balun pocket for receiving NOAA APT (`137 MHz`) and Meteor-M LRPT imagery.
+- **Usage**: Set each telescopic whip to `53.4 cm` (`21 in`), point the V-apex north/south roughly `50 cm` above ground, and launch the **Weather Sat LRPT** task in the Listen tab.
+
+---
+
+## 5. Magnetic Loop Drive Bracket (`acc_magloop_drive_bracket`)
+
+- **Purpose**: Mounts a stepper motor or geared vernier capacitor drive (`110 x 84 x 48 mm`) onto portable HF magnetic loop antennas (`3 - 30 MHz`), reducing urban local noise indoors.
+- **Usage**: Tune carefully for peak noise floor in the **Explore** waterfall before transmitting (magnetic loops exhibit narrow high-Q bandwidth).
+
+---
+
+## 6. Phone / Tablet Gimbal (`acc_phone_tablet_gimbal`)
+
+- **Purpose**: Cold-shoe and `1/4-20` tripod bracket (`125 x 72 x 44 mm`) clamping a smartphone or tablet onto a tethered `OUR-Nano` or `OUR-Bench` field rig.
+- **Usage**: Connect over USB OTG or local Wi-Fi hotspot to run the full web UI on your phone screen with zero extra display cost.
+
+---
+
+## 7. Quick-Release USB-PD Battery Sled (`acc_usb_pd_battery_sled`)
+
+- **Purpose**: Dovetail cradle (`152 x 76 x 36 mm`) sized for standard `20,000 mAh` USB-PD power banks (`~60 Wh` usable). Slides directly onto the rear dovetail rail of `OUR-Field` with `0.25 mm` print clearance.
+- **Usage**: Power an N100 mini PC or Raspberry Pi 4 plus two SDRs for over 4 hours using a `12 V` USB-PD trigger lead.
+
+---
+
+## 8. 100W Dummy Load Thermal Shroud (`acc_dummy_load_shroud`)
+
+- **Purpose**: Slotted chimney shroud (`138 x 82 x 82 mm`) protecting hands from burns during sustained `P1`/`P2` key-down dummy-load calibration tests.
+- **Usage**: Leave clear airflow top and bottom; verify RF power drops cleanly into the dummy load before engaging any outdoor antenna.
+
+---
+
+## 9. Measurement & Bridge Add-Ons (NanoVNA & ESP32 Remote ID)
+
+- **NanoVNA-H4**: Measure real antenna SWR and feed-point impedance, export `.s1p` Touchstone files, and import them into **Engineering -> Station Digital Twin** so the planner warns before you key into a mismatched band.
+- **ESP32-S3 Bridge**: Connects over USB serial using the `Bridge` HAL backend to capture Wi-Fi Beacon and Bluetooth Remote ID frames from nearby drones inside the **Look Up** map and table.
+
+---
+
+## Related Documentation
+
+- [Project Overview](../README.md)
+- [Buying and Assembly Guide](BUYING_AND_ASSEMBLY_GUIDE.md)
+- [BOM and Budgets](BOM_AND_BUDGETS.md)
+- [Hardware Engineering Guide](HARDWARE_ENGINEERING.md)
+- [User Guide](USER_GUIDE.md)

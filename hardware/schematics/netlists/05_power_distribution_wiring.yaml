@@ -1,0 +1,129 @@
+diagram_id: 05_power_distribution_wiring
+doc_number: OUR-SCH-005
+revision: "1.0"
+title: POWER DISTRIBUTION, ANDERSON POWERPOLE AWG SIZING & OVERCURRENT FUSING
+subtitle: Isolated 5V/12V USB-PD Compute Rail, 13.8V 30A Station Rail (P2), and 50V 50A LDMOS Rail (P3)
+standards: Anderson PP45/PP75 | < 5% DC Drop | Fuse <= 15cm From Battery | CERN-OHL-S-2.0
+png_filename: 05_power_distribution_wiring.png
+svg_filename: 05_power_distribution_wiring.svg
+legend_classes:
+  - power_5v
+  - power_13v8
+  - power_hv
+  - safety_interlock
+  - ground
+components:
+  - id: src_usbpd
+    refdes: BAT-1
+    name: "USB-PD Bank (24Ah / 86Wh)"
+    category: power
+    box: [5, 75, 33, 19]
+    specs: ["Tier 1-4 Portable Compute", "USB-C PD 20V/12V/5V Out"]
+    pins:
+      - {pin: "PD", name: "USB-C", side: "right", norm: 0.5}
+  - id: trig_fuse
+    refdes: F1/PD
+    name: "12V PD Trigger + 5A Fuse"
+    category: safety
+    box: [49, 75, 34, 19]
+    specs: ["18 AWG Stranded Cu", "5A Mini Blade Fuse"]
+    pins:
+      - {pin: "IN", name: "PD_In", side: "left", norm: 0.5}
+      - {pin: "OUT", name: "12V_5A", side: "right", norm: 0.5}
+  - id: load_compute
+    refdes: SBC-1
+    name: "N100 Mini PC / Pi 4 + Hub"
+    category: compute
+    box: [95, 75, 36, 19]
+    specs: ["N100: 12V 2.0A Peak (24W)", "Pi 4: 5V 3.0A Buck + Hub"]
+    pins:
+      - {pin: "DC", name: "12V_In", side: "left", norm: 0.5}
+      - {pin: "USB", name: "5V_Bus", side: "right", norm: 0.5}
+  - id: load_sdr
+    refdes: SDR-1
+    name: "Pluto / V4 / GNSS"
+    category: rf_rx
+    box: [143, 75, 31, 19]
+    specs: ["Powered Hub 5V/2A", "Bias Tee 4.5V Budget"]
+    pins:
+      - {pin: "VBUS", name: "5V_USB", side: "left", norm: 0.5}
+  - id: src_13v8
+    refdes: PSU-13
+    name: "13.8V 30A / 20Ah LiFePO4"
+    category: power
+    box: [5, 48, 33, 20]
+    specs: ["Tier 5 OUR-Pro (256Wh Pack)", "~1h Key-Down / 4h SSB"]
+    pins:
+      - {pin: "+/-", name: "PP45", side: "right", norm: 0.5}
+  - id: bus_pp45
+    refdes: F2/SW
+    name: "40A ATO Fuse + Kill + PP45"
+    category: safety
+    box: [49, 48, 34, 20]
+    specs: ["10 AWG Red/Black (45A Rate)", "Master Rotary Kill Switch"]
+    pins:
+      - {pin: "IN", name: "Batt_In", side: "left", norm: 0.45}
+      - {pin: "B_PA", name: "30A_Out", side: "right", norm: 0.45}
+      - {pin: "B_AUX", name: "15A/3A", side: "right", norm: 0.16}
+  - id: load_pa100
+    refdes: PA-100
+    name: "P2 100W PA (13.8V 22A)"
+    category: rf_tx
+    box: [95, 48, 36, 20]
+    specs: ["10 AWG <= 1.5m (0.21V Drop)", "30A Inline Fuse | 280W DC"]
+    pins:
+      - {pin: "DC", name: "13.8V", side: "left", norm: 0.45}
+  - id: load_rig_safe
+    refdes: RIG/SF
+    name: "HL2/Rig + Safety Ctrl"
+    category: passive
+    box: [143, 48, 31, 20]
+    specs: ["Rig: 14 AWG (15A Fuse)", "Safety/Fan: 18 AWG (3A)"]
+    pins:
+      - {pin: "DC", name: "13.8V", side: "left", norm: 0.16}
+  - id: src_50v
+    refdes: PSU-50
+    name: "50V 50A PSU / 16S LiFePO4"
+    category: power
+    box: [5, 21, 33, 20]
+    specs: ["Mains: 230V/16A or 120V/20A", "Tier 6 OUR-Apex (2.4-3.0 kW)"]
+    pins:
+      - {pin: "+/-", name: "PP75", side: "right", norm: 0.5}
+  - id: bus_pp75
+    refdes: F3/K1
+    name: "60A ANL Fuse + Contactor"
+    category: safety
+    box: [49, 21, 34, 20]
+    specs: ["6 AWG Stranded (75A Rate)", "Anderson PP75 / SB50"]
+    pins:
+      - {pin: "IN", name: "50V_In", side: "left", norm: 0.5}
+      - {pin: "OUT", name: "50V_SW", side: "right", norm: 0.5}
+  - id: load_pa1500
+    refdes: PA-1500
+    name: "P3 1.5kW LDMOS (50V 40A)"
+    category: rf_tx
+    box: [95, 21, 36, 20]
+    specs: ["6 AWG <= 2.0m (0.21V Drop)", "2.0 kW DC Input @ Key-Down"]
+    pins:
+      - {pin: "HV", name: "50V_DC", side: "left", norm: 0.5}
+      - {pin: "PE", name: "Chassis", side: "right", norm: 0.5}
+  - id: gnd_bus
+    refdes: GND-BUS
+    name: "Station Copper Ground Bus"
+    category: connector
+    box: [143, 21, 31, 20]
+    specs: ["6 AWG Green/Yellow Earth", "Single-Point RF+Safety Bond"]
+    pins:
+      - {pin: "PE", name: "Bond", side: "left", norm: 0.5}
+nets:
+  - {net_id: pd1, net_class: power_5v, from_comp: src_usbpd, from_pin: PD, to_comp: trig_fuse, to_pin: IN, label: "USB-C PD", arrow: to, route: straight}
+  - {net_id: pd2, net_class: power_5v, from_comp: trig_fuse, from_pin: OUT, to_comp: load_compute, to_pin: DC, label: "18AWG 5A", arrow: to, route: straight}
+  - {net_id: pd3, net_class: power_5v, from_comp: load_compute, from_pin: USB, to_comp: load_sdr, to_pin: VBUS, label: "5V Hub", arrow: to, route: straight}
+  - {net_id: d13_1, net_class: power_13v8, from_comp: src_13v8, from_pin: "+/-", to_comp: bus_pp45, to_pin: IN, label: "10AWG", arrow: to, route: straight}
+  - {net_id: d13_2, net_class: power_13v8, from_comp: bus_pp45, from_pin: B_PA, to_comp: load_pa100, to_pin: DC, label: "10AWG 30A", arrow: to, route: straight}
+  - {net_id: d13_3, net_class: power_13v8, from_comp: bus_pp45, from_pin: B_AUX, to_comp: load_rig_safe, to_pin: DC, label: "14/18AWG", arrow: to, route: mid_y, mid_y: 45}
+  - {net_id: hv1, net_class: power_hv, from_comp: src_50v, from_pin: "+/-", to_comp: bus_pp75, to_pin: IN, label: "6AWG", arrow: to, route: straight}
+  - {net_id: hv2, net_class: power_hv, from_comp: bus_pp75, from_pin: OUT, to_comp: load_pa1500, to_pin: HV, label: "6AWG 60A", arrow: to, route: straight}
+  - {net_id: gnd1, net_class: ground, from_comp: load_pa1500, from_pin: PE, to_comp: gnd_bus, to_pin: PE, label: "6AWG PE", arrow: none, route: straight}
+callouts: []
+tables: []

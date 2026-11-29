@@ -1,0 +1,36 @@
+id: "fm_city_broadcast"
+title: "Metro FM Broadcast and NOAA Weather"
+multi_band_world: true
+seed: 42001
+sample_rate_hz: 2400000
+center_hz: 100100000
+noise_floor_dbfs: -92.0
+emitters:
+  - id: "kour_fm_100_1"
+    label: "KOUR 100.1 FM Stereo"
+    freq_hz: 100100000
+    modulation: "FM"
+    power_dbfs: -18.0
+    bandwidth_hz: 180000
+    payload: "KOUR Open Universal Radio Test Tone 1 kHz + RDS"
+  - id: "kjaz_fm_99_5"
+    label: "KJAZ 99.5 FM"
+    freq_hz: 99500000
+    modulation: "FM"
+    power_dbfs: -28.0
+    bandwidth_hz: 180000
+    payload: "KJAZ City FM 440 Hz"
+  - id: "krf_fm_100_9"
+    label: "KRF 100.9 FM"
+    freq_hz: 100900000
+    modulation: "FM"
+    power_dbfs: -24.0
+    bandwidth_hz: 180000
+    payload: "KRF Regional FM 660 Hz"
+  - id: "noaa_wx_162_55"
+    label: "NOAA KEC73 Weather Radio"
+    freq_hz: 162550000
+    modulation: "NFM"
+    power_dbfs: -22.0
+    bandwidth_hz: 16000
+    payload: "NOAA SAME Alert 1050 Hz"

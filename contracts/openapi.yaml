@@ -1,0 +1,187 @@
+openapi: 3.1.0
+info:
+  title: Open Universal Radio Daemon API
+  version: 0.1.0
+  description: Local REST and WebSocket control API for our-daemon, planner, OUR-Sim, safety controller, and transmit service.
+servers:
+  - url: http://127.0.0.1:8080/api/v1
+paths:
+  /health:
+    get:
+      summary: Health probe
+      responses:
+        "200":
+          description: Daemon alive
+  /status:
+    get:
+      summary: Current logical radio, HAL, safety, and simulation telemetry
+      responses:
+        "200":
+          description: Live status snapshot
+  /config:
+    get:
+      summary: Read active YAML configuration and parsed fields
+      responses:
+        "200":
+          description: Active configuration
+    put:
+      summary: Update configuration from structured fields or raw YAML with last-good backup
+      responses:
+        "200":
+          description: Updated configuration
+  /config/revert:
+    post:
+      summary: Revert to last known good configuration
+      responses:
+        "200":
+          description: Reverted configuration
+  /tasks:
+    get:
+      summary: List task recipes with antenna suitability scores
+      responses:
+        "200":
+          description: Task list
+  /tasks/{id}/activate:
+    post:
+      summary: Plan and tune active radio chain for a task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Task activated
+  /profiles:
+    get:
+      summary: List hardware profiles (SDRs, antennas, amplifiers, filters, LNAs)
+      responses:
+        "200":
+          description: Hardware profiles
+  /plan:
+    post:
+      summary: Run signal-chain planner for requested frequency, mode, and hardware subset
+      responses:
+        "200":
+          description: Computed signal chain and warnings
+  /self-test:
+    post:
+      summary: Run one-tap diagnostic self-test across HAL, DSP, Hard Floor, Safety, and Planner
+      responses:
+        "200":
+          description: Diagnostic check results
+  /transmit/preflight:
+    post:
+      summary: Validate emission against Policy, Hard Floor, Band Plan, Drive Ladder, LPF, and RF Exposure
+      responses:
+        "200":
+          description: Preflight verdict
+  /transmit/key:
+    post:
+      summary: Request transmission through TransmitService after preflight gates pass
+      responses:
+        "200":
+          description: Transmit active or blocked verdict
+  /transmit/unkey:
+    post:
+      summary: Drop transmission immediately
+      responses:
+        "200":
+          description: Unkeyed
+  /transmit/log:
+    get:
+      summary: Read recent transmit audit log entries
+      responses:
+        "200":
+          description: Audit log
+  /safety/state:
+    get:
+      summary: Inspect Safety Controller finite state machine and hardware interlock flags
+      responses:
+        "200":
+          description: Safety controller state
+  /safety/arm:
+    post:
+      summary: Toggle site/device Arm switch in simulated or hardware link
+      responses:
+        "200":
+          description: Updated arm state
+  /safety/reset:
+    post:
+      summary: Attempt manual reset of latched Safety Controller fault
+      responses:
+        "200":
+          description: Reset outcome
+  /sim/scenarios:
+    get:
+      summary: List available OUR-Sim scenarios
+      responses:
+        "200":
+          description: Scenario list
+  /sim/fault:
+    post:
+      summary: Inject or clear virtual hardware faults in OUR-Sim
+      responses:
+        "200":
+          description: Fault state updated
+  /sim/antenna:
+    post:
+      summary: Swap active virtual antenna or toggle dummy-load relay route
+      responses:
+        "200":
+          description: Antenna port updated
+  /tools/rf-exposure:
+    post:
+      summary: Compute FCC OET-65 safe distance with ground reflection
+      responses:
+        "200":
+          description: Safe distance results
+  /tools/link-budget:
+    post:
+      summary: Compute free-space path loss and link margin
+      responses:
+        "200":
+          description: Link budget metrics
+  /tools/power-budget:
+    post:
+      summary: Compute DC current, AWG voltage drop, battery runtime, and PA thermal rise
+      responses:
+        "200":
+          description: Power budget metrics
+  /packs:
+    get:
+      summary: List installed Interface Packs and requested permissions
+      responses:
+        "200":
+          description: Interface pack list
+  /firmware/catalog:
+    get:
+      summary: List firmware variants, MCU targets, and SDK templates
+      responses:
+        "200":
+          description: Firmware catalog
+  /firmware/flash-dryrun:
+    post:
+      summary: Validate firmware image hash and simulate A/B OTA or UF2 flash transition
+      responses:
+        "200":
+          description: Flash verification report
+  /workbench/generate:
+    post:
+      summary: Run prompt-to-artifact Workbench preview with OUR-Sim verification and permissions diff
+      responses:
+        "200":
+          description: Generated artifact and permissions diff
+  /library/recordings:
+    get:
+      summary: List SigMF and audio recordings
+      responses:
+        "200":
+          description: Recordings list
+  /library/rewind-save:
+    post:
+      summary: Persist last N seconds of rolling IQ buffer to SigMF file
+      responses:
+        "200":
+          description: Saved recording metadata

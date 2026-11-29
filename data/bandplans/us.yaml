@@ -1,0 +1,290 @@
+region: "US"
+edition: "FCC 47 CFR Parts 2, 15, 73, 80, 87, 90, 95, 97 (2026)"
+last_checked: "2026-11-28"
+entries:
+  - id: "us_am_broadcast"
+    name: "AM Broadcast Band"
+    min_hz: 535000
+    max_hz: 1705000
+    service: "broadcast"
+    allocation: "Primary Broadcast"
+    tx_allowed_in_strict: false
+    typical_max_power_w: 0.1
+    modes: ["AM"]
+    warning_level: "advisory"
+    requires_typed_confirm: false
+    warning_text: "Licensed AM broadcast band; unlicensed transmit limited to 100 mW Part 15 limits."
+    citation: "47 CFR Part 73; Part 15.219"
+  - id: "us_160m_amateur"
+    name: "160m Amateur Band"
+    min_hz: 1800000
+    max_hz: 2000000
+    service: "amateur"
+    allocation: "Primary Amateur"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 1500.0
+    modes: ["CW", "LSB", "FT8"]
+    warning_level: "none"
+    requires_typed_confirm: false
+    warning_text: "Amateur service allocation; station identification required where licensed."
+    citation: "47 CFR Part 97.301"
+  - id: "us_80m_amateur"
+    name: "80m/75m Amateur Band"
+    min_hz: 3500000
+    max_hz: 4000000
+    service: "amateur"
+    allocation: "Primary Amateur"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 1500.0
+    modes: ["CW", "LSB", "FT8"]
+    warning_level: "none"
+    requires_typed_confirm: false
+    warning_text: "Amateur service HF band."
+    citation: "47 CFR Part 97.301"
+  - id: "us_40m_amateur"
+    name: "40m Amateur Band"
+    min_hz: 7000000
+    max_hz: 7300000
+    service: "amateur"
+    allocation: "Primary Amateur"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 1500.0
+    modes: ["CW", "LSB", "FT8"]
+    warning_level: "none"
+    requires_typed_confirm: false
+    warning_text: "Amateur service HF band."
+    citation: "47 CFR Part 97.301"
+  - id: "us_20m_amateur"
+    name: "20m Amateur Band"
+    min_hz: 14000000
+    max_hz: 14350000
+    service: "amateur"
+    allocation: "Primary Amateur"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 1500.0
+    modes: ["CW", "USB", "FT8"]
+    warning_level: "none"
+    requires_typed_confirm: false
+    warning_text: "Amateur service daytime DX HF band."
+    citation: "47 CFR Part 97.301"
+  - id: "us_cb_27"
+    name: "Citizens Band (CB) 27 MHz"
+    min_hz: 26965000
+    max_hz: 27405000
+    service: "personal_radio"
+    allocation: "Personal Radio Service"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 4.0
+    modes: ["AM", "USB", "LSB", "FM"]
+    warning_level: "advisory"
+    requires_typed_confirm: false
+    warning_text: "CB limits: 4 W AM/FM carrier, 12 W PEP SSB with certificated equipment."
+    citation: "47 CFR Part 95 Subpart D"
+  - id: "us_10m_amateur"
+    name: "10m Amateur Band"
+    min_hz: 28000000
+    max_hz: 29700000
+    service: "amateur"
+    allocation: "Primary Amateur"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 1500.0
+    modes: ["CW", "USB", "FM", "FT8"]
+    warning_level: "none"
+    requires_typed_confirm: false
+    warning_text: "Amateur service 10m band."
+    citation: "47 CFR Part 97.301"
+  - id: "us_6m_amateur"
+    name: "6m Amateur Band"
+    min_hz: 50000000
+    max_hz: 54000000
+    service: "amateur"
+    allocation: "Primary Amateur"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 1500.0
+    modes: ["CW", "USB", "FM", "FT8"]
+    warning_level: "none"
+    requires_typed_confirm: false
+    warning_text: "Amateur service 6m VHF band."
+    citation: "47 CFR Part 97.301"
+  - id: "us_fm_broadcast"
+    name: "FM Broadcast Band"
+    min_hz: 88000000
+    max_hz: 108000000
+    service: "broadcast"
+    allocation: "Primary Broadcast"
+    tx_allowed_in_strict: false
+    typical_max_power_w: 0.00001
+    modes: ["FM"]
+    warning_level: "advisory"
+    requires_typed_confirm: false
+    warning_text: "Licensed FM broadcast band; Part 15 micro-emitters only (~250 uV/m at 3 m)."
+    citation: "47 CFR Part 73; Part 15.239"
+  - id: "us_airband_voice"
+    name: "Aeronautical Voice and ACARS Communications"
+    min_hz: 118000000
+    max_hz: 137000000
+    service: "aeronautical_comms"
+    allocation: "Safety-of-Life Aeronautical"
+    tx_allowed_in_strict: false
+    typical_max_power_w: 0.0
+    modes: ["AM"]
+    warning_level: "safety_of_life"
+    requires_typed_confirm: true
+    warning_text: "SAFETY OF LIFE: Active aviation air-traffic control and ACARS band. Unauthorized transmit endangers aircraft."
+    citation: "47 CFR Part 87; ITU RR Article 5"
+  - id: "us_wx_sat_137"
+    name: "Meteorological Satellite Downlink 137-138 MHz"
+    min_hz: 137000000
+    max_hz: 138000000
+    service: "meteorological_sat"
+    allocation: "Space-to-Earth Downlink"
+    tx_allowed_in_strict: false
+    typical_max_power_w: 0.0
+    modes: ["NFM", "FM"]
+    warning_level: "sensitive"
+    requires_typed_confirm: true
+    warning_text: "Downlink-only meteorological satellite allocation (NOAA/METEOR)."
+    citation: "47 CFR Part 2.106"
+  - id: "us_2m_amateur"
+    name: "2m Amateur Band and APRS"
+    min_hz: 144000000
+    max_hz: 148000000
+    service: "amateur"
+    allocation: "Primary Amateur"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 1500.0
+    modes: ["NFM", "FM", "CW", "USB", "APRS", "FT8"]
+    warning_level: "none"
+    requires_typed_confirm: false
+    warning_text: "Amateur 2m band (APRS national channel at 144.390 MHz)."
+    citation: "47 CFR Part 97.301"
+  - id: "us_murs_vhf"
+    name: "MURS License-by-Rule VHF"
+    min_hz: 151820000
+    max_hz: 154600000
+    service: "personal_radio"
+    allocation: "MURS"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 2.0
+    modes: ["NFM"]
+    warning_level: "advisory"
+    requires_typed_confirm: false
+    warning_text: "MURS discrete channels (151.820, 151.880, 151.940, 154.570, 154.600 MHz), max 2 W."
+    citation: "47 CFR Part 95 Subpart J"
+  - id: "us_maritime_vhf"
+    name: "Maritime VHF, AIS, and Coastal Safety"
+    min_hz: 156000000
+    max_hz: 162050000
+    service: "maritime_safety"
+    allocation: "Maritime Mobile"
+    tx_allowed_in_strict: false
+    typical_max_power_w: 25.0
+    modes: ["NFM"]
+    warning_level: "safety_of_life"
+    requires_typed_confirm: true
+    warning_text: "SAFETY OF LIFE: Maritime VHF & AIS channels (Ch 16 and Ch 70 remain blocked by Hard Floor)."
+    citation: "47 CFR Part 80"
+  - id: "us_noaa_wx_radio"
+    name: "NOAA Weather Radio"
+    min_hz: 162400000
+    max_hz: 162550000
+    service: "weather_alert"
+    allocation: "Federal Emergency Alert"
+    tx_allowed_in_strict: false
+    typical_max_power_w: 0.0
+    modes: ["NFM"]
+    warning_level: "safety_of_life"
+    requires_typed_confirm: true
+    warning_text: "SAFETY OF LIFE: Federal weather and civil emergency broadcast (receive-only)."
+    citation: "47 CFR Part 2.106 US13"
+  - id: "us_70cm_amateur"
+    name: "70cm Amateur Band"
+    min_hz: 420000000
+    max_hz: 450000000
+    service: "amateur"
+    allocation: "Secondary Amateur"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 1500.0
+    modes: ["NFM", "FM", "CW", "USB", "APRS", "FT8"]
+    warning_level: "advisory"
+    requires_typed_confirm: false
+    warning_text: "70cm Amateur band (shared with radiolocation; 433.05-434.79 MHz ISM)."
+    citation: "47 CFR Part 97.301"
+  - id: "us_public_safety_uhf"
+    name: "Public Safety and Land Mobile UHF"
+    min_hz: 450000000
+    max_hz: 470000000
+    service: "public_safety"
+    allocation: "Public Safety / LMR"
+    tx_allowed_in_strict: false
+    typical_max_power_w: 0.0
+    modes: ["NFM"]
+    warning_level: "safety_of_life"
+    requires_typed_confirm: true
+    warning_text: "SAFETY OF LIFE: Police, fire, EMS, and land mobile dispatch (except FRS/GMRS channels)."
+    citation: "47 CFR Part 90"
+  - id: "us_frs_gmrs"
+    name: "FRS / GMRS Personal Radio"
+    min_hz: 462550000
+    max_hz: 467725000
+    service: "personal_radio"
+    allocation: "FRS / GMRS"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 50.0
+    modes: ["NFM"]
+    warning_level: "advisory"
+    requires_typed_confirm: false
+    warning_text: "FRS 0.5-2 W license-by-rule; GMRS up to 50 W requires GMRS license."
+    citation: "47 CFR Part 95 Subparts B and E"
+  - id: "us_cellular_700_894"
+    name: "Cellular / LTE / 5G Sub-1 GHz"
+    min_hz: 698000000
+    max_hz: 894000000
+    service: "cellular"
+    allocation: "Commercial Wireless / FirstNet"
+    tx_allowed_in_strict: false
+    typical_max_power_w: 0.0
+    modes: ["FM", "NFM"]
+    warning_level: "sensitive"
+    requires_typed_confirm: true
+    warning_text: "Commercial cellular and FirstNet public safety broadband; unauthorized transmit prohibited."
+    citation: "47 CFR Part 27"
+  - id: "us_ism_915"
+    name: "902-928 MHz ISM / LoRa US915 / 33cm Amateur"
+    min_hz: 902000000
+    max_hz: 928000000
+    service: "ism_amateur"
+    allocation: "ISM / Secondary Amateur"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 1.0
+    modes: ["NFM", "FM", "APRS"]
+    warning_level: "none"
+    requires_typed_confirm: false
+    warning_text: "Part 15.247 ISM (up to 1 W spread spectrum) and 33cm Amateur allocation."
+    citation: "47 CFR Part 15.247; Part 97.301"
+  - id: "us_23cm_amateur"
+    name: "23cm Amateur Band"
+    min_hz: 1240000000
+    max_hz: 1300000000
+    service: "amateur"
+    allocation: "Secondary Amateur"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 1500.0
+    modes: ["CW", "USB", "NFM", "FM"]
+    warning_level: "advisory"
+    requires_typed_confirm: false
+    warning_text: "23cm Secondary Amateur band (adjacent to 960-1240 MHz Hard Floor)."
+    citation: "47 CFR Part 97.301"
+  - id: "us_ism_2400"
+    name: "2.4 GHz ISM / Amateur"
+    min_hz: 2400000000
+    max_hz: 2483500000
+    service: "ism_amateur"
+    allocation: "ISM / Amateur"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 1.0
+    modes: ["FM", "NFM", "USB"]
+    warning_level: "none"
+    requires_typed_confirm: false
+    warning_text: "2.4 GHz Part 15 ISM and 13cm Amateur uplink allocation."
+    citation: "47 CFR Part 15.247; Part 97.301"

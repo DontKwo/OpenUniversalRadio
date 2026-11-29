@@ -1,0 +1,23 @@
+version: "0.1.0"
+build_class: "class1_portable"
+firmware_variant: "full"
+region: "US"
+policy_mode: "open"
+complexity: "beginner"
+theme_id: "modern_dark"
+station_identifier: ""
+language: "en"
+units: "metric"
+startup_task: "listen_fm_broadcast"
+radio:
+  center_hz: 100100000
+  sample_rate_hz: 2400000
+  mode: "FM"
+  active_sdr: "hackrf_pro"
+  active_antenna: "ant_telescopic_whip"
+  active_amplifier: "amp_p1_vhf_5w"
+  active_filter: "flt_hf_vhf_lpf_bank"
+  dummy_load_engaged: true
+  squelch_db: -85.0
+  tx_power_limit_w: 5.0
+  tot_seconds: 180

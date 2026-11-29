@@ -1,0 +1,279 @@
+# Open Universal Radio CI/CD Workflow
+name: CI & Release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  lint:
+    name: Strict Linter & Link Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Checkout ai-dev-tools
+        uses: actions/checkout@v4
+        with:
+          repository: DontKwo/ai-dev-tools
+          path: .toolchain/ai-dev-tools
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Run strict linter audit
+        run: |
+          uv run --no-project python .toolchain/ai-dev-tools/scripts/claudemd_linter.py . --level strict --full --no-cache
+
+      - name: Run documentation link audit
+        run: |
+          uv run --no-project python .toolchain/ai-dev-tools/scripts/link_checker.py .
+
+  test:
+    name: Multi-Language Verification Suite
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Set up Node 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python verification packages
+        run: |
+          python -m pip install --no-cache-dir numpy matplotlib pillow pyyaml pydantic pytest playwright
+
+      - name: Check, test, and build UI SPA
+        working-directory: software/ui
+        run: |
+          npm ci
+          npx svelte-check --tsconfig ./tsconfig.json
+          npm test
+          npm run build
+
+      - name: Run Rust workspace, embedded safety, WASM SDK, and release daemon build
+        run: |
+          cargo test --manifest-path software/rust/Cargo.toml --workspace
+          cargo check --manifest-path software/rust/Cargo.toml -p our-safety --no-default-features
+          cargo test --manifest-path software/rust/Cargo.toml -p our-transmit --no-default-features --features receive-only
+          cargo test --manifest-path firmware/safety-controller/Cargo.toml
+          cargo test --manifest-path firmware/sdk-templates/wasm-dsp-plugin/Cargo.toml
+          cargo build --manifest-path firmware/sdk-templates/wasm-dsp-plugin/Cargo.toml --target wasm32-unknown-unknown --release
+          cargo build --manifest-path software/rust/Cargo.toml --release --bin our-daemon
+
+      - name: Compile and run C++20 firmware simulator tests (all board pin maps)
+        run: |
+          g++ -std=c++20 -Wall -Wextra -Werror -Ifirmware/lite-mcu/include -Ifirmware/lite-mcu/src -Ifirmware/lite-mcu/apps firmware/lite-mcu/sim_host/test_firmware.cpp -o /tmp/test_fw_host
+          /tmp/test_fw_host
+          g++ -std=c++20 -Wall -Wextra -Werror -DBOARD_ESP32S3=1 -Ifirmware/lite-mcu/include -Ifirmware/lite-mcu/src -Ifirmware/lite-mcu/apps firmware/lite-mcu/sim_host/test_firmware.cpp -o /tmp/test_fw_esp32s3
+          /tmp/test_fw_esp32s3
+          g++ -std=c++20 -Wall -Wextra -Werror -DBOARD_RP2040=1 -Ifirmware/lite-mcu/include -Ifirmware/lite-mcu/src -Ifirmware/lite-mcu/apps firmware/lite-mcu/sim_host/test_firmware.cpp -o /tmp/test_fw_rp2040
+          /tmp/test_fw_rp2040
+
+      - name: Install Chromium browser dependencies and run all Python + Playwright E2E suites
+        run: |
+          playwright install --with-deps chromium
+          python -m pytest tests/ -v
+
+      - name: Upload fresh screenshots for sync check
+        uses: actions/upload-artifact@v4
+        with:
+          name: fresh-screenshots
+          path: assets/screenshots/*.png
+          if-no-files-found: error
+
+  build:
+    name: Build & Self-Test Standalone Artifacts
+    needs: test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Set up Node 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+
+      - name: Build UI bundle (embedded into our-daemon)
+        working-directory: software/ui
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build standalone our-daemon and run isolated --self-test
+        shell: bash
+        run: |
+          cargo build --manifest-path software/rust/Cargo.toml --release --bin our-daemon
+          mkdir -p release-dist
+          ISO_DIR="$(mktemp -d)"
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            cp software/rust/target/release/our-daemon.exe release-dist/OpenUniversalRadio-Windows.exe
+            BIN_ABS="$(pwd -W)/release-dist/OpenUniversalRadio-Windows.exe"
+            WIN_ISO="$(cd "$ISO_DIR" && pwd -W)"
+            (cd "$ISO_DIR" && LOCALAPPDATA="$WIN_ISO/localappdata" HOME="$WIN_ISO/home" "$BIN_ABS" --self-test)
+          elif [ "${{ runner.os }}" = "macOS" ]; then
+            tar -czf release-dist/OpenUniversalRadio-macOS.tar.gz -C software/rust/target/release our-daemon
+            tar -xzf release-dist/OpenUniversalRadio-macOS.tar.gz -C "$ISO_DIR"
+            (cd "$ISO_DIR" && HOME="$ISO_DIR/home" ./our-daemon --self-test)
+            rm -f "$ISO_DIR/our-daemon"
+          else
+            tar -czf release-dist/OpenUniversalRadio-Linux.tar.gz -C software/rust/target/release our-daemon
+            tar -xzf release-dist/OpenUniversalRadio-Linux.tar.gz -C "$ISO_DIR"
+            (cd "$ISO_DIR" && HOME="$ISO_DIR/home" XDG_DATA_HOME="$ISO_DIR/xdg" ./our-daemon --self-test)
+            rm -f "$ISO_DIR/our-daemon"
+          fi
+          rm -rf "$ISO_DIR"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ matrix.os }}
+          path: release-dist/*
+          if-no-files-found: error
+
+  release:
+    name: Publish Semantic Release
+    needs: build
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: build-*
+          path: artifacts
+
+      - name: Collect release assets
+        run: |
+          mkdir -p release-dist
+          find artifacts -type f -exec cp {} release-dist/ \;
+
+      - name: Resolve auto-incrementing vX.Y.Z release tag
+        id: version
+        run: |
+          python3 -c '
+          import os, re, subprocess
+          subprocess.run(["git", "fetch", "--tags", "--force"], check=True)
+          def parse_ver(s):
+              m = re.match(r"^v?(\d+)\.(\d+)\.(\d+)$", s.strip())
+              return (int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
+          raw_tags = subprocess.check_output(["git", "tag", "--list", "v*"], text=True).splitlines()
+          existing = {t.strip() for t in raw_tags if t.strip()}
+          parsed = [v for v in (parse_ver(t) for t in existing) if v]
+          ref = os.environ.get("GITHUB_REF", "")
+          head_tags = [v for v in (parse_ver(t) for t in subprocess.check_output(["git", "tag", "--points-at", "HEAD", "--list", "v*"], text=True).splitlines()) if v]
+          if ref.startswith("refs/tags/v"):
+              target = parse_ver(ref[len("refs/tags/"):]) or (0, 1, 0)
+          elif head_tags:
+              target = sorted(head_tags)[-1]
+          else:
+              highest = max(parsed) if parsed else (0, 1, 0)
+              candidate = f"v{highest[0]}.{highest[1]}.{highest[2]}"
+              if candidate in existing:
+                  highest = (highest[0], highest[1], highest[2] + 1)
+              target = highest
+          tag = f"v{target[0]}.{target[1]}.{target[2]}"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"tag={tag}\n")
+          '
+
+      - name: Tag commit on main
+        if: startsWith(github.ref, 'refs/heads/main')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -f "${{ steps.version.outputs.tag }}" "${{ github.sha }}"
+          git push -f origin "${{ steps.version.outputs.tag }}"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: "Open Universal Radio ${{ steps.version.outputs.tag }}"
+          target_commitish: ${{ github.sha }}
+          prerelease: false
+          make_latest: true
+          generate_release_notes: true
+          files: |
+            release-dist/*
+
+  update-screenshots:
+    name: Refresh Out-of-Sync Screenshots
+    needs: test
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '[skip ci]')) || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Checkout ai-dev-tools
+        uses: actions/checkout@v4
+        with:
+          repository: DontKwo/ai-dev-tools
+          path: .toolchain/ai-dev-tools
+
+      - name: Download fresh screenshots from test job
+        uses: actions/download-artifact@v4
+        with:
+          name: fresh-screenshots
+          path: /tmp/fresh-shots
+
+      - name: Sync changed screenshots
+        run: |
+          uv run --no-project --with pillow python .toolchain/ai-dev-tools/scripts/capture_screenshots.py --sync-dir /tmp/fresh-shots assets/screenshots --threshold 2.0
+          if [ -n "$(git status --porcelain assets/screenshots)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add assets/screenshots
+            git commit -m "chore(screenshots): refresh app screenshots [skip ci]"
+            git pull --rebase origin main || true
+            git push origin HEAD:main
+          fi

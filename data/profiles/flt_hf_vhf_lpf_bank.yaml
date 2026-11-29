@@ -1,0 +1,10 @@
+id: "flt_hf_vhf_lpf_bank"
+kind: "filter"
+name: "6-Band Switched Harmonic Low-Pass Filter Bank"
+min_hz: 1800000
+max_hz: 148000000
+can_tx: true
+gain_db: -0.6
+connector: "SO-239"
+power_rating_w: 150.0
+datasheet_source: "QRP Labs / Chebyshev 7-Pole Switched LPF Bank Spec (>50 dB 2nd harmonic)"

@@ -1,0 +1,180 @@
+tier_id: accessories
+tier_name: OUR-Modular-Accessories
+kit_ids:
+  - ACC-01
+  - ACC-02
+  - ACC-03
+  - ACC-04
+  - ACC-05
+  - ACC-06
+  - ACC-07
+  - ACC-08
+build_class: class4_power_addon
+power_class: P0-P3
+budget_range_usd:
+  min_usd: 160.0
+  max_usd: 340.0
+description: Eight modular 3D-printable and DE-9/Powerpole-compatible OUR station accessories sharing common mounting rails.
+notes:
+  - Every printable accessory shares 1/4-20 tripod bosses, M3 heat-set brass inserts, and 0.25 mm sliding rail clearances.
+  - Electronic inserts and connectors listed below pair directly with the mechanical enclosures in hardware/cad/.
+slots:
+  - slot_id: acc_safety_controller_box
+    role: Standalone Safety Controller electronics + DE-9/Powerpole connectors + Arm key + M3 brass inserts
+    quantity: 1
+    mass_g: 145.0
+    power_w: 0.8
+    peak_power_w: 1.5
+    thermal_limit_c: 75.0
+    connector: DE-9-PP45
+    alternatives:
+      - part: RP2040 + TPS3823 + LM393 + CD4013 + PC817 + DE-9/PP45 + Arm Switch Pack
+        vendor: DigiKey
+        sku: OUR-ACC01-DK
+        unit_usd: 26.50
+        source_url_or_ref: hardware/schematics/netlists/03_safety_controller_schematic.yaml
+      - part: Pre-populated OUR-Safety PCB + Switch/Connector Hardware Kit
+        vendor: Mouser / JLCPCB
+        sku: OUR-ACC01-MOU
+        unit_usd: 44.00
+        source_url_or_ref: hardware/schematics/netlists/03_safety_controller_schematic.yaml
+  - slot_id: acc_6band_lpf_enclosure
+    role: 6-band relay-switched 100W LPF kit (T50-2/T50-6 toroids, NP0 caps, Omron relays, 74HC138)
+    quantity: 1
+    mass_g: 210.0
+    power_w: 1.2
+    peak_power_w: 2.5
+    thermal_limit_c: 90.0
+    connector: SO-239-DE9
+    alternatives:
+      - part: QRP Labs 6-Band Relay-Switched LPF + BCD Decoder Kit
+        vendor: QRP Labs
+        sku: QRP-ULT-LPF6
+        unit_usd: 34.00
+        source_url_or_ref: https://www.qrp-labs.com/ultimate3/u3info/u3lpf.html
+      - part: Sotabeams / KitsAndParts 6-Band 100W Switched LPF Hardware Set
+        vendor: KitsAndParts / Sotabeams
+        sku: KP-100W-LPF6
+        unit_usd: 68.00
+        source_url_or_ref: https://kitsandparts.com/
+  - slot_id: acc_swr_coupler_housing
+    role: Stockton Tandem Match directional coupler core (BN-43-202, BAT54S Schottky detectors, N-Type)
+    quantity: 1
+    mass_g: 160.0
+    power_w: 0.1
+    peak_power_w: 0.2
+    thermal_limit_c: 95.0
+    connector: N-F
+    alternatives:
+      - part: Fair-Rite 2843000202 (BN-43-202) Dual-Aperture Core + BAT54S + N-F Jacks
+        vendor: DigiKey
+        sku: OUR-ACC03-STOCKTON-DK
+        unit_usd: 18.50
+        source_url_or_ref: https://www.digikey.com/
+      - part: KitsAndParts Stockton SWR Bridge Kit with Calibrated Detector Pair
+        vendor: KitsAndParts / Mouser
+        sku: KP-STOCKTON-100W
+        unit_usd: 36.00
+        source_url_or_ref: https://kitsandparts.com/bridge.php
+  - slot_id: acc_137mhz_vdipole_mast
+    role: 137 MHz NOAA/Meteor V-dipole hardware (two 53 cm telescopic whips, RG-316 pigtail, 1/4-20 nut)
+    quantity: 1
+    mass_g: 130.0
+    power_w: 0.0
+    peak_power_w: 0.0
+    thermal_limit_c: 85.0
+    connector: SMA-M
+    alternatives:
+      - part: Telescopic M3 Steel Whips (x2) + RG-316 SMA Pigtail + M3/1-4-20 Hardware
+        vendor: Amazon / DigiKey
+        sku: OUR-ACC04-VDIPOLE
+        unit_usd: 14.00
+        source_url_or_ref: https://www.rtl-sdr.com/simple-noaameteor-weather-satellite-antenna-137-mhz-v-dipole/
+      - part: RTL-SDR Blog Dipole Mast Hardware Set + Low-Loss LMR-195 Feedline
+        vendor: RTL-SDR Blog / DX Engineering
+        sku: RTLSDR-VDIPOLE-LMR
+        unit_usd: 29.00
+        source_url_or_ref: https://www.rtl-sdr.com/
+  - slot_id: acc_magloop_stepper_bracket
+    role: Magnetic loop tuning stepper assembly (NEMA-17 motor, TMC2209 driver, limit switches, coupler)
+    quantity: 1
+    mass_g: 390.0
+    power_w: 2.5
+    peak_power_w: 9.0
+    thermal_limit_c: 80.0
+    connector: JST-XH-4
+    alternatives:
+      - part: StepperOnline NEMA-17 17HS15-0404S + BigTreeTech TMC2209 + Microswitches
+        vendor: StepperOnline / Amazon
+        sku: SO-NEMA17-TMC2209
+        unit_usd: 22.00
+        source_url_or_ref: https://www.omc-stepperonline.com/
+      - part: Pololu NEMA-17 Stepper + Pololu TMC2209 Carrier + Shaft Coupler Kit
+        vendor: Pololu / DigiKey
+        sku: POL-NEMA17-TMC
+        unit_usd: 38.00
+        source_url_or_ref: https://www.pololu.com/
+  - slot_id: acc_phone_tablet_gimbal
+    role: Phone/tablet cold-shoe and 1/4-20 rail gimbal clamp with 90-degree USB-C OTG data lead
+    quantity: 1
+    mass_g: 110.0
+    power_w: 0.0
+    peak_power_w: 0.0
+    thermal_limit_c: 70.0
+    connector: USB-C-OTG
+    alternatives:
+      - part: SmallRig 1/4-20 Phone/Tablet Clamp + Anker Right-Angle USB-C OTG Cable
+        vendor: SmallRig / Amazon
+        sku: SR-GIMBAL-OTG
+        unit_usd: 19.50
+        source_url_or_ref: https://www.smallrig.com/
+      - part: Ulanzi ST-06S Cold-Shoe Ballhead + Cable Matters 10Gbps Right-Angle OTG
+        vendor: Ulanzi / Mouser
+        sku: ULZ-ST06S-OTG
+        unit_usd: 32.00
+        source_url_or_ref: https://www.ulanzi.com/
+  - slot_id: acc_usbpd_battery_sled
+    role: USB-PD dovetail sled wiring (12V/5A USB-C PD decoy trigger, 5A inline fuse, PP45 pigtail)
+    quantity: 1
+    mass_g: 65.0
+    power_w: 0.1
+    peak_power_w: 0.2
+    thermal_limit_c: 75.0
+    connector: USB-C-PP45
+    alternatives:
+      - part: ZYPDS 12V USB-C PD Trigger Board + 5A Inline Fuse + Anderson PP45 Pigtail
+        vendor: Amazon / Powerwerx
+        sku: OUR-ACC07-PD-PP45
+        unit_usd: 12.50
+        source_url_or_ref: https://powerwerx.com/
+      - part: Adafruit USB-C PD Dummy HUSB238 + Littelfuse 5A Holder + PP45 Assembly
+        vendor: Adafruit / DigiKey
+        sku: ADA-5807-LF5A
+        unit_usd: 21.50
+        source_url_or_ref: https://www.adafruit.com/product/5807
+  - slot_id: acc_100w_dummy_load_shroud
+    role: 100W dummy load active cooling shroud hardware (100W RF resistor/load, 40mm PWM fan, 10k NTC)
+    quantity: 1
+    mass_g: 220.0
+    power_w: 1.4
+    peak_power_w: 2.0
+    thermal_limit_c: 110.0
+    connector: N-M
+    alternatives:
+      - part: BECEN 100W N-Type Dummy Load + Sunon 4020 12V Fan + 10k NTC Thermistor
+        vendor: BECEN RF / DigiKey
+        sku: BC-100W-SUNON-NTC
+        unit_usd: 24.00
+        source_url_or_ref: https://www.digikey.com/
+      - part: Celwave 100W Finned Load + Noctua NF-A4x20 PWM Fan + Murata 10k NTC
+        vendor: Mouser / Amazon
+        sku: NOCTUA-4020-LOAD100
+        unit_usd: 49.00
+        source_url_or_ref: https://noctua.at/en/nf-a4x20-pwm
+totals:
+  min_cost_usd: 171.00
+  max_cost_usd: 317.50
+  total_mass_g: 1430.0
+  total_power_w: 6.1
+  peak_power_w: 15.4
+  min_thermal_limit_c: 70.0

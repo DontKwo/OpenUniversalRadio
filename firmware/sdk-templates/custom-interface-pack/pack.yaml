@@ -1,0 +1,19 @@
+id: custom.field_amber
+name: Field Amber High-Contrast Pack
+version: 0.1.0
+author: Open Universal Radio Builder
+license: MIT
+screen_sizes:
+  - desktop
+  - 800x480
+  - mobile_360
+permissions:
+  - receive
+  - audio
+tokens:
+  bg: "#101418"
+  surface: "#1B222C"
+  text: "#F3F6FA"
+  accent: "#F59E0B"
+  danger: "#EF4444"
+  font_scale: 1.0

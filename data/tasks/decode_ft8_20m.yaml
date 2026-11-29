@@ -1,0 +1,14 @@
+id: "decode_ft8_20m"
+title: "20m FT8 Weak-Signal Digital DX"
+category: "amateur"
+direction: "trx"
+center_hz: 14074000
+search_min_hz: 14070000
+search_max_hz: 14080000
+mode: "FT8"
+bandwidth_hz: 3000
+decoder: "ft8"
+recommended_antenna: "ant_efhw_wire"
+recommended_filter: "flt_hf_vhf_lpf_bank"
+summary: "Synchronized 15-second weak-signal HF messaging on the 20-meter amateur band."
+why_text: "FT8 uses 8-GFSK tones inside a 50 Hz slot on USB; accurate clock calibration within a few Hz matters."

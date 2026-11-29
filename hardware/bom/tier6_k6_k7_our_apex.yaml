@@ -1,0 +1,155 @@
+tier_id: tier6_k6_k7_our_apex
+tier_name: OUR-Apex
+kit_ids:
+  - K6
+  - K7
+build_class: class4_power_addon
+power_class: P3-P4
+budget_range_usd:
+  min_usd: 4900.0
+  max_usd: 10500.0
+description: Ultra high-end 1.5kW 3U rack station with LDMOS PA, 50V 50A PSU, KrakenSDR coherent array, GPSDO, and dual safety loops.
+notes:
+  - Requires dedicated 230V/16A or 120V/20A mains circuit; 50V DC feed uses 6 AWG Anderson PP75/SB50 with 60A ANL fuse.
+  - Mandatory ground bus, forced-air thermal interlocks, and FCC OET-65 RF exposure zone verification prior to keying.
+slots:
+  - slot_id: ldmos_pa_1500w
+    role: 1.5 kW solid-state LDMOS linear amplifier (50V supply, forced-air cooling, fault contacts)
+    quantity: 1
+    mass_g: 14500.0
+    power_w: 65.0
+    peak_power_w: 2200.0
+    thermal_limit_c: 85.0
+    connector: N-716DIN
+    alternatives:
+      - part: RF-Kit B26-RF2K-S / W6PQL 1.5 kW LDMOS HF+6m Amplifier Chassis
+        vendor: RF-Kit / W6PQL
+        sku: RFK-B26-RF2KS
+        unit_usd: 2450.00
+        source_url_or_ref: https://rf-kit.de/
+      - part: Elecraft KPA1500 / SPE Expert 1.5K-FA Commercial 1.5 kW Solid-State PA
+        vendor: Elecraft / SPE America
+        sku: EL-KPA1500-15KFA
+        unit_usd: 5200.00
+        source_url_or_ref: https://elecraft.com/products/kpa1500-amplifier
+  - slot_id: hv_50v_psu
+    role: Regulated 50V 50A (2.4-3.0 kW) switching power supply with remote inhibit
+    quantity: 1
+    mass_g: 3600.0
+    power_w: 15.0
+    peak_power_w: 240.0
+    thermal_limit_c: 65.0
+    connector: PP75-SB50
+    alternatives:
+      - part: Mean Well RSP-2400-48 (Trimmed 50V / 50A) 2.4 kW PSU
+        vendor: Mouser Electronics
+        sku: MW-RSP-2400-48
+        unit_usd: 395.00
+        source_url_or_ref: https://www.meanwell.com/webapp/product/search.aspx?prod=RSP-2400
+      - part: Eltek Flatpack2 HE 48-50V 3.0 kW Telecom Rack PSU Shelf
+        vendor: Eltek / Power Conversion Systems
+        sku: ELTEK-FP2-3000-SHELF
+        unit_usd: 650.00
+        source_url_or_ref: https://www.eltek.com/
+  - slot_id: high_power_lpf_and_tr
+    role: 1.5 kW relay-switched 6-band LPF bank, high-power T/R relay, and directional coupler
+    quantity: 1
+    mass_g: 2400.0
+    power_w: 4.0
+    peak_power_w: 15.0
+    thermal_limit_c: 95.0
+    connector: N-F
+    alternatives:
+      - part: W6PQL 1.5 kW 6-Band LPF + Gigavac Vacuum T/R Relay + 2 kW Tandem Coupler
+        vendor: W6PQL / Gigavac
+        sku: W6PQL-1500-LPF-TR
+        unit_usd: 420.00
+        source_url_or_ref: https://www.w6pql.com/
+      - part: Array Solutions AS-6LPF 2 kW Rack Filter Bank + Bird 4304A Thruline Coupler
+        vendor: Array Solutions / Bird RF
+        sku: AS-6LPF-BIRD4304A
+        unit_usd: 790.00
+        source_url_or_ref: https://www.arraysolutions.com/
+  - slot_id: coherent_and_tx_sdr_rack
+    role: KrakenSDR 5-channel coherent array, wideband TX exciter, and 10 MHz GPSDO reference
+    quantity: 1
+    mass_g: 2600.0
+    power_w: 24.0
+    peak_power_w: 45.0
+    thermal_limit_c: 65.0
+    connector: SMA-F
+    alternatives:
+      - part: KrakenSDR 5-Ch Coherent + Hermes Lite 2 + Leo Bodnar Mini GPSDO
+        vendor: KrakenRF / Makerfabs / Leo Bodnar
+        sku: KRAKEN-HL2-GPSDO
+        unit_usd: 910.00
+        source_url_or_ref: https://www.krakenrf.com/
+      - part: KrakenSDR + RSPdx-R2 + Ettus USRP B210 / IC-7300 + Jackson Labs GPSDO
+        vendor: KrakenRF / Ettus / Icom
+        sku: KRAKEN-B210-GPSDO
+        unit_usd: 1680.00
+        source_url_or_ref: https://www.ettus.com/all-products/ub210-kit/
+  - slot_id: rack_compute_and_safety
+    role: 3U rackmount x86 compute host, dual RS-485 Safety Controllers, and series interlock loop
+    quantity: 1
+    mass_g: 6800.0
+    power_w: 45.0
+    peak_power_w: 95.0
+    thermal_limit_c: 70.0
+    connector: DE-9-RJ45
+    alternatives:
+      - part: 3U Rack Mini-ITX i5 Compute Host + Dual OUR-Safety-Rack RS-485 Nodes
+        vendor: Rosewill / DigiKey
+        sku: OUR-3U-RACK-BASE
+        unit_usd: 480.00
+        source_url_or_ref: hardware/schematics/netlists/04_amplifier_de9_harness.yaml
+      - part: Supermicro 3U Industrial Server + Redundant Isolated Safety Rack + 10.1" LCD
+        vendor: Supermicro / Mouser
+        sku: OUR-3U-RACK-REDUNDANT
+        unit_usd: 795.00
+        source_url_or_ref: hardware/schematics/netlists/04_amplifier_de9_harness.yaml
+  - slot_id: dummy_load_1500w
+    role: 1.5 kW 50-ohm coaxial RF dummy load (dry finned or oil-immersed N-Type)
+    quantity: 1
+    mass_g: 3800.0
+    power_w: 0.0
+    peak_power_w: 8.0
+    thermal_limit_c: 120.0
+    connector: N-SO239
+    alternatives:
+      - part: MFJ-264 1.5 kW Dry Air-Cooled RF Dummy Load
+        vendor: Ham Radio Outlet / GigaParts
+        sku: MFJ-264
+        unit_usd: 125.00
+        source_url_or_ref: https://www.hamradio.com/
+      - part: Bird 8890-300 / Oil-Immersed Cantenna 1.5 kW Precision RF Load
+        vendor: Bird RF / DX Engineering
+        sku: BIRD-8890-300
+        unit_usd: 395.00
+        source_url_or_ref: https://birdrf.com/
+  - slot_id: microwave_and_rotator
+    role: 10 GHz QO-100 TCXO LNB downconverter with 13/18V bias tee and Az/El rotator controller
+    quantity: 1
+    mass_g: 4900.0
+    power_w: 12.0
+    peak_power_w: 85.0
+    thermal_limit_c: 65.0
+    connector: SMA-DIN
+    alternatives:
+      - part: Bullseye 10 GHz TCXO LNB + 13/18V Injector + EasyComm Az/El Rotator Bridge
+        vendor: Othernet / DX Engineering
+        sku: BE-LNB-EASYCOMM
+        unit_usd: 240.00
+        source_url_or_ref: https://othernet.is/
+      - part: Kuhne MKU LNB 10 GHz + Yaesu G-5500DC Az/El Rotator + Hamlib Interface
+        vendor: Kuhne Electronic / Yaesu
+        sku: KUHNE-G5500DC
+        unit_usd: 780.00
+        source_url_or_ref: https://www.kuhne-electronic.de/
+totals:
+  min_cost_usd: 5020.00
+  max_cost_usd: 10290.00
+  total_mass_g: 38600.0
+  total_power_w: 165.0
+  peak_power_w: 2688.0
+  min_thermal_limit_c: 65.0

@@ -1,0 +1,36 @@
+id: "hf_20m_digital_contest"
+title: "HF 20m FT8, CW Beacon, USB Voice, and WWV 10 MHz"
+multi_band_world: true
+seed: 42003
+sample_rate_hz: 384000
+center_hz: 14074000
+noise_floor_dbfs: -96.0
+emitters:
+  - id: "ft8_20m_cq"
+    label: "20m FT8 DX Cluster"
+    freq_hz: 14075200
+    modulation: "FT8"
+    power_dbfs: -24.0
+    bandwidth_hz: 50
+    payload: "CQ K1OUR FN42"
+  - id: "cw_beacon_14_060"
+    label: "QRP CW Beacon 14.060"
+    freq_hz: 14060000
+    modulation: "CW"
+    power_dbfs: -20.0
+    bandwidth_hz: 400
+    payload: "VVV DE K1OUR/B"
+  - id: "usb_ssb_14_230"
+    label: "20m USB Net"
+    freq_hz: 14230000
+    modulation: "USB"
+    power_dbfs: -26.0
+    bandwidth_hz: 2800
+    payload: "CQ POTA USB Voice"
+  - id: "wwv_10_000"
+    label: "WWV 10 MHz Standard Carrier"
+    freq_hz: 10000000
+    modulation: "AM"
+    power_dbfs: -19.0
+    bandwidth_hz: 6000
+    payload: "WWV 1000 Hz Tick"

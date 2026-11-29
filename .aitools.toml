@@ -1,0 +1,10 @@
+[linter]
+profile = "strict"
+level = "strict"
+diff_only = false
+
+[ui]
+frameworks = ["web"]
+ui_globs = ["software/ui/src/**/*.svelte", "software/ui/src/**/*.ts"]
+theme_files = ["software/ui/src/lib/theme.css", "software/ui/src/lib/theme.ts", "hardware/schematics/diagram_theme.py", "hardware/cad/cad_theme.py"]
+id_pattern = "^[a-z0-9_]+\\.[a-z0-9_]+$"

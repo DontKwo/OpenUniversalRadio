@@ -1,0 +1,11 @@
+id: "ant_telescopic_whip"
+kind: "antenna"
+name: "Telescopic Dipole Whip Kit"
+min_hz: 50000000
+max_hz: 1300000000
+can_tx: true
+gain_db: 2.15
+connector: "SMA-M"
+expected_swr: 1.8
+power_rating_w: 10.0
+datasheet_source: "RTL-SDR Blog Multipurpose Dipole Kit Guide (50 MHz-1.3 GHz)"
