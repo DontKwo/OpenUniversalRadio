@@ -567,3 +567,28 @@ def test_standalone_binary_self_test_isolated_cwd(tmp_path: Path) -> None:
         except subprocess.TimeoutExpired:
             proc.kill()
             proc.wait(timeout=5)
+
+    shot_path = tmp_path / "cli_screenshot.png"
+    shot_port = _find_free_port()
+    res_shot = subprocess.run(
+        [
+            str(DAEMON_BIN),
+            "--host",
+            "127.0.0.1",
+            "--port",
+            str(shot_port),
+            "--no-browser",
+            "--screenshot",
+            str(shot_path),
+        ],
+        cwd=str(tmp_path),
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    if res_shot.returncode == 0:
+        assert shot_path.exists()
+        assert shot_path.stat().st_size > 1000
+

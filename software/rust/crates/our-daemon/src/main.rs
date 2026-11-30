@@ -184,8 +184,8 @@ async fn main() -> anyhow::Result<()> {
         let out_path = shot_path.clone();
         let shot_url = ui_url.clone();
         let shot_res = tokio::spawn(async move {
-            tokio::time::sleep(Duration::from_millis(250)).await;
-            capture_headless_screenshot(&shot_url, &out_path)
+            tokio::time::sleep(Duration::from_millis(800)).await;
+            tokio::task::spawn_blocking(move || capture_headless_screenshot(&shot_url, &out_path)).await?
         });
         let router = build_router(state);
         tokio::select! {
@@ -235,42 +235,96 @@ async fn shutdown_signal() {
 }
 
 fn capture_headless_screenshot(url: &str, out_path: &std::path::Path) -> anyhow::Result<()> {
-    if let Some(parent) = out_path.parent() {
+    let abs_out = if out_path.is_absolute() {
+        out_path.to_path_buf()
+    } else {
+        std::env::current_dir()?.join(out_path)
+    };
+    if let Some(parent) = abs_out.parent() {
         if !parent.as_os_str().is_empty() {
             std::fs::create_dir_all(parent)?;
         }
     }
-    let mut candidates: Vec<std::ffi::OsString> = vec![
-        "google-chrome".into(),
-        "chromium".into(),
-        "chromium-browser".into(),
-        "msedge".into(),
-    ];
-    for env_key in ["PROGRAMFILES(X86)", "PROGRAMFILES"] {
-        if let Some(root) = std::env::var_os(env_key) {
-            candidates.push(PathBuf::from(&root).join("Microsoft").join("Edge").join("Application").join("msedge.exe").into_os_string());
-            candidates.push(PathBuf::from(&root).join("Google").join("Chrome").join("Application").join("chrome.exe").into_os_string());
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    #[cfg(target_os = "windows")]
+    {
+        for env_key in ["PROGRAMFILES(X86)", "PROGRAMFILES", "LOCALAPPDATA"] {
+            if let Some(root) = std::env::var_os(env_key) {
+                let r = PathBuf::from(&root);
+                let edge = r.join("Microsoft").join("Edge").join("Application").join("msedge.exe");
+                if edge.is_file() && !candidates.contains(&edge) {
+                    candidates.push(edge);
+                }
+                let chrome = r.join("Google").join("Chrome").join("Application").join("chrome.exe");
+                if chrome.is_file() && !candidates.contains(&chrome) {
+                    candidates.push(chrome);
+                }
+            }
         }
     }
-    for bin in &candidates {
-        if let Ok(status) = Command::new(bin)
+    #[cfg(not(target_os = "windows"))]
+    {
+        for name in ["google-chrome", "chromium", "chromium-browser", "msedge"] {
+            if let Ok(which_out) = Command::new("which").arg(name).output() {
+                if which_out.status.success() {
+                    let p = PathBuf::from(String::from_utf8_lossy(&which_out.stdout).trim());
+                    if p.is_file() && !candidates.contains(&p) {
+                        candidates.push(p);
+                    }
+                }
+            }
+        }
+    }
+
+    for (idx, bin) in candidates.iter().enumerate() {
+        let temp_profile = std::env::temp_dir().join(format!(
+            "our_headless_{}_{}_{}",
+            std::process::id(),
+            idx,
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_nanos())
+                .unwrap_or(0)
+        ));
+        let _ = std::fs::create_dir_all(&temp_profile);
+
+        let child_res = Command::new(bin)
             .args([
                 "--headless=new",
                 "--disable-gpu",
                 "--no-sandbox",
+                "--no-first-run",
+                "--no-default-browser-check",
+                "--disable-sync",
+                "--disable-background-networking",
+                "--disable-default-apps",
+                "--disable-extensions",
+                "--hide-scrollbars",
+                &format!("--user-data-dir={}", temp_profile.display()),
                 "--window-size=1280,800",
-                &format!("--screenshot={}", out_path.display()),
+                &format!("--screenshot={}", abs_out.display()),
                 url,
             ])
-            .status()
-        {
-            if status.success() && out_path.is_file() {
-                return Ok(());
+            .spawn();
+
+        if let Ok(mut child) = child_res {
+            let start = std::time::Instant::now();
+            while start.elapsed() < Duration::from_secs(15) {
+                if let Ok(meta) = std::fs::metadata(&abs_out) {
+                    if meta.len() > 0 {
+                        let _ = child.kill();
+                        let _ = std::fs::remove_dir_all(&temp_profile);
+                        return Ok(());
+                    }
+                }
+                std::thread::sleep(Duration::from_millis(150));
             }
+            let _ = child.kill();
         }
+        let _ = std::fs::remove_dir_all(&temp_profile);
     }
     anyhow::bail!(
         "No headless Chromium/Edge binary found on PATH to render screenshot at {}",
-        out_path.display()
+        abs_out.display()
     )
 }
