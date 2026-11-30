@@ -56,6 +56,9 @@ All eight entries in [accessories.yaml](../hardware/bom/accessories.yaml) share 
 ## Related Documentation
 
 - [Project Overview](../README.md)
+- [Radio Tiers Guide](RADIO_TIERS.md)
+- [Build Guides Index](builds/README.md)
+- [Buying and Assembly Guide](BUYING_AND_ASSEMBLY_GUIDE.md)
 - [Hardware Engineering](HARDWARE_ENGINEERING.md)
 - [Design Document](DESIGN_DOCUMENT.md)
 - [System Architecture](ARCHITECTURE.md)

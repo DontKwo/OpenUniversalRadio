@@ -115,6 +115,8 @@ Open Universal Radio separates software simulation, local SDR bridges, and bare 
 ## Related Documentation
 
 - [Project Overview](../README.md)
+- [Radio Tiers Guide](RADIO_TIERS.md)
+- [Build Guides Index](builds/README.md)
 - [Desktop Installation Guide](INSTALLATION.md)
 - [Buying and Assembly Guide](BUYING_AND_ASSEMBLY_GUIDE.md)
 - [Wiring and Commissioning Guide](WIRING_AND_COMMISSIONING_GUIDE.md)

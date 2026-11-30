@@ -7,7 +7,16 @@ No. Official standalone releases (`OpenUniversalRadio-Windows.exe`, `OpenUnivers
 No. Open Universal Radio boots directly into **OUR-Sim**, a live baseband simulator with 6 synthetic RF worlds (`FM/NOAA`, `ADS-B`, `20m HF FT8`, `ISM 433/915`, `VHF APRS/AIS`, `1420 MHz Hydrogen Line`) so you can test waterfalls, decoders, transmit rules, and engineering calculators immediately.
 
 ## Which hardware kit should I buy first?
-Start with **Tier 1 (`OUR-Nano`, $55-$95)** using an RTL-SDR Blog V4 dipole kit for real HF/VHF/UHF reception, **Tier 2 (`OUR-Bench`, $115-$475)** for dummy-load bench TX/RX verification, or **Tier 3 (`OUR-Pocket`, $78-$135)** if you want a handheld ESP32-S3 / RP2040 companion. Compare all 7 tiers in [Buying and Assembly Guide](BUYING_AND_ASSEMBLY_GUIDE.md) and [BOM and Budgets](BOM_AND_BUDGETS.md).
+Start with **[OUR-Sim](builds/OUR_SIM.md) ($0)** to test on your computer immediately. For physical hardware, start with **[OUR-Nano](builds/OUR_NANO.md) ($55-$95)** for zero-soldering HF/VHF/UHF reception, **[OUR-Bench](builds/OUR_BENCH.md) ($115-$475)** for dummy-load transmit testing, or **[OUR-Pocket](builds/OUR_POCKET.md) ($78-$135)** for a handheld companion. Compare all options side by side in the [Radio Tiers Guide](RADIO_TIERS.md) and [Build Guides Index](builds/README.md).
+
+## Will I have to throw away parts if I upgrade to a bigger radio later?
+No. Every tier in Open Universal Radio follows the **Zero-Dead-End Expansion Guarantee**. All hardware uses standard 50-ohm SMA/N connectors, Anderson Powerpole DC distribution, and universal DE-9 control harnesses. When you upgrade from `OUR-Nano` to `OUR-Field`, your RTL-SDR receiver slides into the chassis as the secondary spectrum monitor. When you add a 100 W amplifier (`OUR-Pro`), your portable radio becomes the digital exciter. No part is ever discarded.
+
+## How easy is building an Open Universal Radio if I have never built electronics?
+Very easy. Both **OUR-Nano** ($65-$90, 15 minutes) and **OUR-Field** ($678-$1,045, 45 minutes) require **zero soldering**. All electronics fasten into 3D-printed enclosures using standard M3 machine screws and pre-terminated USB and coaxial cables. Step-by-step photos and wiring diagrams are provided in each build guide.
+
+## Can I use an SDR or computer I already own?
+Yes. Open Universal Radio supports existing RTL-SDRs, HackRF One, ADALM-Pluto, LimeSDR, BladeRF, Airspy, SDRplay, and amateur transceivers via Hamlib CAT control. You can also run the software on any existing laptop, Raspberry Pi, or mini-PC. Follow the [Custom Radio Builds Guide](builds/CUSTOM_BUILDS.md) to integrate your hardware.
 
 ## How do I connect my real RTL-SDR, HackRF, Pluto, or amateur transceiver?
 Install OS USB drivers (`Zadig` WinUSB on Windows, Homebrew `librtlsdr`/`hamlib` on macOS, or `99-our-radios.rules` udev rules on Linux) and run `rtl_tcp` or `rigctld` alongside `our-daemon` following [Hardware Setup and Drivers](HARDWARE_SETUP_AND_DRIVERS.md).
@@ -30,10 +39,12 @@ Open Universal Radio binaries are published directly from `DontKwo/OpenUniversal
 ## Related Documentation
 
 - [Project Overview](../README.md)
+- [Radio Tiers Guide](RADIO_TIERS.md)
+- [Build Guides Index](builds/README.md)
+- [Buying and Assembly Guide](BUYING_AND_ASSEMBLY_GUIDE.md)
 - [User Guide](USER_GUIDE.md)
 - [Desktop Installation Guide](INSTALLATION.md)
 - [Hardware Setup and Drivers](HARDWARE_SETUP_AND_DRIVERS.md)
-- [Buying and Assembly Guide](BUYING_AND_ASSEMBLY_GUIDE.md)
 - [Customization Guide](CUSTOMIZATION_GUIDE.md)
 - [Regulatory and Safety Guide](REGULATORY_AND_SAFETY_GUIDE.md)
 - [Security Policy](../SECURITY.md)

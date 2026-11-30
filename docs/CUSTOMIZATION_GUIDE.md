@@ -130,6 +130,9 @@ Implement `SafetyHook` (`on_boot`, `pre_key_check`, `on_fault`, `on_tick`) insid
 ## Related Documentation
 
 - [Project Overview](../README.md)
+- [Radio Tiers Guide](RADIO_TIERS.md)
+- [Build Guides Index](builds/README.md)
+- [Custom Radio Builds](builds/CUSTOM_BUILDS.md)
 - [User Guide](USER_GUIDE.md)
 - [Flashing and Custom Firmware](FLASHING_AND_CUSTOM_FIRMWARE.md)
 - [Printing and Enclosure Guide](PRINTING_AND_ENCLOSURE_GUIDE.md)

@@ -73,9 +73,11 @@ Every view shares two permanent workspace headers:
 ## Related Documentation
 
 - [Project Overview](../README.md)
+- [Radio Tiers Guide](RADIO_TIERS.md)
+- [Build Guides Index](builds/README.md)
+- [Buying and Assembly Guide](BUYING_AND_ASSEMBLY_GUIDE.md)
 - [Desktop Installation Guide](INSTALLATION.md)
 - [Hardware Setup and Drivers](HARDWARE_SETUP_AND_DRIVERS.md)
-- [Buying and Assembly Guide](BUYING_AND_ASSEMBLY_GUIDE.md)
 - [Customization Guide](CUSTOMIZATION_GUIDE.md)
 - [Regulatory and Safety Guide](REGULATORY_AND_SAFETY_GUIDE.md)
 - [Frequently Asked Questions](FAQ.md)

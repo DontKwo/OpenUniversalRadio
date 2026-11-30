@@ -1,111 +1,78 @@
 # Buying and Assembly Guide
 
-Build an Open Universal Radio (OUR) at any budget, from a $0 simulator on your laptop to a 100 W portable go-box or 1.5 kW base rack. `OUR-Nano`, `OUR-Bench`, `OUR-Pocket` (with pre-crimped headers), and `OUR-Field` require zero soldering.
+Build an Open Universal Radio (OUR) at any budget, from a $0 simulator on your laptop to a 100 W portable go-box or 1.5 kW base rack.
+
+![Hardware Configurations CAD Lineup](../assets/cad/cad_01_lineup_comparison.png)
 
 ---
 
-## Step 1: Pick Your Radio Configuration
+## Why Build Your Own Radio & How Easy It Is
 
-| Configuration | Kit Class | Target Budget (USD) | Soldering | What You Can Do |
-| :--- | :--- | :--- | :--- | :--- |
-| **OUR-Sim** | K0 Laptop | $0 | None | Full app, spectrum/waterfall, decoders, simulated TX, remote public receivers |
-| **OUR-Nano** | K1 Minimum Viable | $55 - $95 | None | Real HF/VHF/UHF reception (0.5 MHz - 1.76 GHz), ADS-B, NOAA weather, FM |
-| **OUR-Pocket** | Class 3 Lite-MCU | $78 - $135 | Light / Pre-soldered | Pocket broadcast receiver (LW/MW/SW/FM), LoRa packet radio, signal beacon |
-| **OUR-Bench** | K2 Bench TX/RX | $115 - $475 | None | Full-duplex 70 MHz - 6 GHz bench TX/RX into dummy load or LoRa ISM packets |
-| **OUR-Field** | K3 Mid-Range Portable | $640 - $1,050 | None | Standalone 7-inch touchscreen portable SDR transceiver, GNSS, 4h+ battery |
-| **OUR-Pro** | K4/K5 100W Go-Box | $1,380 - $2,450 | Light / Harness | High-dynamic-range HF/VHF 100 W field station with hardware Safety Controller |
-| **OUR-Apex** | K6/K7 1.5kW Rack | $4,900 - $9,200+ | Moderate | 5-channel KrakenSDR DF array, GPSDO, 19-inch 3U rack, 1.5 kW PA interlock |
+Commercial radios are closed appliances with locked firmware, proprietary modes, and fixed hardware. If you want a new band, a bigger screen, or a new digital mode, you must buy another expensive radio.
 
-Compare lineups at real physical scale below (generated directly from our verified CAD assemblies):
+Open Universal Radio provides an accessible open alternative:
 
-![OUR All Configurations CAD Lineup](../assets/cad/cad_01_lineup_comparison.png)
-
-Full part numbers and at least two supplier alternatives per slot live in [BOM and Budgets](BOM_AND_BUDGETS.md).
+1. Start for free: download the standalone app and run [OUR-Sim](builds/OUR_SIM.md) on your laptop or phone today for $0.
+2. Zero soldering options: build real over-the-air reception with [OUR-Nano](builds/OUR_NANO.md) ($65-$90, 15 minutes) or a standalone 7-inch touchscreen transceiver with [OUR-Field](builds/OUR_FIELD.md) ($678-$1,045, 45 minutes) with zero soldering. Everything fastens with standard M3 screws and pre-crimped cables.
+3. Zero dead ends: every single part you buy is 100% reusable and expandable. Your entry receive dongle becomes the secondary monitor receiver in your portable field station. Your portable field station becomes the exciter for your 100 W amplifier. Nobody is locked in, and nobody throws parts away.
 
 ---
 
-## Step 2: Gather Tools & 3D Print Parts
+## At a Glance Radio Tier Matrix
+
+| Configuration | Why Pick This One | Cost Range (USD) | Key Parts Used | Capabilities | Portable or Not | Assembly Time | Dedicated Guide |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **OUR-Sim** | Free software trial; learn RF physics and waterfalls before spending money. | **$0.00** | Any PC, Mac, Linux laptop, or phone browser | 6 synthetic RF worlds, 7 demodulators, 30s SigMF IQ recorder, safety checks | **Yes** (Runs on your current laptop/phone) | **1 minute** (No assembly) | [OUR-Sim Guide](builds/OUR_SIM.md) |
+| **OUR-Nano** | Lowest cost for real over-the-air radio reception; zero soldering; pocket size. | **$55 - $95** ($65-$90 BOM) | RTL-SDR Blog V4, Mix-31 ferrites, FM notch filter, 3D cradle | 500 kHz - 1.76 GHz continuous RX; aircraft ADS-B, weather sats, FM, ham RX | **Yes** (128x78x34 mm, 292 g; USB host powered, 1.5 W) | **15 minutes** (Zero soldering) | [OUR-Nano Guide](builds/OUR_NANO.md) |
+| **OUR-Pocket** | Standalone handheld companion; instant boot (< 500 ms); physical knob and PTT. | **$78 - $135** ($79-$133 BOM) | ESP32-S3 / RP2040, Si4732 DSP, Si5351A exciter, LoRa, 2.8" TFT, LiPo | LW/MW/SW/FM reception, +22 dBm LoRa packet radio, APRS, CW beacon, C++20 apps | **Yes** (148x76x36 mm, 237 g; 3.7 V LiPo, 4.5h battery) | **30 minutes** (Light / jumper wires) | [OUR-Pocket Guide](builds/OUR_POCKET.md) |
+| **OUR-Bench** | Safe full-duplex laboratory TX/RX testing and harmonic checks into dummy load. | **$115 - $475** ($119-$469 BOM) | SX1262 or ADALM-Pluto, RTL-SDR V4, 50 dB attenuators, 50-ohm load, LPF | Full-duplex TX/RX loopback, harmonic audits (>= 45 dBc down), packet decoding | **No** (Lab bench setup; 490 g; USB powered, 5.2 W) | **20 minutes** (Zero soldering) | [OUR-Bench Guide](builds/OUR_BENCH.md) |
+| **OUR-Field** | Flagship standalone portable radio; 7" touchscreen, dual SDRs, GPS, quick-swap battery. | **$640 - $1,050** ($678-$1,045 BOM) | Intel N100 / Pi 4, 7" 800x480 touch, ADALM-Pluto, RTL-SDR V4, GNSS, 86 Wh sled | Standalone portable transceiver, dual-channel receive, offline GPS maps, SWR monitor | **Yes** (238x162x62 mm, 2,288 g; 86 Wh bank, 3.2 - 4.5h) | **45 minutes** (Zero soldering) | [OUR-Field Guide](builds/OUR_FIELD.md) |
+| **OUR-Pro** | High-dynamic-range 100 W field go-box for emergency nets and amateur HF contesting. | **$1,380 - $2,450** ($1,420-$2,431 BOM) | 2020 extrusion frame, Hermes-Lite 2 / FT-891, 100 W PA, 6-band LPF, Safety MCU, LiFePO4 | 1.8 - 54 MHz 100 W transmit, sub-1 ms hardware SWR cutoff, series interlock, BCD LPF | **Semi-Portable** (340x240x180 mm, 10.36 kg; 20 Ah LiFePO4, 3.1h) | **2 - 3 hours** (Light / harness) | [OUR-Pro Guide](builds/OUR_PRO.md) |
+| **OUR-Apex** | Ultimate base station & EOC hub; legal limit 1.5 kW PA + 5-channel coherent DF array. | **$4,900 - $10,500** ($5,070-$10,290 BOM)| 19" 3U rack, 1.5 kW LDMOS PA, 50 V 50 A PSU, vacuum relay, KrakenSDR, GPSDO, dual MCU | 1500 W legal limit TX, 5-channel phase-coherent direction finding, satellite deck | **No** (Fixed 3U rack; 483x133x460 mm, 38.6 kg; 240 VAC mains) | **4 - 6 hours** (Moderate / 6 AWG) | [OUR-Apex Guide](builds/OUR_APEX.md) |
+| **Custom** | Combine hardware you already own (HackRF, LimeSDR, BladeRF, Airspy, old PC/tablet). | **Flexible** (User defined) | User-selected SDR, compute platform, 3D printed brackets from `our_common.scad` | Configured to user mission: solar remote node, radio astronomy cart, vehicle rack | **Custom** (Handheld to rack) | **Custom** (15 min to hours) | [Custom Builds Guide](builds/CUSTOM_BUILDS.md) |
+
+For deeper technical trade-offs, see the full [Radio Tiers Guide](RADIO_TIERS.md).
+
+---
+
+## Step 1: Gather Tools & 3D Print Parts
 
 ### Tools Needed
 - Phillips #1 and Hex 2.5 mm screwdrivers (for M3 socket-head screws)
-- Soldering iron with heat-set insert tip (only needed to press M3 brass inserts into 3D-printed `4.0 mm` bosses, plus Anderson Powerpole crimper for `OUR-Pro` / `OUR-Apex`)
+- Soldering iron with heat-set insert tip (for pressing M3 brass inserts into 3D-printed 4.0 mm bosses; also for Anderson Powerpole crimper on `OUR-Pro` / `OUR-Apex`)
 - SMA 8 mm wrench (snug finger-tight plus 1/8 turn; never over-torque SMA ports)
 - Digital multimeter (verify continuity on Safety Controller interlock loop before powering `OUR-Pro` or `OUR-Apex`)
 
-### 3D Printing Summary (Full Plate Manifest in [Printing Guide](PRINTING_AND_ENCLOSURE_GUIDE.md))
-- **Bed Size**: Every printable split part fits a standard `220 x 220 mm` bed. Never print `*_assembly.stl` inspection files.
-- **Material & Infill**: PETG or ASA (`0.20 mm` layers, `4` perimeters, `25%` gyroid infill, `4` top/bottom layers).
-- **Brass Inserts & Dovetails**: Press M3 heat-set inserts into `4.0 mm` bosses (`8.4 mm` OD); rear battery dovetail uses a verified `0.25 mm` sliding fit.
+### 3D Printing Summary (Full Manifest in [Printing Guide](PRINTING_AND_ENCLOSURE_GUIDE.md))
+- Printable split parts fit a standard 220 x 220 mm bed.
+- Recommended materials: PETG or ASA (0.20 mm layers, 4 perimeters, 25% gyroid infill, 4 top/bottom layers).
+- Press M3 heat-set inserts into 4.0 mm bosses (8.4 mm OD); rear battery dovetail uses a verified 0.25 mm sliding fit.
 
 ---
 
-## Step 3: Assemble Your Tier
+## Step 2: Choose Your Dedicated Assembly Guide
 
-### Option A: `OUR-Nano` (`K1`, Receive Entry, $55-$95, Zero Soldering, 15 Minutes)
+Click your chosen tier below for dedicated step-by-step instructions, high-resolution CAD views, wiring schematics, and verification procedures:
 
-![OUR-Nano 4-View CAD](../assets/cad/cad_02_our_nano_views.png)
-
-1. Print `our_nano_base_sled.stl` and `our_nano_top_guard.stl` (`128 x 78 x 34 mm`) per [Printing and Enclosure Guide](PRINTING_AND_ENCLOSURE_GUIDE.md).
-2. Slide the RTL-SDR Blog V4 (or Nooelec NESDR SMArt v5) into the base cradle channel and clamp two Mix-31 USB ferrite chokes onto the shielded USB cable right behind the plug.
-3. Attach the FM broadcast notch filter (`88-108 MHz`) inline if strong local FM stations overload the front end, then fasten `our_nano_top_guard.stl` with four `M3 x 8 mm` screws to strain-relieve the SMA bulkhead pigtail.
-4. Thread your dipole whip kit onto the SMA bulkhead, install drivers (`Zadig` WinUSB on Windows or `udev` rules on Linux) via [Hardware Setup and Drivers](HARDWARE_SETUP_AND_DRIVERS.md), launch `our-daemon`, and test live reception.
-
-### Option B: `OUR-Bench` (`K2`, Bench TX/RX & Harmonic Verification, $115-$475, Zero Soldering, 20 Minutes)
-
-1. Select either the **entry sub-GHz kit** (`Waveshare SX1262` `$28` + `RTL-SDR V4` monitor) or the **full-duplex wideband kit** (`ADALM-Pluto` / `Pluto+` `$239+`).
-2. Assemble the RF bench chain using SMA barrels and a torque-limited 8 mm wrench (strictly in order):
-   - **Direct Bench Loopback (Calibration / Harmonics Check)**:
-     `TX Exciter SMA OUT` -> **Band-Matched 7-Pole Low-Pass Filter** -> **Attenuator Ladder** (`30 dB` + `20 dB` = `50 dB` total minimum protection into monitor RX) -> `RTL-SDR V4` monitor SMA IN.
-   - **Dummy-Load TX Test**:
-     `TX Exciter SMA OUT` -> **Band-Matched 7-Pole LPF** -> **Calibrated `50 Ohm` 10 W-25 W Dummy Load**.
-3. **Never connect an exciter directly to a monitor SDR RX port without at least `40-50 dB` attenuation**, or you will damage the receiver LNA. Wrap `OUR-Bench` components onto `our_nano_base_sled.stl` or a non-conductive silicon workbench mat.
-4. Connect USB cables with ferrite chokes, enable **Dummy Load Engaged** in `our-daemon`, verify transmit spectral purity (`2nd` and `3rd` harmonics `>= 45 dBc` down), and confirm [Regulatory and Safety Guide](REGULATORY_AND_SAFETY_GUIDE.md) rules before attaching any antenna.
-
-### Option C: `OUR-Pocket` (`Class 3`, Handheld, $78-$135, 30 Minutes)
-
-![OUR-Pocket 4-View CAD](../assets/cad/cad_03_our_pocket_views.png)
-
-![OUR-Pocket Wiring Diagram](../assets/diagrams/06_lite_mcu_pocket_wiring.png)
-
-1. Print `our_pocket_front_shell.stl`, `our_pocket_rear_shell.stl`, and `our_pocket_vfo_knob.stl`.
-2. Mount the `2.8-inch` ILI9341 SPI TFT, `EC11` rotary encoder (with `100 nF` RC debounce caps), tactile PTT switch, TX Kill slide switch, and `8 Ohm` mono speaker inside the front shell.
-3. Stack the ESP32-S3-DevKitC (or RP2040 Pico), `Si4732` carrier, `Si5351A` + **mandatory 7-pole LPF**, and `SX1262` LoRa module onto the internal carrier tray, connecting exact GPIOs (`GPIO 8/9` I2C, `GPIO 1-3` encoder, `GPIO 17/18` PTT/Kill) per [Wiring and Commissioning Guide](WIRING_AND_COMMISSIONING_GUIDE.md).
-4. Attach the `3.7 V` LiPo cell and TP4056/BQ24074 charger with `2 A` polyfuse protection, tuck harnesses clear of screw bosses, fasten the rear shell with four `M3 x 12 mm` screws, and press the VFO knob onto the encoder shaft.
-5. Flash via WebSerial or `.uf2` using [Flashing and Custom Firmware](FLASHING_AND_CUSTOM_FIRMWARE.md).
-
-### Option D: `OUR-Field` (`K3`, Mid-Range Portable, $640-$1,050, Zero Soldering, 45 Minutes)
-
-![OUR-Field Exploded CAD Assembly](../assets/cad/cad_05_our_field_exploded.png)
-
-1. Print `our_field_front_bezel.stl`, `our_field_rear_chassis.stl`, `our_field_kickstand.stl`, `our_field_vfo_knob.stl`, and `acc_usb_pd_battery_sled.stl`.
-2. Seat the `7-inch 800x480` touchscreen inside `our_field_front_bezel.stl` using four `M3 x 6 mm` fasteners.
-3. Mount the Intel N100 mini-PC board (or Raspberry Pi 4) onto rear standoffs, clip the RTL-SDR Blog V4, ADALM-Pluto / HackRF Pro, and GNSS puck into the SDR bay with powered USB 3.0 hub, and route short `RG-316` SMA pigtails to the top bulkhead deck.
-4. Connect the `12 V 5 A` USB-PD trigger lead, clip the `86 Wh` USB-PD battery bank into `acc_usb_pd_battery_sled.stl`, and slide the sled onto the rear dovetail rail (`0.25 mm` precision clearance).
-5. Mate bezel and chassis with six `M3 x 14 mm` screws and attach the kickstand hinge.
-
-### Option E: `OUR-Pro` (`K4/K5`, 100W P2 Go-Box) & `OUR-Apex` (`K6/K7`, 1.5kW P3 Rack)
-
-![OUR-Pro 100W Go-Box CAD](../assets/cad/cad_06_our_pro_gobox_views.png)
-
-![OUR-Apex 3U Rack CAD](../assets/cad/cad_07_our_apex_rack3u_views.png)
-
-Higher-power builds **require** the external hardware Safety Controller, 6-band LPF bank, fail-safe T/R relay, Stockton directional SWR coupler nearest the antenna, and physical series interlock loop shown in [Wiring and Commissioning Guide](WIRING_AND_COMMISSIONING_GUIDE.md).
-
-1. Bolt printed split bezel panels (`<= 215 mm`) onto the 2020 extrusion go-box frame (`OUR-Pro`) or EIA-310 3U rack frame (`OUR-Apex`).
-2. Keep the PA on its own fused **Anderson Powerpole** bus (`30 A` fuse / `10 AWG` @ `13.8 V` for `P2`; `60 A` ANL / `6 AWG` @ `50 V` for `P3`), never powered from the compute PCB. Fit the master fuse within `15 cm` of the battery positive post.
-3. Build the universal shielded **DE-9 control cable** (`Pin 1 KEY_OUT+` through `Pin 9 SHIELD_GND`) with Fair-Rite Mix 31/43 clamp ferrites at both ends, kept `>= 50 mm` clear of coax lines.
-4. Wire the physical series interlock loop through Arm Keyswitch, chassis lid microswitch, PA thermal switch, and E-STOP button. Verify continuity and `< 1 ms` SWR trip trimpot calibration before applying full PA DC power.
+- [Tier 0: OUR-Sim (Virtual Simulator, $0)](builds/OUR_SIM.md)
+- [Tier 1: OUR-Nano (Entry Receive, $55-$95, Zero Soldering)](builds/OUR_NANO.md)
+- [Tier 3: OUR-Pocket (Handheld MCU Companion, $78-$135)](builds/OUR_POCKET.md)
+- [Tier 2: OUR-Bench (Bench TX/RX & Harmonic Verification, $115-$475)](builds/OUR_BENCH.md)
+- [Tier 4: OUR-Field (Standalone 7" Touchscreen Portable, $640-$1,050)](builds/OUR_FIELD.md)
+- [Tier 5: OUR-Pro (100 W HF/VHF Go-Box, $1,380-$2,450)](builds/OUR_PRO.md)
+- [Tier 6/7: OUR-Apex (1.5 kW 3U Rack Base Station, $4,900-$10,500)](builds/OUR_APEX.md)
+- [Custom: Design Your Own Custom Radio Build](builds/CUSTOM_BUILDS.md)
 
 ---
 
-## Step 4: Mandatory 4-Stage Power-On & Dummy-Load Verification
+## Step 3: Mandatory 4-Stage Power-On & Verification
 
 Follow the complete [4-Stage Commissioning Checklist](WIRING_AND_COMMISSIONING_GUIDE.md#6-4-stage-commissioning-checklist-zero-smoke-startup) before connecting any outdoor antenna:
 
-1. **Multimeter Continuity Audit**: Confirm zero power-rail shorts and verify every interlock switch opens `DE-9 Pin 5-6`.
-2. **Logic Self-Test**: Launch `our-daemon`, click **Self-Test**, and verify all 7 subsystem checks show **PASS**.
-3. **RX Check**: Tune local FM broadcast or NOAA weather (`162.550 MHz`) with `OUR-Nano` / monitor SDR.
-4. **50-Ohm Dummy-Load TX Test (`K2+`)**: Engage matching LPF + dummy load, start at minimum drive (`1-5 W`), verify `SWR <= 1.2:1`, and confirm `FCC OET-65` safe exposure bounds prior to antenna changeover.
+1. Multimeter continuity audit: confirm zero power-rail shorts and verify every interlock switch opens DE-9 Pins 5 and 6.
+2. Logic self-test: launch `our-daemon`, click **Self-Test**, and verify all 7 subsystem checks show **PASS**.
+3. Receiver check: tune local FM broadcast or NOAA weather (162.400 - 162.550 MHz) with `OUR-Nano` or monitor SDR.
+4. 50-ohm dummy-load transmit test (K2+): engage matching band LPF + dummy load, start at minimum drive (1-5 W), verify `SWR <= 1.2:1`, and confirm [FCC OET-65 RF Exposure](REGULATORY_AND_SAFETY_GUIDE.md) safe exposure bounds prior to antenna changeover.
 
 ---
 
@@ -116,15 +83,17 @@ Follow the complete [4-Stage Commissioning Checklist](WIRING_AND_COMMISSIONING_G
 | High noise floor / spurs on HF/VHF | Missing USB ferrites or unshielded DC buck supply | Add Mix-31 clamp ferrites on USB and coax leads near SDR |
 | RTL-SDR not detected on Windows or Linux | Default TV driver bound instead of WinUSB / missing udev rule | Follow [Hardware Setup and Drivers](HARDWARE_SETUP_AND_DRIVERS.md) |
 | Safety Controller latches `FAULT_SWR` immediately | Open coax, wrong antenna port, or uncalibrated coupler | Unkey, inspect N-type/SMA connectors, test into dummy load, press `SW2` / Fault Reset |
-| Safety Controller stays `INTERLOCK_OPEN` | E-STOP pressed, enclosure lid ajar, or `DE-9` pin 5-6 open | Check door microswitch and E-STOP twist-release; verify continuity |
-| Compute board resets when keying P2 PA | PA drawing current through computer supply or thin wire | Isolate PA onto dedicated `10 AWG` Anderson Powerpole battery bus |
+| Safety Controller stays `INTERLOCK_OPEN` | E-STOP pressed, enclosure lid ajar, or DE-9 pin 5-6 open | Check door microswitch and E-STOP twist-release; verify continuity |
+| Compute board resets when keying P2 PA | PA drawing current through computer supply or thin wire | Isolate PA onto dedicated 10 AWG Anderson Powerpole battery bus |
 
 ---
 
 ## Related Documentation
 
 - [Project Overview](../README.md)
-- [BOM and Budgets](BOM_AND_BUDGETS.md)
+- [Radio Tiers Guide](RADIO_TIERS.md)
+- [Build Guides Index](builds/README.md)
+- [Bills of Materials & Budgets](BOM_AND_BUDGETS.md)
 - [3D Printing and Enclosure Guide](PRINTING_AND_ENCLOSURE_GUIDE.md)
 - [Wiring and Commissioning Guide](WIRING_AND_COMMISSIONING_GUIDE.md)
 - [Hardware Setup and Drivers](HARDWARE_SETUP_AND_DRIVERS.md)

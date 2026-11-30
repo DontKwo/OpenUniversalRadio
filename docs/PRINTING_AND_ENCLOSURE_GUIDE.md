@@ -109,6 +109,8 @@ uv run --no-project --python "<python_exe>" python -m pytest tests/test_cad_mech
 ## Related Documentation
 
 - [Project Overview](../README.md)
+- [Radio Tiers Guide](RADIO_TIERS.md)
+- [Build Guides Index](builds/README.md)
 - [Buying and Assembly Guide](BUYING_AND_ASSEMBLY_GUIDE.md)
 - [Accessories Guide](ACCESSORIES_GUIDE.md)
 - [Designer Guide](DESIGNER_GUIDE.md)
