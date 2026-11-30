@@ -34,7 +34,7 @@ Install and run Open Universal Radio (`our-daemon`) as a standalone executable o
 2. Extract the archive in your file manager (or run `tar -xzf OpenUniversalRadio-Linux.tar.gz`).
 3. Make the extracted binary executable (right-click -> **Properties** -> **Permissions** -> allow executing as program, or run `chmod +x our-daemon`).
 4. Double-click `our-daemon` or run `./our-daemon` in a terminal. Starter YAML profiles unpack automatically to `$XDG_DATA_HOME/open-universal-radio/data` (default `~/.local/share/open-universal-radio/data`), and your browser opens `http://127.0.0.1:8080`.
-5. To access real RTL-SDR, Pluto, HackRF, or Safety Controller USB devices without root permissions, install `99-our-radios.rules` via [Hardware Setup and Drivers](HARDWARE_SETUP_AND_DRIVERS.md#linux).
+5. To access real RTL-SDR, Pluto, HackRF, or Safety Controller USB devices without root permissions, install `99-our-radios.rules` via [Hardware Setup and Drivers](HARDWARE_SETUP_AND_DRIVERS.md#linux-instructions-debian--ubuntu--raspberry-pi-os).
 
 ---
 

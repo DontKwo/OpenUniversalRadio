@@ -1,28 +1,31 @@
-# Custom Radio Builds
+# Custom Radio Builds Guide
 
-Design, mix, match, and expand your own custom radio hardware using the open-architecture Open Universal Radio platform.
+Design, assemble, and expand your own tailored radio hardware using the open-architecture Open Universal Radio platform.
 
 ![Accessories Catalog](../../assets/cad/cad_08_accessories_catalog.png)
 
 ---
 
-## Purpose and Flexibility
+## At a Glance Snapshot
 
-Open Universal Radio accommodates tailored hardware assemblies. You can assemble custom stations to:
-- Reuse existing hardware such as a HackRF One, LimeSDR, BladeRF, Airspy, SDRplay, or spare PC.
-- Construct dedicated mission hardware such as an automated aircraft tracker, portable radio astronomy cart, or off-grid LoRa digipeater.
-- Upgrade individual components over time without discarding previous modules.
+| Parameter | Specification |
+| :--- | :--- |
+| **Target Budget** | **Flexible** (Uses SDRs, compute boards, or antennas you already own) |
+| **Assembly Time & Skill** | 15 minutes to several hours depending on your chosen enclosure |
+| **Form Factor Options** | Handheld companion, 7-inch field station, solar node, or 19-inch rack |
+| **Hardware Compatibility** | RTL-SDR, ADALM-Pluto, HackRF One, LimeSDR, Airspy, SDRplay, Hamlib transceivers |
+| **Safety Integration** | 100% interoperable with OUR Hardware Safety Controller, LPF banks, and SWR bridges |
 
 ---
 
-## Modular System Layers
+## Modular 4-Layer Architecture
 
 Every custom radio build connects four standard layers:
 
 ```text
 +-------------------------------------------------------------+
 | 1. Compute & Interface                                      |
-|    Laptop, Raspberry Pi 4/5, Intel N100, or Android Tablet  |
+|    Laptop, Raspberry Pi 4/5, Intel N100, or Phone / Tablet  |
 +-------------------------------------------------------------+
                               | USB 3.0 / Ethernet / OTG
 +-------------------------------------------------------------+
@@ -43,7 +46,21 @@ Every custom radio build connects four standard layers:
 
 ---
 
-## Compute Platforms
+## Quick Custom Build Roadmap
+
+1. **Select Compute & SDR**: Pick an existing PC, Raspberry Pi, or N100 board paired with your chosen SDR receiver or transceiver.
+2. **Mount Enclosure Brackets**: 3D print standard mounting brackets from `our_common.scad` (M3 grid bosses and 1/4-20 tripod inserts).
+3. **Wire Hardware Safety Boundary**: If transmitting above 50 mW, wire the RP2040 Safety Controller and per-band 7-pole LPF.
+4. **Create Hardware Profile**: Drop a validated YAML profile into `data/hardware/` and launch `our-daemon`.
+
+---
+
+## Detailed Hardware Options & Recipes
+
+<details>
+<summary>Click to view Supported Compute Platforms</summary>
+
+### Compute Platform Comparison
 
 | Compute Choice | Typical Cost | Power Draw | Best For | How to Connect |
 | :--- | :--- | :--- | :--- | :--- |
@@ -52,104 +69,59 @@ Every custom radio build connects four standard layers:
 | **Raspberry Pi 4B or 5** | $55 - $80 | 5 - 12 W | Solar stations, low-power nodes | 5 V 3 A USB-C |
 | **Android Tablet / Phone** | $0 - $100 | Host powered | Ultra-compact single-handed field | USB-C OTG cable |
 
----
+</details>
 
-## Supported SDR Hardware
+<details>
+<summary>Click to view Supported SDR Hardware Matrix</summary>
 
-Open Universal Radio connects to third-party SDRs using standard driver bridges:
+### Supported SDR Hardware
 
-### RTL-SDR Blog V3 and V4
-Covers 500 kHz to 1.76 GHz receive-only, supported through `librtlsdr` and `rtl_tcp`. It provides an entry receiver or dedicated background spectrum monitor.
+| SDR Hardware | Frequency Range | TX Capable? | Interface | Driver Setup |
+| :--- | :--- | :--- | :--- | :--- |
+| **RTL-SDR Blog V4** | 500 kHz - 1.76 GHz | No (RX Only) | USB 2.0 | WinUSB (Zadig) or udev rules |
+| **ADALM-Pluto / Pluto+** | 70 MHz - 6 GHz | Yes (+10 dBm) | USB / RNDIS | IIO driver or SoapyPlutoSDR |
+| **HackRF One** | 1 MHz - 6 GHz | Yes (+10 dBm) | USB 2.0 | SoapyHackRF or hackrf tools |
+| **LimeSDR USB / Mini** | 100 kHz - 3.8 GHz | Yes (+10 dBm) | USB 3.0 | SoapyLMS7 |
+| **Airspy R2 / Mini / HF+** | 500 kHz - 1.8 GHz | No (RX Only) | USB 2.0 | SoapyAirspy / SoapyAirspyHF |
+| **Hamlib Transceivers** | Per radio model | Yes (Rig PA) | Serial / USB | `rigctld -m [model] -r [port]` |
 
-### ADALM-Pluto and Pluto+
-Provides full-duplex transmit and receive from 70 MHz to 6 GHz over USB via `libiio` or TCP network interface. It handles portable transceiver, digital mode exciter, or satellite link duties.
+</details>
 
-### HackRF One
-Half-duplex transmit and receive from 1 MHz to 6 GHz, supported natively via `libhackrf`. It provides wideband spectrum sweeping and frequency agility experiments.
+<details>
+<summary>Click to view 3D Printing & Parametric OpenSCAD Standards</summary>
 
-### Airspy and SDRplay
-High dynamic range from 0.5 kHz to 260 MHz and 1 kHz to 2 GHz, supported via `airspyhf` or `sdrplay_api`. It provides weak-signal HF DX contesting and radio astronomy reception.
+### Parametric Standards (`our_common.scad`)
 
-### Amateur Transceivers via Hamlib
-Connects commercial amateur transceivers (Yaesu FT-891/991A, Icom IC-7300/705, Kenwood, Elecraft) over USB CAT control. The daemon controls frequency, mode, and PTT while streaming audio and telemetry through standard interfaces.
+All custom brackets and adapters should use our standardized OpenSCAD parameters:
+- `screw_boss(d=4.0, h=8.0)`: Heat-set insert bosses sized for standard M3 x 5.0 mm threaded brass inserts.
+- `tripod_mount()`: Recessed hexagonal pocket for standard 1/4-20 brass camera nuts.
+- `dovetail_rail()`: Standard 0.25 mm sliding rail profile for battery sleds and accessory mounts.
 
----
+</details>
 
-## Modular Accessories
+<details>
+<summary>Click to view Example Custom Build Recipes</summary>
 
-Our CAD library includes eight pre-designed modular accessories that fit any custom build:
+### Example Custom Build Recipes
 
-| Accessory Model | Role | Sourcing / BOM | STL / CAD Asset |
-| :--- | :--- | :--- | :--- |
-| `acc_safety_controller_box` | Standalone RP2040 Safety Controller enclosure | [accessories.yaml](../../hardware/bom/accessories.yaml) | `acc_safety_controller_box.scad` |
-| `acc_6band_lpf_enclosure` | 6-band relay-switched 100 W harmonic filter housing | [accessories.yaml](../../hardware/bom/accessories.yaml) | `acc_lpf_filter_bank.scad` |
-| `acc_swr_coupler_housing` | Stockton directional SWR coupler shield box | [accessories.yaml](../../hardware/bom/accessories.yaml) | `acc_swr_coupler_bridge.scad` |
-| `acc_137mhz_vdipole_mast` | 137 MHz NOAA weather satellite mast mount | [accessories.yaml](../../hardware/bom/accessories.yaml) | `acc_vdipole_mast_hub.scad` |
-| `acc_magloop_stepper_bracket`| NEMA-17 stepper motor bracket for magnetic loop tuning | [accessories.yaml](../../hardware/bom/accessories.yaml) | `acc_magloop_drive_bracket.scad` |
-| `acc_phone_tablet_gimbal` | 1/4-20 universal phone and tablet mounting clamp | [accessories.yaml](../../hardware/bom/accessories.yaml) | `acc_phone_tablet_gimbal.scad` |
-| `acc_usb_pd_battery_sled` | Universal dovetail sliding battery sled (86-93 Wh) | [accessories.yaml](../../hardware/bom/accessories.yaml) | `acc_usb_pd_battery_sled.scad` |
-| `acc_100w_dummy_load_shroud` | Forced-air 40 mm fan shroud for 100 W dummy load | [accessories.yaml](../../hardware/bom/accessories.yaml) | `acc_dummy_load_shroud.scad` |
+1. **Solar-Powered Remote Receiver Node**:
+   - Compute: Raspberry Pi 4B running Raspberry Pi OS Lite.
+   - SDR: RTL-SDR Blog V4 with 137 MHz V-Dipole or collinear antenna.
+   - Power: 50 W solar panel + MPPT charge controller + 12 V LiFePO4 battery.
+   - Enclosure: Weatherproof NEMA electrical junction box with 3D-printed internal chassis sled.
 
----
+2. **Radio Astronomy Cart**:
+   - Compute: Laptop or mini-PC running `our-daemon`.
+   - SDR: Airspy R2 or RTL-SDR Blog V4.
+   - RF Front-End: 1420 MHz low-noise amplifier (LNA) + cavity bandpass filter.
+   - Antenna: 1.5-meter parabolic satellite dish with cylindrical waveguide feedhorn.
 
-## Parametric CAD Standards
+3. **Mobile Vehicle Transceiver**:
+   - Compute: Intel N100 mini-PC with 7-inch dash-mounted touchscreen.
+   - SDR / Transceiver: Hamlib-bridged 100 W mobile radio or ADALM-Pluto with PA.
+   - Safety: RP2040 Safety Controller with ignition interlock and roof-mount SWR coupler.
 
-All mechanical enclosures in Open Universal Radio are designed parametrically using OpenSCAD in [hardware/cad/scad/our_common.scad](../../hardware/cad/scad/our_common.scad). You can import this file into your own OpenSCAD models to match our physical standards:
-
-```openscad
-include <our_common.scad>;
-
-// Use standard M3 mounting boss with heat-set insert cavity
-mounting_boss(height=8.0, outer_d=8.4, hole_d=4.0);
-
-// Use standard sliding dovetail rail (0.25 mm clearance)
-dovetail_rail(length=120.0);
-
-// Cut out standard SMA bulkhead exit port
-sma_bulkhead_cutout();
-```
-
-### Mechanical Rules
-- Keep individual split parts `<= 215 mm` in X and Y to fit standard 220 x 220 mm 3D printers.
-- Standardize on M3 socket head cap screws and 4.0 mm OD brass heat-set inserts.
-- Maintain at least 3.0 mm outer wall thickness for structural rigidity.
-- Use 0.25 mm tolerance for sliding dovetail parts and snap-fit lids.
-
----
-
-## Custom Software Profiles
-
-You can register your custom SDR, filter, or amplifier with the software engine so that engineering calculations and safety checks recognize your exact hardware:
-
-1. Copy the SDK template from `firmware/sdk-templates/custom-hardware-profile/profile.yaml`.
-2. Define your hardware parameters:
-
-```yaml
-id: "custom.cavity_filter_2m"
-kind: "filter"
-name: "Custom 144-148 MHz Bandpass Cavity"
-min_hz: 144000000
-max_hz: 148000000
-gain_db: -0.65
-connector: "N-F"
-datasheet_source: "Calibrated on Rigol VNA"
-```
-
-3. Validate your profile using the automated validator:
-
-```bash
-uv run --no-project python software/workbench/profile_validator.py hardware_profile path/to/profile.yaml
-```
-
----
-
-## Safety Rules
-
-If your custom build includes transmit capability above 50 mW (+17 dBm):
-
-1. Route all transmit paths above 50 mW through the external [RP2040 Safety Controller](../../firmware/safety-controller/README.md) and verify against the [Hard Floor](../../data/hardfloor.yaml).
-2. Never transmit into an antenna without a verified band-matched low-pass filter providing at least 43 dB of second and third harmonic attenuation.
-3. Run the **FCC OET-65 Calculator** in the Engineering tab to calculate and maintain the required physical clearance between your antenna and people.
+</details>
 
 ---
 
@@ -158,8 +130,8 @@ If your custom build includes transmit capability above 50 mW (+17 dBm):
 - [Project Overview](../../README.md)
 - [Build Guides Index](README.md)
 - [Radio Tiers Comparison](../RADIO_TIERS.md)
+- [OUR-Field Build Guide](OUR_FIELD.md)
+- [OUR-Pro Build Guide](OUR_PRO.md)
 - [Accessories Guide](../ACCESSORIES_GUIDE.md)
-- [Hardware Setup and Drivers](../HARDWARE_SETUP_AND_DRIVERS.md)
-- [Customization Guide](../CUSTOMIZATION_GUIDE.md)
-- [3D Printing Guide](../PRINTING_AND_ENCLOSURE_GUIDE.md)
+- [Hardware Engineering Guide](../HARDWARE_ENGINEERING.md)
 - [Security Policy](../../SECURITY.md)

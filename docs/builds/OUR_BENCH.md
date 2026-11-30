@@ -6,24 +6,48 @@ Build a calibrated laboratory RF workbench for safe full-duplex transmit and har
 
 ---
 
-## At a Glance
+## At a Glance Snapshot
 
 | Parameter | Specification |
 | :--- | :--- |
-| **Tier Name** | OUR-Bench (Kit Class K1-K2, Power Class P0-P1) |
-| **Why Pick This One** | Learn hands-on RF transmission safely without radiating over the air. Test your own digital packets, measure harmonic suppression, and verify receiver linearity with calibrated instruments. |
-| **Target Budget** | $115.00 - $475.00 (Verified BOM: $118.95 - $468.95) |
-| **BOM Source** | [tier2_k2_our_bench.yaml](../../hardware/bom/tier2_k2_our_bench.yaml) |
-| **Parts Used** | Transmit exciter (Waveshare SX1262 or ADALM-Pluto), monitor receiver (RTL-SDR V4), 50 dB attenuator ladder, 50-ohm dummy load, band low-pass filter, ferrite chokes |
-| **Capabilities** | Full-duplex TX/RX loopback, harmonic suppression audits (2nd and 3rd harmonics >= 45 dBc down), packet decoding, filter insertion loss measurements |
-| **Portability** | Benchtop laboratory format (490 g total mass). Powered via USB from host PC (5.2 W continuous) |
-| **Assembly Time** | 20 minutes |
-| **Soldering Required** | None |
-| **Expandability** | 100% reusable. Every component transfers directly into [OUR-Field](OUR_FIELD.md) or acts as the RF calibration station for [OUR-Pro](OUR_PRO.md). |
+| **Target Budget** | **$115.00 - $475.00** (Verified BOM: **$118.95 - $468.95**) |
+| **Assembly Time & Skill** | 20 minutes (Zero soldering, coaxial plumbing only) |
+| **Form Factor & Power** | Benchtop laboratory format (490 g total mass, USB host powered at 5.2 W) |
+| **Core Capabilities** | Full-duplex TX/RX loopback, harmonic audits (>= 45 dBc suppression), packet decoding |
+| **Upgrade Path** | Pluto and RTL-SDR transfer directly into [OUR-Field](OUR_FIELD.md); attenuators test [OUR-Pro](OUR_PRO.md) |
 
 ---
 
-## Bill of Materials
+## The Golden Rule of Bench RF: Receiver Protection
+
+> [!CAUTION]
+> **Avoid connecting an exciter output directly to an SDR receiver port without at least 40 to 50 dB of attenuation.**
+> Even a modest +10 dBm (10 mW) exciter signal permanently damages the low-noise amplifier (LNA) of an SDR receiver rated for 0 dBm maximum input.
+
+Always assemble the attenuation ladder before keying the transmitter:
+
+```text
+[Exciter TX Out] ---> [7-Pole LPF] ---> [30 dB Atten] ---> [20 dB Atten] ---> [SDR RX In]
+                                                                        (Total 50 dB Attenuation)
+```
+
+---
+
+## Quick Assembly Roadmap
+
+1. **Connect Exciter**: Connect the Waveshare SX1262 or ADALM-Pluto TX port to the band low-pass filter.
+2. **Assemble Attenuation Ladder**: Thread a 30 dB 2 W SMA attenuator and a 20 dB attenuator in series.
+3. **Mount Monitor Receiver**: Connect the RTL-SDR Blog V4 receiver to the attenuated output using an RG-316 jumper.
+4. **Run Harmonic Verification**: Launch `our-daemon`, open **Transmit**, and verify that harmonics are >= 45 dBc below the carrier into a 50-ohm dummy load.
+
+---
+
+## Detailed Technical Specifications & Bench Calibration
+
+<details>
+<summary>Click to view Complete Bill of Materials & Multi-Vendor Pricing</summary>
+
+### Bill of Materials
 
 You can build either an economical Sub-GHz packet bench ($119) or a wideband full-duplex transceiver bench ($469):
 
@@ -38,64 +62,51 @@ You can build either an economical Sub-GHz packet bench ($119) or a wideband ful
 | `emi_ferrites` | Clamp ferrites for USB lines | 4x Fair-Rite Mix 31 chokes | Würth Elektronik STAR-TEC | $4.00 - $8.45 |
 | **Total** | | **$118.95** | **$468.95** | **$118.95 - $468.95** |
 
----
+BOM schema: [tier2_k2_our_bench.yaml](../../hardware/bom/tier2_k2_our_bench.yaml).
 
-## Golden Rule of Bench RF: Receiver Protection
+</details>
 
-> [!CAUTION]
-> **NEVER connect an exciter output directly to an SDR receiver port without at least 40 to 50 dB of attenuation.**
-> Even a modest +10 dBm (10 mW) exciter signal will permanently destroy the low-noise amplifier (LNA) front-end of an SDR receiver rated for 0 dBm maximum input.
+<details>
+<summary>Click to view Loopback Calibration & Attenuation Setup</summary>
 
-Always assemble the attenuation ladder before keying the transmitter:
+### Calibration Procedure
 
-```text
-[Exciter TX Out] ---> [7-Pole LPF] ---> [30 dB Atten] ---> [20 dB Atten] ---> [SDR RX In]
-                                                                        (Total 50 dB Attenuation)
-```
+1. **Loopback Chain Assembly**:
+   - Thread a 30 dB SMA attenuator directly onto the exciter RF output port.
+   - Thread a 20 dB SMA attenuator onto the 30 dB attenuator, creating a combined 50 dB attenuation block.
+   - Connect the output of the 20 dB attenuator to the RTL-SDR input using a 30 cm RG-316 double-shielded jumper cable.
+2. **Drive Level Safety Calculation**:
+   - Exciter output power: +10 dBm (10 mW).
+   - Attenuation: -50 dB.
+   - Power at SDR receiver: -40 dBm (0.1 microwatt).
+   - This delivers a clean S9+30 dB signal well below the 0 dBm receiver damage threshold.
+3. **Dummy Load Changeover**:
+   - When measuring radiated emission patterns, disconnect the loopback jumper and connect the 10 W / 25 W 50-ohm dummy load directly to the filter output.
 
----
+</details>
 
-## Assembly & Wiring Steps
+<details>
+<summary>Click to view Harmonic Suppression Audits & Measurement Procedures</summary>
 
-### 1. Loopback Calibration Chain
-1. Connect the SMA male output of your exciter (e.g., ADALM-Pluto TX port or SX1262) to the input of your band-matched 7-pole low-pass filter.
-2. Thread the 30 dB RF attenuator onto the filter output.
-3. Thread the 20 dB RF attenuator onto the 30 dB block (combining to provide exactly 50 dB of total attenuation).
-4. Thread the 30 cm RG-316 coax jumper from the attenuator output into the SMA input of the monitor SDR (RTL-SDR V4 or Pluto RX port).
-5. Tighten all SMA connectors finger-tight plus one-eighth turn with an 8 mm wrench.
+### Harmonic Measurement Procedure
 
-### 2. Alternate Dummy Load Chain (Single-Ended Transmit)
-When testing transmit power without loopback monitoring:
-1. Connect `Exciter TX Out` -> `7-Pole LPF` -> `50-Ohm Dummy Load`.
-2. Place the monitor SDR with a small whip antenna 1 meter away to sniff stray emissions wirelessly.
+1. Open **Transmit** in `our-daemon` and set frequency to 144.390 MHz (APRS) or 433.920 MHz (ISM).
+2. Key the transmitter in Dummy Load mode.
+3. Switch to **Explore** and record peak power at fundamental frequency ($F_0$).
+4. Tune to second harmonic ($2 \times F_0$) and third harmonic ($3 \times F_0$).
+5. Confirm that harmonic levels are at least 45 dBc below the carrier, verifying regulatory compliance before antenna connection.
 
-### 3. USB and Power Setup
-1. Attach two Fair-Rite Mix 31 clamp ferrites onto both the exciter and receiver USB cables.
-2. Plug both USB cables into dedicated ports on your computer or a powered USB 3.0 hub.
+</details>
 
----
+<details>
+<summary>Click to view Zero-Dead-End Expansion Details</summary>
 
-## Verification & Harmonic Audit
+### Component Reusability in Future Tiers
 
-1. Launch `OpenUniversalRadio` desktop app.
-2. Navigate to **Transmit** view.
-3. Check the **Dummy Load Engaged** confirmation box in the software.
-4. Set power drive to minimum (-10 dBm or 1 mW).
-5. Arm and key the transmitter with a single-tone carrier.
-6. Switch to **Explore** view and observe the monitor spectrum:
-   - Fundamental frequency appears cleanly at calibrated power level.
-   - Second harmonic (2x fundamental) must be at least 45 dB below fundamental peak.
-   - Third harmonic (3x fundamental) must be at least 50 dB below fundamental peak.
-   - If harmonics exceed -43 dBc, verify the 7-pole low-pass filter orientation.
+- **To Portable Station ([OUR-Field](OUR_FIELD.md))**: Both the ADALM-Pluto and the RTL-SDR transfer directly into the 7-inch field chassis ($270+ retained value).
+- **To High-Power Station ([OUR-Pro](OUR_PRO.md))**: The 50 dB attenuators and 50-ohm dummy load form the calibration testbench for verifying 100 W harmonic output and directional coupler balance.
 
----
-
-## The Zero-Dead-End Expansion Guarantee
-
-Every item on your bench integrates directly into higher tiers:
-1. Migration to [OUR-Field](OUR_FIELD.md): your ADALM-Pluto, HackRF, and RTL-SDR mount directly into the internal SDR bay of the 7-inch portable field radio.
-2. Calibration rig for [OUR-Pro](OUR_PRO.md): your 50 dB attenuator ladder, LPF, and dummy load form the mandatory safety verification fixture when commissioning a 100 W power amplifier.
-3. No redundant purchases: you already own the exciter and monitor tools required for subsequent engineering work.
+</details>
 
 ---
 

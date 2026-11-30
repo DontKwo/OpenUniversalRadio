@@ -199,12 +199,48 @@
     <div class="row-wrap">
       <button
         type="button"
+        data-testid="tx.preset_40m"
+        aria-label="Preset 7.030 MHz 40m QRP CW calling frequency"
+        title="Preset 7.030 MHz CW"
+        on:click={() => applyPreset('7.030', 'CW', 0.5)}
+      >
+        7.030 MHz (40m)
+      </button>
+      <button
+        type="button"
+        data-testid="tx.preset_20m"
+        aria-label="Preset 14.074 MHz 20m FT8 digital frequency"
+        title="Preset 14.074 MHz FT8"
+        on:click={() => applyPreset('14.074', 'FT8', 3.0)}
+      >
+        14.074 MHz (20m)
+      </button>
+      <button
+        type="button"
+        data-testid="tx.preset_10m"
+        aria-label="Preset 28.400 MHz 10m USB calling frequency"
+        title="Preset 28.400 MHz USB"
+        on:click={() => applyPreset('28.400', 'USB', 2.8)}
+      >
+        28.400 MHz (10m)
+      </button>
+      <button
+        type="button"
         data-testid="tx.preset_2m"
         aria-label="Test 146.520 MHz 2m simplex frequency"
         title="Preset 146.520 MHz NFM"
         on:click={() => applyPreset('146.520', 'NFM', 12.5)}
       >
-        146.520 MHz
+        146.520 MHz (2m)
+      </button>
+      <button
+        type="button"
+        data-testid="tx.preset_70cm"
+        aria-label="Preset 446.000 MHz 70cm simplex calling frequency"
+        title="Preset 446.000 MHz NFM"
+        on:click={() => applyPreset('446.000', 'NFM', 12.5)}
+      >
+        446.000 MHz (70cm)
       </button>
       <button
         type="button"

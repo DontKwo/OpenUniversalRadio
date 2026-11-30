@@ -13,7 +13,7 @@ import {
 } from '../normalizers';
 import { ApiClientError, toFriendlyError } from '../errors';
 import { computeNonOverlappingLabels, detectSpectrumPeaks } from '../geometry';
-import { formatBytes, formatFrequencyHz, formatTemplate } from '../strings';
+import { formatBytes, formatFrequencyHz, formatTemplate, RADIO_TIER_ITEMS } from '../strings';
 import {
   computeContrastRatio,
   getCanvasThemeColors,
@@ -174,6 +174,17 @@ describe('API client routing and friendly error formatting', () => {
     );
     expect(buildWebSocketUrl('http://127.0.0.1:8080')).toBe('ws://127.0.0.1:8080/ws/stream');
     expect(toFriendlyError(new Error('Raw line\n    at internal.ts:12'))).not.toContain('internal.ts');
+    expect(RADIO_TIER_ITEMS).toHaveLength(8);
+    expect(RADIO_TIER_ITEMS.map((item) => item.id)).toEqual([
+      'our_sim',
+      'our_nano',
+      'our_pocket',
+      'our_bench',
+      'our_field',
+      'our_pro',
+      'our_apex',
+      'custom_build',
+    ]);
   });
 
   it('normalizes Rust our-daemon StreamFrame, SafetyState, FirmwareCatalog, and Workbench payloads', () => {

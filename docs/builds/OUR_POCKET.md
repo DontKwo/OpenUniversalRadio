@@ -1,31 +1,38 @@
 # Build Guide: OUR-Pocket (Tier 3 Handheld MCU)
 
-Assemble an ultra-portable standalone handheld radio with color screen, rotary VFO, and 4-hour battery for $79 to $135.
+Assemble a standalone handheld radio with color screen, rotary VFO, and 4.5-hour battery for $79 to $135.
 
 ![OUR-Pocket 4-View CAD](../../assets/cad/cad_03_our_pocket_views.png)
 
-![OUR-Pocket Wiring Diagram](../../assets/diagrams/06_lite_mcu_pocket_wiring.png)
-
 ---
 
-## At a Glance
+## At a Glance Snapshot
 
 | Parameter | Specification |
 | :--- | :--- |
-| **Tier Name** | OUR-Pocket (Class 3 Lite-MCU, Power Class P0-P1) |
-| **Why Pick This One** | A rugged standalone handheld that boots in under 500 ms and requires no laptop or phone. Physical rotary knob, tactile PTT, bright 2.8-inch color screen, and multi-hour battery life. |
-| **Target Budget** | $78.00 - $135.00 (Verified BOM: $79.00 - $133.25) |
-| **BOM Source** | [tier3_k3_lite_our_pocket.yaml](../../hardware/bom/tier3_k3_lite_our_pocket.yaml) |
-| **Parts Used** | ESP32-S3 or RP2040, Si4732 broadcast DSP, Si5351A exciter + 7-pole LPF, SX1262 LoRa module, 2.8-inch ILI9341 TFT, EC11 rotary encoder, 3.7 V LiPo, 3D printed shells |
-| **Capabilities** | LW/MW/SW/FM reception, CW beaconing, sub-GHz LoRa mesh messaging, APRS telemetry, extensible C++20 app platform (`REGISTER_OUR_APP`) |
-| **Portability** | True handheld (148 x 76 x 36 mm, 237 g). 4.5 hours continuous battery life from standard 18650 LiPo |
-| **Assembly Time** | 30 minutes |
-| **Soldering Required** | Light (pre-crimped jumper wires supported; pin headers solder in 5 minutes) |
-| **Expandability** | 100% reusable. Acts as a standalone radio, an off-grid telemetry gateway for [OUR-Field](OUR_FIELD.md), or a remote CW/APRS beacon. |
+| **Target Budget** | **$78.00 - $135.00** (Verified BOM: **$79.00 - $133.25**) |
+| **Assembly Time & Skill** | 30 minutes (Light assembly; pre-crimped jumper wires supported) |
+| **Form Factor & Battery** | Handheld (148 x 76 x 36 mm, 237 g total mass, 3.7 V 2600 mAh LiPo, 4.5h runtime) |
+| **Core Capabilities** | LW/MW/SW/FM reception, CW beacon, LoRa mesh messaging, APRS, C++20 app engine |
+| **Upgrade Path** | Operates as field sensor node, CW keyer, or off-grid APRS telemetry gateway for [OUR-Field](OUR_FIELD.md) |
 
 ---
 
-## Bill of Materials
+## Quick Assembly Roadmap
+
+1. **Mount Display & Encoder**: Secure the 2.8-inch ILI9341 display and EC11 rotary encoder into `our_pocket_front_shell.stl`.
+2. **Connect Carrier Header**: Wire the ESP32-S3 or RP2040 Pico to Si4732 tuner, Si5351 exciter, and SX1262 LoRa module.
+3. **Install Battery & Charger**: Mount the 18650 LiPo cell and TP4056 USB-C charging module in `our_pocket_rear_shell.stl`.
+4. **Flash & Close Enclosure**: Flash starter firmware via USB, verify display boot, and fasten four perimeter M3 x 12 mm screws.
+
+---
+
+## Detailed Technical Specifications & Wiring
+
+<details>
+<summary>Click to view Complete Bill of Materials & Multi-Vendor Pricing</summary>
+
+### Bill of Materials
 
 | Slot | Component Description | Primary Part | Alternate Part | Cost Range (USD) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -41,80 +48,75 @@ Assemble an ultra-portable standalone handheld radio with color screen, rotary V
 | `hardware_screws` | M3 brass inserts + screws | 4x M3x12mm screws + brass bosses | M3 button heads | $2.00 - $3.00 |
 | **Total** | | | | **$79.00 - $133.25** |
 
----
+BOM schema: [tier3_k3_lite_our_pocket.yaml](../../hardware/bom/tier3_k3_lite_our_pocket.yaml).
 
-## 3D Printing the Handheld Shell
+</details>
 
-Print the following parts on any 3D printer:
-- Front faceplate and display bezel: `our_pocket_front_shell.stl`
-- Rear battery shell: `our_pocket_rear_shell.stl`
-- Tuned VFO knob: `our_pocket_vfo_knob.stl`
-- Recommended settings: PETG or ASA, 0.20 mm layers, 4 perimeters, 25% gyroid infill, smooth top layers on knob.
+<details>
+<summary>Click to view 3D Printing Specifications</summary>
 
----
+### 3D Printing the Handheld Shell
 
-## Step-by-Step Assembly Instructions
+Print the following parts on any standard 3D printer:
+- Front faceplate and display bezel: `our_pocket_front_shell.stl` (118 x 68 x 15 mm).
+- Rear battery shell: `our_pocket_rear_shell.stl` (118 x 68 x 21 mm).
+- Tuned VFO knob: `our_pocket_vfo_knob.stl` (24 x 24 x 12 mm, knurled top up).
+- Recommended settings: PETG or ASA, 0.20 mm layer height, 4 perimeters, 25% gyroid infill.
 
-### 1. Front Shell Preparation
-1. Press four M3 brass heat-set inserts into the rear perimeter bosses of `our_pocket_front_shell.stl`.
-2. Secure the 2.8-inch ILI9341 display panel into the front display window using four M2 screws.
-3. Mount the EC11 rotary encoder and thread the panel retaining nut finger-tight.
-4. Mount the tactile PTT button and hardware TX Kill switch into the left-hand grip recesses.
+</details>
 
-### 2. Electronics Carrier Assembly
-Stack the MCU board, Si4732 receiver, Si5351A exciter, and SX1262 LoRa module on the interior tray. Interconnect pins using pre-crimped DuPont headers according to the wiring pinout below:
+<details>
+<summary>Click to view Wiring Netlist & Pinout Specification</summary>
 
-| Peripheral | Signal Line | ESP32-S3 Pin | RP2040 Pin | Notes |
+### Pinout Table
+
+![OUR-Pocket Wiring Diagram](../../assets/diagrams/06_lite_mcu_pocket_wiring.png)
+
+| Signal Net | Peripheral Module | ESP32-S3 GPIO | RP2040 Pico GPIO | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| **I2C Bus** | `SDA` | GPIO 8 | GPIO 4 | Shared by Si4732 and Si5351A |
-| **I2C Bus** | `SCL` | GPIO 9 | GPIO 5 | 4.7 k pull-up resistors |
-| **Rotary VFO**| `ENC_A` | GPIO 1 | GPIO 10 | 100 nF RC filter capacitor |
-| **Rotary VFO**| `ENC_B` | GPIO 2 | GPIO 11 | 100 nF RC filter capacitor |
-| **Rotary VFO**| `ENC_SW`| GPIO 3 | GPIO 12 | Step multiplier / click |
-| **Safety** | `TX_KILL`| GPIO 17 | GPIO 14 | Hardware ground disconnect |
-| **Safety** | `PTT_SW` | GPIO 18 | GPIO 15 | Active-low push-to-talk |
-| **SPI TFT** | `MOSI` | GPIO 11 | GPIO 19 | Shared display SPI |
-| **SPI TFT** | `SCK` | GPIO 12 | GPIO 18 | Shared display clock |
-| **LoRa SX1262**| `NSS` | GPIO 10 | GPIO 17 | Dedicated chip select |
+| `I2C_SDA` | `Si4732-A10` + `Si5351A` | `GPIO 8` | `GP4` | 4.7 kohm pull-up to +3.3 V |
+| `I2C_SCL` | `Si4732-A10` + `Si5351A` | `GPIO 9` | `GP5` | Shared 400 kHz I2C bus |
+| `SPI2_MOSI/SCK/MISO` | `SX1262` +22 dBm LoRa | `GPIO 11 / 10 / 12` | `GP19 / GP18 / GP16` | Dedicated RF SPI bus |
+| `SX1262_CS/DIO1/BUSY` | `SX1262` LoRa Control & IRQ | `GPIO 13 / 14 / 46` | `GP17 / GP20 / GP21` | Handshake lines clear of USB |
+| `SPI3_TFT` | `2.8-in ILI9341` Display | `GPIO 38 - 42`, `BL GPIO 48` | Secondary SPI0/PIO | Keeps PSRAM lines clear |
+| `EC11_A/B/SW` | `EC11` Rotary Encoder | `GPIO 1 / 2 / 3` | `GP9 / GP10 / GP11` | 100 nF RC debounce caps |
+| `PTT_IN` | Push-to-Talk Switch | `GPIO 17` | `GP8` | Active low to GND with pull-up |
+| `TX_KILL_SNS` | Hardware TX Kill Switch | `GPIO 18` | `GP12` | Cuts RF output / Si5351 LPF gate |
+| `3V3_RAIL` | 1.5 A Buck-Boost | `TPS63020` / `AP63203` | `TPS63020` / `AP63203` | Powers LoRa + TFT + Si4732 |
 
-### 3. Battery and Safety Wiring
-1. Solder the battery leads through a 2 A resettable polyfuse into the battery input of the TP4056/BQ24074 charging board.
-2. Ensure the hardware TX Kill switch is wired in series with the transmit exciter power line. When toggled OFF, power to the RF driver is physically broken regardless of firmware state.
-3. Slide the 18650 cell into the rear retention cradle and close the rear shell using four M3 x 12 mm screws.
-4. Press `our_pocket_vfo_knob.stl` firmly onto the D-shaft of the rotary encoder.
+</details>
 
----
+<details>
+<summary>Click to view Firmware Flashing & C++20 App Development</summary>
 
-## Flashing Firmware & Adding Apps
+### Flashing Firmware & Extending Apps
 
-1. Connect the USB-C port to your computer.
-2. Flash the base firmware via WebSerial from the Settings view in `our-daemon` or copy the `.uf2` image into the mounted bootloader drive (see [Flashing and Custom Firmware](../FLASHING_AND_CUSTOM_FIRMWARE.md)).
-3. **Write Your Own App**: Add custom handheld apps in pure C++20 using the single-macro registration API:
+1. **Flashing Starter Image**:
+   - ESP32-S3: Connect via USB-C, run `esptool.py --chip esp32s3 write_flash 0x0 our_pocket_firmware.bin`.
+   - RP2040: Hold BOOTSEL while plugging USB to mount `RPI-RP2`, then drag and drop `our_pocket_firmware.uf2`.
+2. **C++20 App Framework (`REGISTER_OUR_APP`)**:
+   Add new custom handheld applications in five lines of code using the built-in macro in [builtin_apps.hpp](../../firmware/lite-mcu/apps/builtin_apps.hpp):
 
-```cpp
-#include "our_pocket_app.hpp"
+   ```cpp
+   class MorseBeaconApp : public OurApp {
+   public:
+     void on_render(DisplayContext& ctx) override { ctx.draw_text(10, 20, "CW BEACON ON"); }
+     void on_encoder(int delta) override { /* tune frequency */ }
+   };
+   REGISTER_OUR_APP("CW Beacon", MorseBeaconApp);
+   ```
 
-class MyBeaconApp : public our_fw::AppBase {
-public:
-    void on_draw(our_fw::Display& lcd) override {
-        lcd.print_str(10, 20, "OUR-Pocket Beacon Active");
-    }
-    void on_ptt_press() override {
-        our_fw::send_lora_packet("OUR-POCKET ALIVE");
-    }
-};
+</details>
 
-REGISTER_OUR_APP(MyBeaconApp);
-```
+<details>
+<summary>Click to view Zero-Dead-End Expansion Details</summary>
 
----
+### Reusability in Future Tiers
 
-## The Zero-Dead-End Expansion Guarantee
+- **Field Gateway**: Connect to [OUR-Field](OUR_FIELD.md) over USB to act as an off-grid telemetry gateway or remote packet monitor.
+- **Remote Beacon**: Deploy as an autonomous solar-powered APRS or CW propagation beacon node with zero external computer required.
 
-Your `OUR-Pocket` hardware remains an essential station tool as you grow:
-1. Deploy `OUR-Pocket` in the field as an autonomous LoRa sensor beacon or weather station reporting back to [OUR-Field](OUR_FIELD.md).
-2. Use `OUR-Pocket` as a dedicated CW keyer or field monitor to check transmit purity and local repeaters while operating high-power stations.
-3. Connect an outdoor wire antenna or magnetic loop via the top SMA port to receive worldwide shortwave broadcasts.
+</details>
 
 ---
 
@@ -124,6 +126,7 @@ Your `OUR-Pocket` hardware remains an essential station tool as you grow:
 - [Build Guides Index](README.md)
 - [Radio Tiers Comparison](../RADIO_TIERS.md)
 - [OUR-Field Build Guide](OUR_FIELD.md)
-- [Flashing and Custom Firmware](../FLASHING_AND_CUSTOM_FIRMWARE.md)
 - [Wiring and Commissioning Guide](../WIRING_AND_COMMISSIONING_GUIDE.md)
+- [3D Printing Guide](../PRINTING_AND_ENCLOSURE_GUIDE.md)
+- [Flashing and Custom Firmware](../FLASHING_AND_CUSTOM_FIRMWARE.md)
 - [Security Policy](../../SECURITY.md)

@@ -51,7 +51,7 @@ Click your chosen configuration above for dedicated parts lists, wiring schemati
 - Export watertight `.stl` models and verify slicing settings in [3D Printing and Enclosure Guide](PRINTING_AND_ENCLOSURE_GUIDE.md).
 
 ### Step 3: Commission Safely
-Follow the [4-Stage Commissioning Checklist](WIRING_AND_COMMISSIONING_GUIDE.md#6-4-stage-commissioning-checklist-zero-smoke-startup) (Continuity -> Self-Test -> Receiver Check -> Dummy-Load Verification) before connecting outdoor antennas.
+Follow the [4-Stage Commissioning Checklist](WIRING_AND_COMMISSIONING_GUIDE.md#4-stage-zero-smoke-commissioning-checklist) (Continuity -> Self-Test -> Receiver Check -> Dummy-Load Verification) before connecting outdoor antennas.
 
 ---
 

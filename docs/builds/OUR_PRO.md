@@ -1,31 +1,38 @@
 # Build Guide: OUR-Pro (Tier 5 100 W Field Go-Box)
 
-Build a high-dynamic-range 100 W HF/VHF go-box with hardware safety interlocks for $1,420 to $2,431.
+Build a 100 W HF/VHF field go-box with hardware safety interlocks for $1,420 to $2,431.
 
 ![OUR-Pro 100W Go-Box CAD](../../assets/cad/cad_06_our_pro_gobox_views.png)
 
-![Amplifier DE-9 Harness](../../assets/diagrams/04_amplifier_de9_harness.png)
-
 ---
 
-## At a Glance
+## At a Glance Snapshot
 
 | Parameter | Specification |
 | :--- | :--- |
-| **Tier Name** | OUR-Pro (Kit Class K4-K5, Power Class P2 100 W) |
-| **Why Pick This One** | Long-distance emergency communications, field day, and amateur DX contesting. Delivers 100 W clean RF output with sub-1 ms hardware SWR protection and multi-hour battery power in a rugged go-box frame. |
-| **Target Budget** | $1,380.00 - $2,450.00 (Verified BOM: $1,420.00 - $2,431.00) |
-| **BOM Source** | [tier5_k4_k5_our_pro.yaml](../../hardware/bom/tier5_k4_k5_our_pro.yaml) |
-| **Parts Used** | 2020 extrusion frame, Hermes-Lite 2 or Hamlib transceiver, 100 W PA, 6-band LPF, Stockton SWR bridge, RP2040 Safety Controller, 20 Ah LiFePO4 battery, Anderson Powerpole bus |
-| **Capabilities** | 1.8 to 54 MHz continuous 100 W transmit, sub-1 ms hardware SWR fault latch, physical series safety loop, 6-band automated harmonic filtering, high-contrast go-box front panel |
-| **Portability** | Rugged field go-box (340 x 240 x 180 mm, 10.36 kg with internal 20 Ah battery). Delivers 3.1 hours typical SSB field operation |
-| **Assembly Time** | 2 to 3 hours |
-| **Soldering Required** | Light (Powerpole crimping, DE-9 control harness, and DC lead termination) |
-| **Expandability** | 100% modular. Driven directly by [OUR-Field](OUR_FIELD.md) or a laptop. Components migrate directly into a 19-inch rack for [OUR-Apex](OUR_APEX.md). |
+| **Target Budget** | **$1,380.00 - $2,450.00** (Verified BOM: **$1,420.00 - $2,431.00**) |
+| **Assembly Time & Skill** | 2 to 3 hours (Light harness; Powerpole crimping and DE-9 soldering) |
+| **Form Factor & Battery** | Rugged go-box (340 x 240 x 180 mm, 10.36 kg with 20 Ah LiFePO4, 3.1h typical SSB runtime) |
+| **Transmit Capabilities** | 1.8 to 54 MHz 100 W transmit, sub-1 ms hardware SWR cutoff, 6-band automated LPF |
+| **Upgrade Path** | Driven by [OUR-Field](OUR_FIELD.md); LPF, coupler, and controller transfer into [OUR-Apex](OUR_APEX.md) |
 
 ---
 
-## Bill of Materials
+## Quick Assembly Roadmap
+
+1. **Assemble 2020 Frame**: Fasten 2020 aluminum extrusion rails into a 340 x 240 x 180 mm go-box skeleton using corner brackets.
+2. **Mount DC Power Bus**: Install the Anderson Powerpole 13.8 V distribution block, 30 A PA fuse, and master 40 A battery fuse.
+3. **Wire Safety Controller**: Connect the RP2040 Safety Controller board to Stockton SWR bridge, E-STOP, and DE-9 control harness.
+4. **Plumb RF Signal Chain**: Connect exciter input, 100 W PA deck, 6-band LPF, fail-safe T/R relay, and antenna coupler in strict sequence.
+
+---
+
+## Detailed Technical Specifications & Schematics
+
+<details>
+<summary>Click to view Complete Bill of Materials & Multi-Vendor Pricing</summary>
+
+### Bill of Materials
 
 | Slot | Component Description | Primary Part | Alternate Part | Cost Range (USD) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -42,74 +49,86 @@ Build a high-dynamic-range 100 W HF/VHF go-box with hardware safety interlocks f
 | `cabling_harness` | Shielded DE-9 + 10 AWG DC harness | Shielded DE-9 + RG-400 coax | Belden 9539 + RG-142 | $25.00 - $45.00 |
 | **Total** | | | | **$1,420.00 - $2,431.00** |
 
----
+BOM schema: [tier5_k4_k5_our_pro.yaml](../../hardware/bom/tier5_k4_k5_our_pro.yaml).
 
-## Power Distribution & Safety Standards
+</details>
+
+<details>
+<summary>Click to view Power Distribution & 13.8 V DC Bus Sizing</summary>
+
+### DC Power Distribution Specifications
 
 ![Power Distribution Wiring](../../assets/diagrams/05_power_distribution_wiring.png)
 
-High power demands strict separation of RF, DC power, and logic:
-
-1. **Independent DC Power Bus**: The 100 W power amplifier draws up to 22 A at 13.8 V key-down. It must be wired through dedicated 10 AWG silicone wire directly to an Anderson Powerpole block protected by a 30 A ATO fuse. **Never power the PA through compute board rails.**
+1. **Independent DC Power Bus**: The 100 W power amplifier draws up to 22 A at 13.8 V key-down. It must be wired through dedicated 10 AWG silicone wire directly to an Anderson Powerpole block protected by a 30 A ATO fuse. **Avoid powering the PA through compute rails.**
 2. **Master Battery Fuse**: Fit a 40 A master fuse within 15 cm of the battery positive terminal.
-3. **Universal DE-9 Control Harness**: Keep the shielded DE-9 control cable at least 50 mm away from coaxial lines. Clamp Fair-Rite Mix 31/43 ferrites on both ends.
+3. **DC Voltage Drop Limits**: Running 22 A over 1.5 m of 10 AWG wire limits round-trip drop to 0.221 V (1.60%), maintaining full PA linearity under heavy speech peaks.
 
-### Universal DE-9 Pinout Specification
+</details>
+
+<details>
+<summary>Click to view Universal DE-9 Harness Pinout & Interlocks</summary>
+
+### DE-9 Pinout Specification
+
+![Amplifier DE-9 Harness](../../assets/diagrams/04_amplifier_de9_harness.png)
 
 | Pin | Designation | Direction | Electrical Standard | Purpose |
 | :--- | :--- | :--- | :--- | :--- |
-| **Pin 1** | `KEY_OUT+` | Controller -> PA | Open collector / 12 V opto | PTT keying command |
-| **Pin 2** | `KEY_OUT-` | Controller -> PA | Ground return | Isolated keying return |
-| **Pin 3** | `FWD_V` | Coupler -> Controller | 0 - 3.3 V analog | Forward power voltage |
-| **Pin 4** | `REV_V` | Coupler -> Controller | 0 - 3.3 V analog | Reverse power voltage (SWR) |
-| **Pin 5** | `INTERLOCK_A`| Series loop | Contact loop (< 24 V, 50 mA)| Physical series loop input |
-| **Pin 6** | `INTERLOCK_B`| Series loop | Contact loop return | Physical series loop return |
-| **Pin 7** | `BAND_A` | Controller -> LPF | 3.3 V / 5 V logic | BCD band select bit 0 |
-| **Pin 8** | `BAND_B` | Controller -> LPF | 3.3 V / 5 V logic | BCD band select bit 1 |
-| **Pin 9** | `SHIELD_GND` | Chassis ground | Braided shield tie | EMI suppression ground |
+| 1 | `PTT_CMD` | Output | Open-collector to GND (50 V / 500 mA) | Active keying line to amplifier |
+| 2 | `INTLK_RET` | Return | Chassis / signal ground | Safety interlock return |
+| 3 | `FWD_PWR` | Input | 0 to 3.3 V DC analog | Forward power voltage from directional coupler |
+| 4 | `REV_SWR` | Input | 0 to 3.3 V DC analog | Reflected power voltage to LM393 SWR trip |
+| 5 | `INTLK_IN` | Input | Current-loop sense (+12 V / 20 mA) | Series interlock loop input |
+| 6 | `INTLK_OUT` | Output | Series loop contact | Passes to lid microswitch, thermal switch, E-STOP |
+| 7 | `BAND_DATA` | Output | 4-bit BCD (0 to 5 V logic) | Automated band low-pass filter selection |
+| 8 | `ALC_VOLT` | Input | 0 to -4 V DC analog | Automatic Level Control feedback to exciter |
+| 9 | `AUX_TEMP` | Input | 10k NTC thermistor | Power amplifier heatsink temperature |
 
----
+</details>
 
-## The Physical Series Interlock Loop
+<details>
+<summary>Click to view Step-by-Step Mechanical & RF Assembly Instructions</summary>
 
-In `OUR-Pro`, high-voltage PA DC bias routes through a physical series safety circuit:
-- Front-panel red twist-release E-STOP button.
-- Physical key switch required to arm transmission.
-- Chassis lid microswitch that opens if the enclosure is opened.
-- Thermal bimetal switch that snaps open at 75 C on the PA heatsink.
+### Detailed Assembly Instructions
 
-If any of these contacts open, or if the sub-1 ms hardware SWR comparator trips, PTT is immediately cut at the hardware level without waiting for software.
+1. **Frame Construction**: Cut 2020 extrusion to specified lengths. Fasten using M5 button head screws and cast corner brackets. Install rubber feet on the bottom rails.
+2. **Mounting Power Electronics**: Mount the 13.8 V 30 A power supply and 20 Ah LiFePO4 battery securely on the lower tier using aluminum retention brackets.
+3. **Plumbing RF Signal Chain**:
+   - Install double-shielded RG-400 coaxial jumper between exciter output and PA input.
+   - Route PA output through the 6-band relay low-pass filter bank.
+   - Route filter output through the fail-safe T/R relay (normally closed to the 100 W dummy load).
+   - Place the Stockton directional SWR coupler immediately before the rear N-type antenna bulkhead.
+4. **Wiring Safety Controller**:
+   - Connect Stockton forward and reverse sense leads to DE-9 Pins 3 and 4.
+   - Wire the physical E-STOP mushroom switch and enclosure microswitches in series across DE-9 Pins 5 and 6.
+   - Calibrate the LM393 SWR trip trimpot so keying drops in under 1 ms whenever SWR exceeds 2.5:1.
 
----
+</details>
 
-## 4-Stage Zero-Smoke Commissioning Checklist
+<details>
+<summary>Click to view 4-Stage Zero-Smoke Commissioning Procedure</summary>
 
-Before connecting an outdoor antenna, execute the mandatory commissioning sequence:
+### Commissioning Checklist
 
-1. Continuity and Isolation Audit:
-   - Verify zero ohms between all metal chassis components and `SHIELD_GND`.
-   - Verify infinity between 13.8 V DC positive rail and chassis ground.
-   - Confirm opening any interlock switch breaks continuity across DE-9 pins 5 and 6.
-2. Logic and Subsystem Self-Test:
-   - Power logic rails with PA DC disconnected.
-   - Run `our-daemon` and confirm the Safety Controller reports `STATUS_OK`.
-   - Verify that BCD band switching changes relays on the 6-band LPF board.
-3. 50-Ohm Dummy Load Verification:
-   - Attach the calibrated 100 W dummy load to the antenna port.
-   - Start at minimum drive (5 W output). Verify forward power reads accurately and reflected power reads < 0.2 W (SWR < 1.15:1).
-   - Advance power to 100 W key-down into dummy load for 30 seconds. Verify heatsink temperature rise remains within calculation.
-4. Antenna Changeover:
-   - Review [Regulatory and Safety Guide](../REGULATORY_AND_SAFETY_GUIDE.md) and confirm FCC OET-65 minimum safe RF exposure distance.
-   - Connect antenna through lightning arrestor and initiate low-power SWR check before operating at 100 W.
+Follow the [4-Stage Commissioning Checklist](../WIRING_AND_COMMISSIONING_GUIDE.md#4-stage-zero-smoke-commissioning-checklist) before connecting live antennas:
+1. **Continuity Audit**: Confirm zero power-rail shorts and verify that opening any interlock switch breaks continuity across DE-9 Pins 5 and 6.
+2. **Logic Self-Test**: Launch `our-daemon`, click **Self-Test**, and verify that all 7 checks display **PASS**.
+3. **Receiver Sensitivity**: Tune local VHF/HF stations to confirm clean reception without spurious noise from the DC buck supply.
+4. **Dummy-Load Transmit Test**: Key into the 100 W dummy load at 5 W drive, verify SWR <= 1.15:1, then ramp to 100 W while monitoring PA heatsink temperature.
 
----
+</details>
 
-## The Zero-Dead-End Expansion Guarantee
+<details>
+<summary>Click to view Zero-Dead-End Upgrade Details</summary>
 
-Your `OUR-Pro` components follow standard commercial form factors:
-- Plug in [OUR-Field](OUR_FIELD.md) or [OUR-Bench](OUR_BENCH.md) as your exciter with zero modifications.
-- The internal 6-band LPF, SWR coupler, Safety Controller, and Powerpole bus transfer directly into a 19-inch 3U rack chassis if you build [OUR-Apex](OUR_APEX.md).
-- Remove the internal battery to connect directly to a vehicle 12 V battery system through the rear Powerpole connector.
+### Expansion to Base Station Rack
+
+When upgrading to the 1.5 kW station ([OUR-Apex](OUR_APEX.md)):
+- The Stockton SWR coupler, 6-band LPF bank, and RP2040 Safety Controller transfer directly into the 19-inch 3U rack chassis.
+- Your `OUR-Pro` go-box remains available as a self-contained emergency field deployable unit.
+
+</details>
 
 ---
 

@@ -6,24 +6,41 @@ Build an ultimate 1.5 kW base station and 5-channel coherent radio direction-fin
 
 ---
 
-## At a Glance
+## At a Glance Snapshot
 
 | Parameter | Specification |
 | :--- | :--- |
-| **Tier Name** | OUR-Apex (Kit Class K6-K7, Power Class P3-P4 1.5 kW) |
-| **Why Pick This One** | The pinnacle amateur base station, emergency operations center (EOC) hub, and radio astronomy / direction-finding array. Full 1.5 kW legal limit transmit combined with 5-channel coherent signal triangulation. |
-| **Target Budget** | $4,900.00 - $10,500.00 (Verified BOM: $5,070.00 - $10,290.00) |
-| **BOM Source** | [tier6_k6_k7_our_apex.yaml](../../hardware/bom/tier6_k6_k7_our_apex.yaml) |
-| **Parts Used** | 19-inch 3U rack chassis, 1.5 kW LDMOS PA, 50 V 50 A supply, vacuum T/R relay, 5-channel KrakenSDR array, GPSDO, dual RS-485 safety controllers, 1.5 kW dummy load |
-| **Capabilities** | 1500 W clean RF output (1.8 - 54 MHz), 5-channel phase-coherent direction finding, sub-ppb GPSDO frequency lock, redundant dual hardware safety controllers, satellite tracking |
-| **Portability** | Fixed base station (Standard EIA-310 19-inch 3U rack, 483 x 133 x 460 mm, 38.6 kg). Requires dedicated 208-240 VAC / 16-20 A mains circuit |
-| **Assembly Time** | 4 to 6 hours |
-| **Soldering Required** | Moderate (heavy-gauge 6 AWG Powerpole crimping, vacuum relay RF plumbing, shielded control harnesses) |
-| **Expandability** | Universal base station platform. Interfaces with satellite dishes (QO-100), Az/El antenna rotators, EME moonbounce preamplifiers, and remote web control. |
+| **Target Budget** | **$4,900.00 - $10,500.00** (Verified BOM: **$5,070.00 - $10,290.00**) |
+| **Assembly Time & Skill** | 4 to 6 hours (Moderate wiring; heavy-gauge 6 AWG crimping and vacuum relay plumbing) |
+| **Form Factor & Power** | Standard EIA-310 19-inch 3U rack (483 x 133 x 460 mm, 38.6 kg, 208-240 VAC mains) |
+| **Transmit Capabilities** | 1500 W clean RF output (1.8 - 54 MHz), 5-channel direction finding, GPSDO sub-ppb lock |
+| **Upgrade Path** | Universal base station platform; interfaces with microwave dishes (QO-100) and satellite rotators |
 
 ---
 
-## Bill of Materials
+## High-Power Safety & Mains Requirements
+
+> [!WARNING]
+> A 1.5 kW RF amplifier operates at lethal DC voltages (50 V @ 40 A = 2,000 W DC input) and produces intense RF electric fields.
+> Strictly follow all mains isolation and interlock procedures before energizing.
+
+---
+
+## Quick Assembly Roadmap
+
+1. **Mount Rack Chassis & PSU**: Install the 50 V 50 A regulated power supply and 3U aluminum internal chassis dividers.
+2. **Plumb Vacuum RF Deck**: Mount the vacuum T/R relay, 1.5 kW 6-band LPF deck, and 7/16 DIN or N-type antenna bulkheads.
+3. **Wire Dual Safety Controllers**: Connect redundant RS-485 RP2040 safety microcontrollers across interlocks and SWR sensors.
+4. **Install Coherent Array**: Connect the 5-channel KrakenSDR array to the shared GPSDO local oscillator clock reference.
+
+---
+
+## Detailed Technical Specifications & RF Engineering
+
+<details>
+<summary>Click to view Complete Bill of Materials & Multi-Vendor Pricing</summary>
+
+### Bill of Materials
 
 | Slot | Component Description | Primary Part | Alternate Part | Cost Range (USD) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -39,54 +56,64 @@ Build an ultimate 1.5 kW base station and 5-channel coherent radio direction-fin
 | `rf_plumbing` | Silver-plated Teflon coax & N/7-16 | Huber+Suhner RG-214 + N-type | Times Microwave LMR-400 UF | $150.00 - $300.00 |
 | **Total** | | | | **$5,070.00 - $10,290.00** |
 
----
+BOM schema: [tier6_k6_k7_our_apex.yaml](../../hardware/bom/tier6_k6_k7_our_apex.yaml).
 
-## High-Power Safety & Mains Requirements
+</details>
 
-> [!WARNING]
-> A 1.5 kW RF amplifier operates at lethal DC voltages (50 V @ 40 A = 2,000 W DC input) and produces intense RF electric fields.
-> Strictly follow all mains isolation and interlock procedures before energizing.
+<details>
+<summary>Click to view 240 VAC Mains & 50 V DC High-Current Power Engineering</summary>
 
-1. **Dedicated Mains Circuit**: The 50 V 50 A power supply draws up to 2,688 W peak from the wall. It **must** be connected to a dedicated 208-240 VAC / 16-20 A branch circuit with an industrial breaker.
-2. **DC Voltage Drop Limits**: Running 40 A over 2.0 meters of 6 AWG wire results in a round-trip drop of only 0.211 V (0.42% of 50 V), well within our 1.0% engineering margin.
-3. **RF Isolation & Vacuum Relays**: Mechanical contacts cannot break 1.5 kW RF arcs without destruction. `OUR-Apex` mandates high-vacuum relays (Jennings or Kilovac) with sub-1 ms switching times and >= 60 dB port isolation.
-4. **Redundant Safety Controllers**: Two physically separated RP2040 microcontrollers communicate over an isolated differential RS-485 bus. If either controller detects high SWR, over-temperature (> 75 C), high drive (> 65 W), or an open interlock, the keying line is instantly de-asserted.
+### Electrical Specifications
 
----
+1. **Dedicated Mains Circuit**: The 50 V 50 A power supply draws up to 2,688 W peak from the wall. It must connect to a dedicated 208-240 VAC / 16-20 A branch circuit with an industrial breaker.
+2. **DC Voltage Drop Limits**: Running 40 A over 2.0 meters of 6 AWG wire limits round-trip drop to 0.211 V (0.42% of 50 V), well within our 1.0% engineering ceiling.
+3. **Earth Bonding**: Bond the conductive 3U chassis to your station single-point ground with 6 AWG solid copper conductor.
 
-## 5-Channel Phase-Coherent Direction Finding
+</details>
 
-The integrated 5-channel KrakenSDR array locks all five receiver local oscillators to a single shared GPSDO clock reference. This enables real-time radio direction finding across 20 MHz to 1.8 GHz:
+<details>
+<summary>Click to view Vacuum Relay RF Plumbing & Isolation</summary>
+
+### Vacuum Relay Specifications
+
+- Standard mechanical relays cannot break 1.5 kW RF arcs without destruction. `OUR-Apex` mandates high-vacuum relays (Jennings or Kilovac) with sub-1 ms switching times and >= 60 dB port isolation.
+- Silver-plated Teflon coax (RG-214 or RG-393) connects the LDMOS output to the vacuum relay and per-band low-pass filters.
+
+</details>
+
+<details>
+<summary>Click to view 5-Channel Phase-Coherent Direction Finding (KrakenSDR)</summary>
+
+### Direction Finding Array Architecture
+
+The integrated 5-channel KrakenSDR array locks all five receiver local oscillators to a single shared GPSDO clock reference:
 - Calculates signal arrival bearing with +/- 1-degree accuracy using MUSIC (Multiple Signal Classification) and correlation algorithms.
-- Bearings plot directly onto the offline **Maps** radar view in `our-daemon` to track aircraft, locate emergency beacons, or pinpoint interference sources.
+- Operates across 20 MHz to 1.8 GHz for search-and-rescue beacon localization, interference hunting, and satellite tracking.
 
----
+</details>
 
-## 4-Stage High-Power Commissioning
+<details>
+<summary>Click to view Redundant Dual Safety Controllers</summary>
 
-1. Cold Resistance & Interlock Audit:
-   - Measure 50 V DC rail resistance to ground (must be > 100 kOhms).
-   - Test E-STOP pushbutton, rear panel door switches, and PA cover switches. Confirm both RS-485 safety controllers report `INTERLOCK_OPEN` when any switch is triggered.
-2. Mains & 50 V PSU Power-On (PA Keying Disabled):
-   - Apply 240 VAC power with PA bias disabled.
-   - Verify 50.0 V DC +/- 0.2 V across the main bus.
-   - Confirm cooling blowers spin up and achieve positive airflow across the LDMOS heatsink tunnel.
-3. 1.5 kW Dummy Load Verification:
-   - Connect the oil-cooled 1.5 kW dummy load via double-shielded RG-214 or 7/16 DIN cable.
-   - Begin at low exciter drive (5 W output). Verify forward power, reflected power (< 0.2 W), and SWR (< 1.10:1).
-   - Advance exciter drive in 100 W increments up to full 1,500 W output. Verify harmonic suppression is > 60 dBc across all bands.
-4. Antenna Changeover & Exposure Safety:
-   - Execute the **FCC OET-65 RF Exposure Calculator** in the Engineering tab.
-   - Ensure the minimum safe distance for uncontrolled environments (typically >= 18 meters for a 1.5 kW station with a directional beam) is respected before connecting outdoor feedlines.
+### Redundant Safety Architecture
 
----
+Two physically separated RP2040 microcontrollers communicate over an isolated differential RS-485 bus:
+- Controller A monitors forward power, reverse SWR, and physical interlock loop continuity.
+- Controller B monitors PA heatsink temperature, blower tachometer feedback, and 50 V DC bus current.
+- If either controller detects an out-of-bounds parameter, keying is instantly de-asserted in under 1 ms.
 
-## The Zero-Dead-End Expansion Guarantee
+</details>
 
-`OUR-Apex` expands directly into auxiliary RF systems:
-- Connect the Az/El rotor interface to track low-earth-orbit satellites or QO-100 geostationary transponders.
-- Plug [OUR-Field](OUR_FIELD.md) directly into the rack front panel to serve as a touch-driven front-end cockpit.
-- Securely access the station over local Ethernet using the Axum Web UI.
+<details>
+<summary>Click to view Commissioning & High-Power Testing</summary>
+
+### Verification Procedure
+
+1. **Safety Loop Continuity**: Verify that opening any rack door switch or pressing the front-panel E-STOP breaks the interlock loop.
+2. **Low-Power Calibration**: Key at 50 W into the 1.5 kW dummy load; calibrate directional coupler detector diodes.
+3. **Full-Power Verification**: Gradually increase drive to 1500 W into the dummy load. Measure harmonic suppression (>= 60 dBc down) and verify heatsink thermal equilibrium.
+
+</details>
 
 ---
 

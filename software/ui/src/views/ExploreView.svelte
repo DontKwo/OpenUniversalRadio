@@ -108,6 +108,14 @@
       savingRewind = false;
     }
   }
+  function stepFrequency(deltaKhz: number): void {
+    const currentMhz = Number(freqMhzInput) || ($daemonStatus.center_hz / 1_000_000);
+    const nextHz = Math.max(1_000, Math.round((currentMhz * 1_000_000) + (deltaKhz * 1_000)));
+    freqMhzInput = (nextHz / 1_000_000).toFixed(3);
+    editingFreq = false;
+    dirtyFreq = false;
+    void tuneRadio(nextHz, modeSelect, bandwidthKhz * 1000);
+  }
 </script>
 
 <section class="stack" aria-label="Explore Spectrum and Waterfall">
@@ -178,6 +186,45 @@
       >
         Tune
       </button>
+
+      <div class="row-wrap" style="gap: 0.25rem;">
+        <button
+          type="button"
+          data-testid="explore.step_down_large"
+          aria-label="Step down frequency by 100 kilohertz"
+          title="Step Down 100 kHz"
+          on:click={() => stepFrequency(-100)}
+        >
+          -100k
+        </button>
+        <button
+          type="button"
+          data-testid="explore.step_down_small"
+          aria-label="Step down frequency by 1 kilohertz"
+          title="Step Down 1 kHz"
+          on:click={() => stepFrequency(-1)}
+        >
+          -1k
+        </button>
+        <button
+          type="button"
+          data-testid="explore.step_up_small"
+          aria-label="Step up frequency by 1 kilohertz"
+          title="Step Up 1 kHz"
+          on:click={() => stepFrequency(1)}
+        >
+          +1k
+        </button>
+        <button
+          type="button"
+          data-testid="explore.step_up_large"
+          aria-label="Step up frequency by 100 kilohertz"
+          title="Step Up 100 kHz"
+          on:click={() => stepFrequency(100)}
+        >
+          +100k
+        </button>
+      </div>
     </form>
 
     <div class="row-wrap">

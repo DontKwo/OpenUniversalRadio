@@ -43,9 +43,22 @@
         Launch guided OUR-Sim lab scenarios safely with zero RF emission, then test understanding below.
       </span>
     </div>
-    <span class="badge badge-accent" data-testid="learn.score_badge">
-      Quiz Score: {correctCount} / {RF_LESSONS.length} ({answeredCount} answered)
-    </span>
+    <div class="row-wrap">
+      <span class="badge badge-accent" data-testid="learn.score_badge">
+        Quiz Score: {correctCount} / {RF_LESSONS.length} ({answeredCount} answered)
+      </span>
+      {#if answeredCount > 0}
+        <button
+          type="button"
+          data-testid="learn.reset_quiz"
+          aria-label="Reset RF Quiz Answers"
+          title="Reset Quiz"
+          on:click={() => (selectedAnswers = {})}
+        >
+          Reset Quiz
+        </button>
+      {/if}
+    </div>
   </div>
 
   <div class="stack" data-testid="learn.lessons_list">

@@ -4,28 +4,35 @@ Build a self-contained 7-inch touchscreen SDR transceiver with 4-hour battery an
 
 ![OUR-Field CAD Views](../../assets/cad/cad_04_our_field_views.png)
 
-![OUR-Field Exploded CAD Assembly](../../assets/cad/cad_05_our_field_exploded.png)
-
 ---
 
-## At a Glance
+## At a Glance Snapshot
 
 | Parameter | Specification |
 | :--- | :--- |
-| **Tier Name** | OUR-Field (Kit Class K1-K3, Power Class P0-P1) |
-| **Why Pick This One** | The flagship portable radio. Combines a 7-inch touchscreen, embedded single-board computer, dual SDRs (transceiver + background monitor), GNSS positioning, and a quick-swap battery bank into one rugged field unit. |
-| **Target Budget** | $640.00 - $1,050.00 (Verified BOM: $678.00 - $1,045.00) |
-| **BOM Source** | [tier4_k3_our_field.yaml](../../hardware/bom/tier4_k3_our_field.yaml) |
-| **Parts Used** | Intel N100 mini-PC or Raspberry Pi 4B, 7-inch 800x480 touchscreen, ADALM-Pluto / HackRF, RTL-SDR V4, GNSS puck, 86 Wh USB-PD battery sled, RP2040 Safety Controller |
-| **Capabilities** | Standalone portable transceiver, dual-channel receive, offline GPS mapping, APRS/FT8/voice, battery fuel gauge, hardware safety interlocks |
-| **Portability** | Integrated field package (238 x 162 x 62 mm, 2,288 g total with battery). Delivers 3.2 to 4.5 hours continuous field runtime |
-| **Assembly Time** | 45 minutes |
-| **Soldering Required** | None |
-| **Expandability** | 100% expandable. Includes rear dovetail accessory rail, 1/4-20 tripod socket, and external DE-9 port that drives the [OUR-Pro](OUR_PRO.md) 100 W amplifier. |
+| **Target Budget** | **$640.00 - $1,050.00** (Verified BOM: **$678.00 - $1,045.00**) |
+| **Assembly Time & Skill** | 45 minutes (Zero soldering; standard M3 machine screws only) |
+| **Form Factor & Battery** | Portable field unit (238 x 162 x 62 mm, 2,288 g total mass, 86 Wh bank, 3.2 - 4.5h runtime) |
+| **Core Capabilities** | Full-duplex transceiver, dual-channel receive, offline GPS radar, APRS/FT8, SWR monitor |
+| **Upgrade Path** | Front panel display and digital exciter for [OUR-Pro](OUR_PRO.md) 100 W go-box via rear DE-9 |
 
 ---
 
-## Bill of Materials
+## Quick Assembly Roadmap
+
+1. **Mount Front Screen**: Fasten the 7-inch capacitive touchscreen into `our_field_front_bezel.stl` using four M3 x 6 mm screws.
+2. **Install Compute & Hub**: Secure the Intel N100 or Raspberry Pi 4B and powered USB hub inside `our_field_rear_chassis.stl`.
+3. **Mount Transceiver & Monitor**: Seat the ADALM-Pluto (transceiver) and RTL-SDR V4 (secondary monitor) into internal retention bays.
+4. **Slide Battery Sled**: Snap `acc_usb_pd_battery_sled.stl` onto the rear dovetail rail and connect internal USB-PD power.
+
+---
+
+## Detailed Technical Specifications & Assembly
+
+<details>
+<summary>Click to view Complete Bill of Materials & Multi-Vendor Pricing</summary>
+
+### Bill of Materials
 
 | Slot | Component Description | Primary Part | Alternate Part | Cost Range (USD) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -42,68 +49,74 @@ Build a self-contained 7-inch touchscreen SDR transceiver with 4-hour battery an
 | `hardware_screws` | M3 screws, inserts, 1/4-20 nut | Stainless socket screws + brass bosses | Black oxide hardware | $8.00 - $12.00 |
 | **Total** | | | | **$678.00 - $1,045.00** |
 
----
+BOM schema: [tier4_k3_our_field.yaml](../../hardware/bom/tier4_k3_our_field.yaml).
 
-## 3D Printing the Field Chassis
+</details>
+
+<details>
+<summary>Click to view 3D Printing Parameters & Enclosure Files</summary>
+
+### 3D Printing Specifications
+
+![OUR-Field Exploded CAD Assembly](../../assets/cad/cad_05_our_field_exploded.png)
 
 All printable parts fit within a standard 220 x 220 mm bed:
-- Front touch bezel: `our_field_front_bezel.stl`
-- Rear main chassis: `our_field_rear_chassis.stl`
-- Folding kickstand: `our_field_kickstand.stl`
-- Rotary VFO knob: `our_field_vfo_knob.stl`
-- Quick-swap battery sled: `acc_usb_pd_battery_sled.stl`
-- Recommended settings: PETG or ASA, 0.20 mm layers, 4 perimeters, 25% gyroid infill (5 perimeters for kickstand).
+- Front touch bezel: `our_field_front_bezel.stl` (216 x 146 x 22 mm).
+- Rear main chassis: `our_field_rear_chassis.stl` (216 x 146 x 40 mm).
+- Folding kickstand: `our_field_kickstand.stl` (154 x 96 x 12 mm, 5 perimeters).
+- Rotary VFO knob: `our_field_vfo_knob.stl` (38 x 38 x 16 mm).
+- Quick-swap battery sled: `acc_usb_pd_battery_sled.stl` (152 x 76 x 36 mm, 0.25 mm sliding fit).
+- Recommended settings: PETG or ASA, 0.20 mm layer height, 4 perimeters, 25% gyroid infill.
 
----
+</details>
 
-## Step-by-Step Assembly Instructions
+<details>
+<summary>Click to view Step-by-Step Mechanical & Wiring Instructions</summary>
 
-### 1. Front Bezel Preparation
-1. Press four M3 brass heat-set inserts into the interior display mounting bosses of `our_field_front_bezel.stl`.
-2. Secure the 7-inch capacitive touchscreen panel using four M3 x 6 mm screws.
-3. Install the EC11 rotary optical encoder into the dedicated bezel boss and press `our_field_vfo_knob.stl` onto the shaft.
+### Detailed Assembly Instructions
 
-### 2. Main Chassis Board Mounting
-1. Press M3 brass inserts into the computer and SDR standoffs inside `our_field_rear_chassis.stl`.
-2. Mount the Intel N100 or Raspberry Pi 4 board onto the center standoffs using four M3 x 6 mm screws.
-3. Fasten the ADALM-Pluto and RTL-SDR Blog V4 into the lower dual-SDR cradle.
-4. Mount the internal USB 3.0 hub and connect short right-angle USB leads from the SDRs, GNSS puck, and rotary encoder to the hub.
-5. Connect short RG-316 coaxial pigtails from the SDR ports to the top bulkhead SMA ports on the chassis deck.
+1. **Install Heat-Set Inserts**:
+   Press six M3 brass threaded inserts into the perimeter bosses of `our_field_rear_chassis.stl` and four inserts into the display mounting corners.
+2. **Mount Display & Touch Controller**:
+   Seat the 7-inch LCD panel into the front bezel. Secure the corners with four M3 x 6 mm machine screws. Connect the short HDMI and USB touch cables.
+3. **Mount Internal Compute & Powered Hub**:
+   Fasten the single-board computer onto the 43 x 43 mm mounting bosses using M3 x 6 mm standoffs. Fasten the USB hub alongside.
+4. **Wire Internal Power Distribution**:
+   - Connect the USB-PD trigger cable to the 12 V 10 A synchronous buck converter.
+   - Route 12 V power to the compute board and 5 V power to the USB hub.
+   - Verify zero shorts between power and ground rails with a multimeter before connecting the battery.
+5. **Install SDRs & GNSS Receiver**:
+   - Slide the ADALM-Pluto into the primary SDR cradle.
+   - Slide the RTL-SDR Blog V4 into the secondary monitor slot.
+   - Mount the GNSS puck near the top vent with unobstructed sky view.
+   - Route internal RG-316 coaxial jumpers to the top bulkhead SMA ports (RX1, TX1, RX2).
+6. **Fasten Enclosure & Attach Kickstand**:
+   Align the front bezel with the rear chassis. Thread six M3 x 14 mm socket head cap screws into the perimeter inserts. Fasten the folding kickstand using two M3 x 16 mm hinge bolts with nylon locknuts.
 
-### 3. Power Distribution & Safety Controller
-1. Mount the RP2040 Hardware Safety Controller board in the isolated side bay.
-2. Connect the external DE-9 control connector to the Safety Controller header.
-3. Connect the USB-PD trigger board to the 12 V buck converter input through an inline 5 A ATO fuse.
-4. Route the regulated 12 V / 5 V power leads to the compute board and display.
+</details>
 
-### 4. Final Enclosure Closure
-1. Connect the HDMI/DSI video cable and USB touch cable between the compute board and front display.
-2. Join the front bezel and rear chassis using six M3 x 14 mm socket head cap screws.
-3. Attach `our_field_kickstand.stl` to the rear hinge points using two M3 x 20 mm pivot screws.
+<details>
+<summary>Click to view Driver Setup & First Signals</summary>
 
-### 5. Battery Sled Attachment
-1. Strap your USB-PD battery bank into `acc_usb_pd_battery_sled.stl`.
-2. Slide the sled down the rear dovetail rail until the spring latch clicks into position. The rail uses a precision 0.25 mm sliding clearance.
-3. Plug the short USB-C cable from the battery bank into the chassis DC power port.
+### Commissioning & Verification
 
----
+1. Slide the charged 86 Wh USB-PD power bank into the rear dovetail sled.
+2. Power on the system. The display boots into the Open Universal Radio interface in under 12 seconds.
+3. Open **Self-Test** in the top bar. Verify that HAL, DSP, Hard Floor, and Safety Controller checks report **PASS**.
+4. Switch to **Explore**; verify that both primary and secondary SDR waterfalls receive live baseband IQ frames.
+5. Attach antennas and verify offline GPS satellite lock on the **Maps** radar screen.
 
-## Field Power & Runtime Performance
+</details>
 
-- Station power consumption: 20.65 W continuous with both SDRs active and screen at 100% brightness.
-- Battery capacity: 86.4 Wh nominal (Anker/Baseus bank).
-- Usable runtime: 3.20 hours continuous dual-SDR full brightness; 4.10 hours with screen dimmed; 6.50 hours standby.
-- Hot-swap capability: plug in a secondary USB-PD bank or 12 V vehicle lead before removing the primary battery to swap without rebooting.
+<details>
+<summary>Click to view Zero-Dead-End Upgrade Details</summary>
 
----
+### Expansion to High-Power Stations
 
-## The Zero-Dead-End Expansion Guarantee
+- Driving the OUR-Pro 100 W Go-Box uses the rear shielded DE-9 connector for PTT, forward and reverse SWR telemetry, and BCD band switching directly to the [OUR-Pro](OUR_PRO.md) amplifier. The `OUR-Field` unit functions as the complete digital console, saving over $400 in duplicate compute and display hardware.
+- Attaching tripod and mast accessories uses the bottom 1/4-20 brass insert for standard photography tripods, mast clamps, and the 137 MHz weather satellite antenna hub.
 
-`OUR-Field` operates as the primary station controller across your entire workbench:
-
-1. Connect directly to [OUR-Pro](OUR_PRO.md) 100 W Go-Box: connect the rear DE-9 control harness and SMA RF lead. `OUR-Field` acts as the digital exciter, waterfall display, and safety monitor for 100 W operations.
-2. Mount to any tripod: the underside features a standard 1/4-20 brass tripod nut to secure the radio onto a camera tripod next to your antenna mast.
-3. Attach rear dovetail accessories: swap between battery sleds, phone/tablet brackets (`acc_phone_tablet_gimbal`), or vehicle clips on the common rail.
+</details>
 
 ---
 
@@ -112,8 +125,8 @@ All printable parts fit within a standard 220 x 220 mm bed:
 - [Project Overview](../../README.md)
 - [Build Guides Index](README.md)
 - [Radio Tiers Comparison](../RADIO_TIERS.md)
-- [OUR-Bench Build Guide](OUR_BENCH.md)
 - [OUR-Pro Build Guide](OUR_PRO.md)
-- [Accessories Guide](../ACCESSORIES_GUIDE.md)
-- [3D Printing Guide](../PRINTING_AND_ENCLOSURE_GUIDE.md)
+- [Bills of Materials & Budgets](../BOM_AND_BUDGETS.md)
+- [3D Printing and Enclosure Guide](../PRINTING_AND_ENCLOSURE_GUIDE.md)
+- [Wiring and Commissioning Guide](../WIRING_AND_COMMISSIONING_GUIDE.md)
 - [Security Policy](../../SECURITY.md)
