@@ -36,7 +36,12 @@ Every view shares two permanent workspace headers:
 
 ---
 
-## Screen-by-Screen Reference
+## Workspace Navigation & Screen Reference
+
+<details>
+<summary>Click to view Screen-by-Screen Reference (All 11 Workspaces)</summary>
+
+### Workspace Reference
 
 - **Home**: Quick launch cards showing honest status chips (`Good` vs `Weak` vs `Needs Filter/Antenna`) based on your active SDR and antenna profiles.
 - **Listen**: Beginner goal cards (`FM Broadcast`, `NOAA Weather`, `Aviation AM`, `WWV Time`, `Hydrogen Line`, etc.) displaying matched hardware tips and audio monitor status.
@@ -50,16 +55,22 @@ Every view shares two permanent workspace headers:
 - **Alerts**: Configure spectral occupancy threshold rules and inspect trigger history.
 - **Settings**: Control **Adaptive Complexity** (`Beginner`, `Intermediate`, `Expert`), **Policy Mode** (`Open`, `Strict`, `Classroom`, `Receive-Only`), **6 Interface Packs**, live YAML configuration editor with **Revert to Last Good Config**, **Firmware Dry-Run Flasher**, and the **AI Workbench**.
 
----
+</details>
 
-## God-Mode Simulator Drawer & Help Tools
+<details>
+<summary>Click to view God-Mode Simulator Drawer & RF Glossary</summary>
+
+### Simulator & Help Tools
 
 - **Why? Glossary (`topbar.why`)**: Plain-English cards explaining modulation types, SWR, ITU Hard Floor rules, 7-pole low-pass filters, and antenna impedance matching.
 - **God-Mode Drawer (`topbar.godmode`)**: Switch simulated worlds (`fm_city_broadcast`, `adsb_airport_approach`, `hf_20m_digital_contest`, `ism_urban_sensors`, `vhf_safety_and_aprs`, `hydrogen_line_zenith`), swap simulated antennas or dummy load state on the fly, and inject realistic hardware faults (`SWR Spike`, `Open Interlock`, `Heartbeat Loss`, `Overtemp`) to observe fault latching and recovery.
 
----
+</details>
 
-## Everyday Troubleshooting
+<details>
+<summary>Click to view Everyday Troubleshooting</summary>
+
+### Everyday Troubleshooting
 
 | Issue | Quick Fix |
 | :--- | :--- |
@@ -67,6 +78,8 @@ Every view shares two permanent workspace headers:
 | **Engineering** tab is missing from sidebar | Switch the top bar **Mode** dropdown from `Beginner` to `Intermediate` or `Expert` |
 | **Transmit** rejects keying even in Simulator | Check that the matching band LPF checkbox is confirmed, **Arm** switch is active, and no fault is latched (`Fault Reset`) |
 | Want to use a real RTL-SDR or transceiver | Follow [Hardware Setup and Drivers](HARDWARE_SETUP_AND_DRIVERS.md) |
+
+</details>
 
 ---
 

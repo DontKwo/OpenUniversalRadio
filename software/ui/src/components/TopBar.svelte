@@ -7,6 +7,7 @@
     showGodModeDrawer,
     showSelfTestModal,
     showWhyDrawer,
+    whyDrawerTab,
   } from '../lib/stores';
   import type { ComplexityLevel, DeviceSkin } from '../lib/types';
   import SvgIcon from './SvgIcon.svelte';
@@ -112,7 +113,10 @@
       data-testid="topbar.why"
       aria-label="Open Why guide and RF glossary"
       title="Explain Current Screen and RF Glossary"
-      on:click={() => showWhyDrawer.set(true)}
+      on:click={() => {
+        whyDrawerTab.set('glossary');
+        showWhyDrawer.set(true);
+      }}
     >
       <SvgIcon name="help" sizePx={16} />
       Why?

@@ -341,7 +341,24 @@ def test_desktop_all_tiles_live_waterfall_and_themes(
     _real_click(page, "topbar.why")
     page.wait_for_timeout(200)
     assert page.locator('[data-testid="why.drawer"]').is_visible()
+    _real_click(page, "why.tab_tiers")
+    page.wait_for_timeout(150)
+    assert page.locator('[data-testid="why.tier_our_nano"]').is_visible()
+    _real_click(page, "why.tab_glossary")
+    page.wait_for_timeout(150)
     _real_click(page, "why.close")
+
+    _real_click(page, "nav.home")
+    page.wait_for_timeout(150)
+    _real_click(page, "home.view_tiers_guide")
+    page.wait_for_timeout(200)
+    assert page.locator('[data-testid="why.drawer"]').is_visible()
+    assert page.locator('[data-testid="why.tier_our_field"]').is_visible()
+    _real_click(page, "why.close")
+
+    _real_click(page, "home.learn_quick_build")
+    page.wait_for_timeout(200)
+    _real_click(page, "nav.home")
 
     _real_click(page, "nav.settings")
     for theme_btn in [

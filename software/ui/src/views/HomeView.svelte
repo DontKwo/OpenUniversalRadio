@@ -2,7 +2,15 @@
   import SvgIcon from '../components/SvgIcon.svelte';
   import { apiClient } from '../lib/api';
   import { pushToast, toFriendlyError } from '../lib/errors';
-  import { activeComplexity, activeView, daemonStatus, refreshAllDaemonData, taskList } from '../lib/stores';
+  import {
+    activeComplexity,
+    activeView,
+    daemonStatus,
+    refreshAllDaemonData,
+    showWhyDrawer,
+    taskList,
+    whyDrawerTab,
+  } from '../lib/stores';
   import { formatFrequencyHz } from '../lib/strings';
   import type { TaskRecipe, ViewId } from '../lib/types';
 
@@ -187,6 +195,41 @@
         {/each}
       </div>
     {/if}
+  </div>
+
+  <div class="card stack" data-testid="home.build_radio_card">
+    <div class="row-wrap" style="justify-content: space-between;">
+      <div class="stack" style="gap: 0.15rem;">
+        <strong>Hardware Tiers &amp; Zero-Dead-End Guarantee</strong>
+        <span class="muted-text">
+          8 modular tiers from $0 virtual simulator to $65 pocket receiver or $678 portable touchscreen transceiver with zero soldering.
+        </span>
+      </div>
+      <div class="row-wrap">
+        <button
+          type="button"
+          class="btn-primary"
+          data-testid="home.view_tiers_guide"
+          aria-label="Compare all 8 radio tiers in reference drawer"
+          title="Open Hardware Tiers Guide in Reference Drawer"
+          on:click={() => {
+            whyDrawerTab.set('tiers');
+            showWhyDrawer.set(true);
+          }}
+        >
+          Compare All Tiers
+        </button>
+        <button
+          type="button"
+          data-testid="home.learn_quick_build"
+          aria-label="Open guided RF labs and assembly tutorials"
+          title="Open Guided RF Labs"
+          on:click={() => activeView.set('learn')}
+        >
+          Guided Labs
+        </button>
+      </div>
+    </div>
   </div>
 
   <div class="grid-cards" data-testid="home.tiles_grid">

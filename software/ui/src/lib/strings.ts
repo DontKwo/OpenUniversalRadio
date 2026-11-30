@@ -1,4 +1,4 @@
-import type { ViewId } from './types';
+import type { RadioTierItem, ViewId } from './types';
 
 export interface GlossaryEntry {
   id: string;
@@ -228,3 +228,94 @@ export function formatBytes(sizeBytes: number): string {
   }
   return `${(sizeBytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
 }
+
+export const RADIO_TIER_ITEMS: RadioTierItem[] = [
+  {
+    id: 'our_sim',
+    name: 'OUR-Sim',
+    budget: '$0.00',
+    bomCost: '$0',
+    timeSkill: '1 min (None)',
+    summary: 'Virtual RF simulator with 6 synthetic worlds, 7 demodulators, and 30s SigMF IQ capture.',
+    keyParts: 'Any PC, Mac, Linux laptop, or phone browser',
+    upgradeRole: 'Plug in RTL-SDR to transition directly into OUR-Nano with zero reinstallation.',
+    zeroSoldering: true,
+  },
+  {
+    id: 'our_nano',
+    name: 'OUR-Nano',
+    budget: '$55 - $95',
+    bomCost: '$65 - $90',
+    timeSkill: '15 min (Zero soldering)',
+    summary: 'Lowest cost real receiver covering 500 kHz to 1.76 GHz (aircraft, weather sats, marine, ham).',
+    keyParts: 'RTL-SDR Blog V4 kit, Mix-31 USB ferrites, FM notch, 3D cradle',
+    upgradeRole: 'Becomes secondary spectrum monitor in OUR-Bench and OUR-Field.',
+    zeroSoldering: true,
+  },
+  {
+    id: 'our_pocket',
+    name: 'OUR-Pocket',
+    budget: '$78 - $135',
+    bomCost: '$79 - $133',
+    timeSkill: '30 min (Light / jumpers)',
+    summary: 'Handheld companion with physical VFO knob, 2.8" color screen, LoRa packet radio, and 4.5h battery.',
+    keyParts: 'ESP32-S3 / RP2040, Si4732 DSP, Si5351A exciter, SX1262 LoRa, LiPo',
+    upgradeRole: 'Autonomous field sensor node or CW keyer for OUR-Field or OUR-Pro.',
+    zeroSoldering: false,
+  },
+  {
+    id: 'our_bench',
+    name: 'OUR-Bench',
+    budget: '$115 - $475',
+    bomCost: '$119 - $469',
+    timeSkill: '20 min (Zero soldering)',
+    summary: 'Safe full-duplex laboratory loopback with 50 dB attenuators and 50-ohm dummy load.',
+    keyParts: 'SX1262 or ADALM-Pluto, RTL-SDR V4, 50 dB attenuators, dummy load, LPF',
+    upgradeRole: 'Pluto and RTL-SDR transfer directly into OUR-Field; attenuators test OUR-Pro.',
+    zeroSoldering: true,
+  },
+  {
+    id: 'our_field',
+    name: 'OUR-Field',
+    budget: '$640 - $1,050',
+    bomCost: '$678 - $1,045',
+    timeSkill: '45 min (Zero soldering)',
+    summary: 'Flagship standalone 7" touchscreen portable transceiver with dual SDRs, GPS, and 4h+ battery.',
+    keyParts: 'Intel N100 / Pi 4, 7" 800x480 touch, ADALM-Pluto, RTL-SDR V4, GNSS, 86 Wh sled',
+    upgradeRole: 'Acts as front panel display and digital exciter for OUR-Pro 100 W go-box.',
+    zeroSoldering: true,
+  },
+  {
+    id: 'our_pro',
+    name: 'OUR-Pro',
+    budget: '$1,380 - $2,450',
+    bomCost: '$1,420 - $2,431',
+    timeSkill: '2 - 3 hours (Light harness)',
+    summary: '100 W HF/VHF emergency net go-box in 2020 extrusion with hardware safety controller.',
+    keyParts: 'Hermes-Lite 2 / FT-891, 100 W PA, 6-band LPF, RP2040 Safety Controller, LiFePO4',
+    upgradeRole: 'LPF, directional coupler, and controller transfer into OUR-Apex.',
+    zeroSoldering: false,
+  },
+  {
+    id: 'our_apex',
+    name: 'OUR-Apex',
+    budget: '$4,900 - $10,500',
+    bomCost: '$5,070 - $10,290',
+    timeSkill: '4 - 6 hours (Moderate wiring)',
+    summary: 'Legal limit 1.5 kW PA station + 5-channel coherent KrakenSDR direction-finding 3U rack.',
+    keyParts: '19" 3U rack, 1.5 kW LDMOS PA, 50 V 50 A PSU, KrakenSDR, GPSDO, dual MCU',
+    upgradeRole: 'Universal base station hub for satellite dishes and remote contest stations.',
+    zeroSoldering: false,
+  },
+  {
+    id: 'custom_build',
+    name: 'Custom Builds',
+    budget: 'Flexible',
+    bomCost: 'User defined',
+    timeSkill: '15 min to hours',
+    summary: 'Combine hardware you already own (HackRF, Pluto, LimeSDR, Airspy, old PC/tablet).',
+    keyParts: 'User-selected SDR, compute platform, brackets from our_common.scad',
+    upgradeRole: '100% interoperable with all OUR accessories and safety controllers.',
+    zeroSoldering: true,
+  },
+];

@@ -446,3 +446,15 @@ export interface SpectrumPeak {
   power_dbfs: number;
   label: string;
 }
+
+export interface RadioTierItem {
+  id: string;
+  name: string;
+  budget: string;
+  bomCost: string;
+  timeSkill: string;
+  summary: string;
+  keyParts: string;
+  upgradeRole: string;
+  zeroSoldering: boolean;
+}

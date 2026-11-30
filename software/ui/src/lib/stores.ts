@@ -134,6 +134,7 @@ export const squelchDb = writable<number>(-85);
 export const showSelfTestModal = writable<boolean>(false);
 export const showGodModeDrawer = writable<boolean>(false);
 export const showWhyDrawer = writable<boolean>(false);
+export const whyDrawerTab = writable<'glossary' | 'tiers'>('glossary');
 
 export const daemonStatus = writable<DaemonStatus>(DEFAULT_STATUS);
 export const systemConfig = writable<SystemConfig | null>(null);
