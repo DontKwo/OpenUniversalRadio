@@ -28,6 +28,7 @@
         "active_filter": { "type": ["string", "null"] },
         "dummy_load_engaged": { "type": "boolean" },
         "squelch_db": { "type": "number" },
+        "bandwidth_hz": { "type": "number", "minimum": 10 },
         "tx_power_limit_w": { "type": ["number", "null"], "minimum": 0 },
         "tot_seconds": { "type": "integer", "minimum": 10, "maximum": 1800 }
       }

@@ -11,7 +11,7 @@ budget_range_usd:
   max_usd: 1050.0
 description: Portable 7-inch touchscreen field radio with N100/Pi 4 compute, Pluto/HackRF Pro TX, V4 RX, GNSS, and USB-PD battery.
 notes:
-  - Intel N100 runs full 20 Msps SDR streams on 12V USB-PD trigger; Pi 4 suits lightweight portable builds with A/B tryboot.
+  - Intel N100 runs full 20 Msps SDR streams via a 15V/20V USB-PD trigger + 12V 10A buck converter (or 12.8V LiFePO4 direct); Pi 4 suits lightweight builds with A/B tryboot.
   - Includes standalone RP2040 Hardware Safety Controller ready for external P1-P4 amplifier keying via DE-9.
 slots:
   - slot_id: compute_sbc
@@ -110,7 +110,7 @@ slots:
         unit_usd: 58.00
         source_url_or_ref: https://www.sparkfun.com/products/15733
   - slot_id: usb_pd_battery
-    role: 24,000-25,600 mAh USB-PD battery pack (86-93 Wh) with 12V 5A PD trigger cable
+    role: 24,000-25,600 mAh USB-PD battery pack (86-93 Wh) with 15V/20V PD trigger + 12V 10A buck converter (or 12.8V LiFePO4 direct)
     quantity: 1
     mass_g: 630.0
     power_w: 0.5
@@ -118,14 +118,14 @@ slots:
     thermal_limit_c: 55.0
     connector: USB-C-PD
     alternatives:
-      - part: Anker 737 PowerCore 24K (86.4 Wh) + 12V 5A USB-C PD Trigger Cable
+      - part: Anker 737 PowerCore 24K (86.4 Wh) + 20V USB-C PD Trigger + 12V 10A Buck Converter
         vendor: Anker / Amazon
-        sku: ANK-A1289-PD12V
-        unit_usd: 85.00
+        sku: ANK-A1289-PD20V-BUCK12
+        unit_usd: 92.00
         source_url_or_ref: https://www.anker.com/products/a1289
-      - part: Shargeek Storm 2 (93.5 Wh) + 12V 5A USB-C PD Trigger Cable
+      - part: Shargeek Storm 2 (93.5 Wh, Adjustable DC 12V) + 15V/20V PD Backup Lead
         vendor: Shargeek
-        sku: SHG-STORM2-PD12V
+        sku: SHG-STORM2-PD15V
         unit_usd: 129.00
         source_url_or_ref: https://www.sharge.com/
   - slot_id: safety_controller_unit
@@ -167,7 +167,7 @@ slots:
         unit_usd: 82.00
         source_url_or_ref: https://www.dxengineering.com/
 totals:
-  min_cost_usd: 671.00
+  min_cost_usd: 678.00
   max_cost_usd: 1045.00
   total_mass_g: 2288.0
   total_power_w: 20.65

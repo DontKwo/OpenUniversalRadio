@@ -1,6 +1,6 @@
 use crate::state::{
     build_firmware_catalog, build_safety_inputs, save_rewind_sigmf, synthesize_workbench_preview,
-    DaemonState,
+    ActiveHal, DaemonState,
 };
 use axum::body::Body;
 use axum::extract::{Path as AxumPath, State};
@@ -8,9 +8,12 @@ use axum::http::{header, HeaderValue, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
 use axum::Json;
 use our_contracts::{
-    utc_now_iso, FirmwareManifest, FlashMethod, HardwareKind, SimEmitter, TargetArch, TaskDirection,
+    to_yaml, utc_now_iso, FirmwareManifest, FlashMethod, HardwareKind, SimEmitter, TargetArch,
 };
-use our_dsp::list_sigmf_recordings;
+use our_dsp::{
+    delete_sigmf_recording, list_sigmf_recordings, validate_sigmf_stem,
+};
+use our_hal::{FileHal, NetworkHal, NetworkProtocol, RadioHal, RigHamlibHal};
 use our_planner::score_antenna;
 use our_sim::SimFaults;
 use our_transmit::{
@@ -20,6 +23,13 @@ use our_transmit::{
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::path::{Component, Path, PathBuf};
+
+#[derive(Debug, Deserialize)]
+pub struct HalConnectRequest {
+    pub backend: String,
+    pub endpoint: Option<String>,
+    pub stem: Option<String>,
+}
 
 #[derive(Debug, Deserialize, Default)]
 pub struct SimFaultPatch {
@@ -105,7 +115,12 @@ pub async fn post_sim_fault(
         })?;
         g.config.radio.center_hz = scen.center_hz;
         g.config.radio.sample_rate_hz = scen.sample_rate_hz;
+        let cap_rate = g.iq_buffer.sample_rate_hz();
+        g.iq_buffer.reconfigure(cap_rate, scen.center_hz);
         g.sim_hal.engine_mut().set_scenario(scen);
+        if let Ok(yaml_str) = to_yaml(&g.config) {
+            g.config_yaml = yaml_str;
+        }
     }
 
     if let Some(f) = req.faults {
@@ -160,6 +175,9 @@ pub async fn post_sim_fault(
 
     let safety_in = build_safety_inputs(&g);
     let safety_out = g.transmit.step_safety(&safety_in);
+    if !g.transmit.is_tx_active() {
+        g.unkey_active_hal();
+    }
 
     Ok(Json(json!({
         "ok": true,
@@ -197,10 +215,41 @@ pub async fn post_sim_antenna(
         g.config.radio.dummy_load_engaged = dummy;
     }
     if let Some(amp) = req.amplifier_id {
+        if let Some(ref amp_id) = amp {
+            let p = g.data.profile_by_id(amp_id).ok_or_else(|| {
+                (
+                    StatusCode::NOT_FOUND,
+                    Json(json!({ "ok": false, "error": format!("unknown amplifier '{}'", amp_id) })),
+                )
+            })?;
+            if p.kind != HardwareKind::Amplifier {
+                return Err((
+                    StatusCode::BAD_REQUEST,
+                    Json(json!({ "ok": false, "error": "selected profile is not an amplifier" })),
+                ));
+            }
+        }
         g.config.radio.active_amplifier = amp;
     }
     if let Some(flt) = req.filter_id {
+        if let Some(ref flt_id) = flt {
+            let p = g.data.profile_by_id(flt_id).ok_or_else(|| {
+                (
+                    StatusCode::NOT_FOUND,
+                    Json(json!({ "ok": false, "error": format!("unknown filter/LNA '{}'", flt_id) })),
+                )
+            })?;
+            if !matches!(p.kind, HardwareKind::Filter | HardwareKind::Lna) {
+                return Err((
+                    StatusCode::BAD_REQUEST,
+                    Json(json!({ "ok": false, "error": "selected profile is not a filter or LNA" })),
+                ));
+            }
+        }
         g.config.radio.active_filter = flt;
+    }
+    if let Ok(yaml_str) = to_yaml(&g.config) {
+        g.config_yaml = yaml_str;
     }
 
     let ant_profile = g
@@ -214,9 +263,9 @@ pub async fn post_sim_antenna(
             )
         })?;
     let swr = ant_profile.expected_swr.unwrap_or(1.4) as f32;
-    let dummy = g.config.radio.dummy_load_engaged;
+    let dummy_load_engaged = g.config.radio.dummy_load_engaged;
     let ant_id = ant_profile.id.clone();
-    g.sim_hal.engine_mut().set_antenna(ant_id, swr, dummy);
+    g.sim_hal.engine_mut().set_antenna(ant_id, swr, dummy_load_engaged);
 
     let score = score_antenna(&ant_profile, g.config.radio.center_hz, false);
     Ok(Json(json!({
@@ -326,9 +375,251 @@ pub async fn post_firmware_flash_dryrun(
     })))
 }
 
+pub async fn get_hal_status(State(state): State<DaemonState>) -> Json<Value> {
+    let g = state.inner.read().await;
+    let caps = match &g.active_hal {
+        ActiveHal::Sim => g.sim_hal.capabilities(),
+        ActiveHal::RtlTcp { hal, .. } => hal.capabilities(),
+        ActiveHal::File { hal, .. } => hal.capabilities(),
+        ActiveHal::RigHamlib { hal, .. } => hal.capabilities(),
+    };
+    Json(json!({
+        "ok": true,
+        "backend": g.active_hal_backend(),
+        "endpoint": g.active_hal_endpoint(),
+        "simulation_active": g.is_simulator_active(),
+        "telemetry": g.active_hal_telemetry(),
+        "capabilities": caps,
+        "last_error": g.hal_last_error,
+    }))
+}
+
+pub async fn post_hal_connect(
+    State(state): State<DaemonState>,
+    Json(req): Json<HalConnectRequest>,
+) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
+    let backend = req.backend.trim().to_ascii_lowercase();
+    let mut g = state.inner.write().await;
+    g.unkey_active_hal();
+    let safety_in = build_safety_inputs(&g);
+    let _ = g.transmit.unkey(&safety_in);
+
+    match backend.as_str() {
+        "our_sim" | "sim" => {
+            g.active_hal = ActiveHal::Sim;
+            g.hal_last_error = None;
+        }
+        "rtl_tcp" => {
+            let endpoint = req
+                .endpoint
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .unwrap_or("127.0.0.1:1234")
+                .to_string();
+            let mut nhal = NetworkHal::new(endpoint.clone(), NetworkProtocol::RtlTcp);
+            if let Err(err) = nhal.connect() {
+                let msg = err.to_string();
+                g.hal_last_error = Some(msg.clone());
+                return Err((
+                    StatusCode::BAD_GATEWAY,
+                    Json(json!({ "ok": false, "error": msg })),
+                ));
+            }
+            let _ = nhal.tune(g.config.radio.center_hz);
+            let _ = nhal.set_sample_rate(g.config.radio.sample_rate_hz.clamp(225_000.0, 3_200_000.0));
+            g.active_hal = ActiveHal::RtlTcp { hal: nhal, endpoint };
+            g.hal_last_error = None;
+        }
+        "rig_hamlib" | "hamlib" => {
+            let endpoint = req
+                .endpoint
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .unwrap_or("127.0.0.1:4532")
+                .to_string();
+            let mut rig = RigHamlibHal::new(endpoint.clone());
+            if let Err(err) = rig.connect() {
+                let msg = err.to_string();
+                g.hal_last_error = Some(msg.clone());
+                return Err((
+                    StatusCode::BAD_GATEWAY,
+                    Json(json!({ "ok": false, "error": msg })),
+                ));
+            }
+            let _ = rig.tune(g.config.radio.center_hz);
+            g.active_hal = ActiveHal::RigHamlib { hal: rig, endpoint };
+            g.hal_last_error = None;
+        }
+        "file" | "sigmf" => {
+            let stem = req.stem.as_deref().unwrap_or("").trim().to_string();
+            validate_sigmf_stem(&stem).map_err(|e| {
+                (
+                    StatusCode::BAD_REQUEST,
+                    Json(json!({ "ok": false, "error": e.to_string() })),
+                )
+            })?;
+            let meta_path = g.recordings_dir.join(format!("{}.sigmf-meta", stem));
+            let fhal = FileHal::from_sigmf(meta_path, true).map_err(|e| {
+                (
+                    StatusCode::NOT_FOUND,
+                    Json(json!({ "ok": false, "error": e.to_string() })),
+                )
+            })?;
+            let tel = fhal.telemetry();
+            g.config.radio.center_hz = tel.center_hz;
+            g.config.radio.sample_rate_hz = tel.sample_rate_hz;
+            g.active_hal = ActiveHal::File { hal: fhal, stem };
+            g.hal_last_error = None;
+        }
+        _ => {
+            return Err((
+                StatusCode::BAD_REQUEST,
+                Json(json!({ "ok": false, "error": format!("unsupported HAL backend '{}'", backend) })),
+            ));
+        }
+    }
+
+    Ok(Json(json!({
+        "ok": true,
+        "backend": g.active_hal_backend(),
+        "endpoint": g.active_hal_endpoint(),
+        "simulation_active": g.is_simulator_active(),
+        "telemetry": g.active_hal_telemetry(),
+    })))
+}
+
+pub async fn post_hal_disconnect(State(state): State<DaemonState>) -> Json<Value> {
+    let mut g = state.inner.write().await;
+    g.unkey_active_hal();
+    let safety_in = build_safety_inputs(&g);
+    let _ = g.transmit.unkey(&safety_in);
+    g.active_hal = ActiveHal::Sim;
+    g.hal_last_error = None;
+    Json(json!({
+        "ok": true,
+        "backend": "our_sim",
+        "simulation_active": true,
+    }))
+}
+
 pub async fn post_workbench_generate(Json(req): Json<WorkbenchRequest>) -> Json<Value> {
-    let _unused = (TaskDirection::Rx, AxumPath::<String>);
     Json(synthesize_workbench_preview(&req.prompt, &req.artifact_kind))
+}
+
+pub async fn get_recording_meta(
+    State(state): State<DaemonState>,
+    AxumPath(stem): AxumPath<String>,
+) -> Response {
+    if validate_sigmf_stem(&stem).is_err() {
+        return (StatusCode::BAD_REQUEST, Json(json!({ "ok": false, "error": "invalid stem" }))).into_response();
+    }
+    let meta_path = { state.inner.read().await.recordings_dir.join(format!("{}.sigmf-meta", stem)) };
+    match tokio::fs::read(&meta_path).await {
+        Ok(bytes) => {
+            let mut resp = Response::new(Body::from(bytes));
+            *resp.status_mut() = StatusCode::OK;
+            resp.headers_mut().insert(
+                header::CONTENT_TYPE,
+                HeaderValue::from_static("application/json; charset=utf-8"),
+            );
+            resp
+        }
+        Err(_) => (StatusCode::NOT_FOUND, "Recording metadata not found").into_response(),
+    }
+}
+
+pub async fn get_recording_data(
+    State(state): State<DaemonState>,
+    AxumPath(stem): AxumPath<String>,
+) -> Response {
+    if validate_sigmf_stem(&stem).is_err() {
+        return (StatusCode::BAD_REQUEST, "Invalid recording stem").into_response();
+    }
+    let data_path = { state.inner.read().await.recordings_dir.join(format!("{}.sigmf-data", stem)) };
+    match tokio::fs::read(&data_path).await {
+        Ok(bytes) => {
+            let mut resp = Response::new(Body::from(bytes));
+            *resp.status_mut() = StatusCode::OK;
+            resp.headers_mut().insert(
+                header::CONTENT_TYPE,
+                HeaderValue::from_static("application/octet-stream"),
+            );
+            if let Ok(disp) = HeaderValue::from_str(&format!("attachment; filename=\"{}.sigmf-data\"", stem)) {
+                resp.headers_mut().insert(header::CONTENT_DISPOSITION, disp);
+            }
+            resp
+        }
+        Err(_) => (StatusCode::NOT_FOUND, "Recording IQ data not found").into_response(),
+    }
+}
+
+pub async fn delete_recording_handler(
+    State(state): State<DaemonState>,
+    AxumPath(stem): AxumPath<String>,
+) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
+    validate_sigmf_stem(&stem).map_err(|e| {
+        (
+            StatusCode::BAD_REQUEST,
+            Json(json!({ "ok": false, "error": e.to_string() })),
+        )
+    })?;
+    let mut g = state.inner.write().await;
+    if let ActiveHal::File { stem: ref active_stem, .. } = g.active_hal {
+        if active_stem == &stem {
+            g.active_hal = ActiveHal::Sim;
+        }
+    }
+    let deleted = delete_sigmf_recording(&g.recordings_dir, &stem).map_err(|e| {
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({ "ok": false, "error": e.to_string() })),
+        )
+    })?;
+    if !deleted {
+        return Err((
+            StatusCode::NOT_FOUND,
+            Json(json!({ "ok": false, "error": format!("recording '{}' not found", stem) })),
+        ));
+    }
+    Ok(Json(json!({ "ok": true, "deleted": stem })))
+}
+
+pub async fn post_recording_replay(
+    State(state): State<DaemonState>,
+    AxumPath(stem): AxumPath<String>,
+) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
+    validate_sigmf_stem(&stem).map_err(|e| {
+        (
+            StatusCode::BAD_REQUEST,
+            Json(json!({ "ok": false, "error": e.to_string() })),
+        )
+    })?;
+    let mut g = state.inner.write().await;
+    g.unkey_active_hal();
+    let meta_path = g.recordings_dir.join(format!("{}.sigmf-meta", stem));
+    let fhal = FileHal::from_sigmf(meta_path, true).map_err(|e| {
+        (
+            StatusCode::NOT_FOUND,
+            Json(json!({ "ok": false, "error": e.to_string() })),
+        )
+    })?;
+    let tel = fhal.telemetry();
+    g.config.radio.center_hz = tel.center_hz;
+    g.config.radio.sample_rate_hz = tel.sample_rate_hz.max(8000.0);
+    g.active_hal = ActiveHal::File {
+        hal: fhal,
+        stem: stem.clone(),
+    };
+    g.hal_last_error = None;
+    Ok(Json(json!({
+        "ok": true,
+        "backend": "file",
+        "stem": stem,
+        "center_hz": g.config.radio.center_hz,
+        "sample_rate_hz": g.config.radio.sample_rate_hz,
+    })))
 }
 
 pub async fn get_library_recordings(State(state): State<DaemonState>) -> Json<Value> {
@@ -377,6 +668,18 @@ fn sanitize_stem(raw: &str) -> String {
         .collect()
 }
 
+fn is_missing_asset_path(rel: &str) -> bool {
+    let ext = Path::new(rel)
+        .extension()
+        .and_then(|s| s.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    matches!(
+        ext.as_str(),
+        "js" | "mjs" | "css" | "wasm" | "png" | "jpg" | "jpeg" | "svg" | "ico" | "map" | "json"
+    )
+}
+
 pub async fn static_ui_fallback(State(state): State<DaemonState>, uri: Uri) -> Response {
     let ui_dir = { state.inner.read().await.ui_dir.clone() };
     let rel = uri.path().trim_start_matches('/');
@@ -397,12 +700,15 @@ pub async fn static_ui_fallback(State(state): State<DaemonState>, uri: Uri) -> R
     };
 
     if candidate.is_file() {
-        return serve_disk_ui_file(&candidate).await;
-    }
-
-    let disk_index = ui_dir.join("index.html");
-    if disk_index.is_file() {
-        return serve_disk_ui_file(&disk_index).await;
+        if let (Ok(canon_root), Ok(canon_cand)) =
+            (std::fs::canonicalize(&ui_dir), std::fs::canonicalize(&candidate))
+        {
+            if !canon_cand.starts_with(&canon_root) {
+                return (StatusCode::FORBIDDEN, "Forbidden").into_response();
+            }
+            return serve_disk_ui_file(&canon_cand).await;
+        }
+        return (StatusCode::NOT_FOUND, "Not Found").into_response();
     }
 
     if let Some(bytes) = crate::embedded::lookup_embedded_ui(&safe_rel_str) {
@@ -412,6 +718,21 @@ pub async fn static_ui_fallback(State(state): State<DaemonState>, uri: Uri) -> R
             Path::new(&safe_rel_str)
         };
         return build_static_response(bytes.to_vec(), content_type_for(mime_path));
+    }
+
+    if !safe_rel_str.is_empty() && is_missing_asset_path(&safe_rel_str) {
+        return (StatusCode::NOT_FOUND, "Asset not found").into_response();
+    }
+
+    let disk_index = ui_dir.join("index.html");
+    if disk_index.is_file() {
+        if let (Ok(canon_root), Ok(canon_idx)) =
+            (std::fs::canonicalize(&ui_dir), std::fs::canonicalize(&disk_index))
+        {
+            if canon_idx.starts_with(&canon_root) {
+                return serve_disk_ui_file(&canon_idx).await;
+            }
+        }
     }
 
     if let Some(index_bytes) = crate::embedded::lookup_embedded_ui("index.html") {

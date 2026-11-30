@@ -47,7 +47,33 @@ pub struct HardFloorVerdict {
 }
 
 pub fn evaluate_hardfloor(data: &HardFloorData, query: &HardFloorQuery) -> HardFloorVerdict {
-    let half_bw = (query.occupied_bw_hz.max(0.0)) * 0.5;
+    let invalid_center = !query.center_hz.is_finite() || query.center_hz < 500.0;
+    let invalid_bw = !query.occupied_bw_hz.is_finite() || query.occupied_bw_hz < 0.0;
+    let invalid_lo = query
+        .lo_freq_hz
+        .map_or(false, |v| !v.is_finite() || v < 0.0);
+    let invalid_img = query
+        .image_freq_hz
+        .map_or(false, |v| !v.is_finite() || v < 0.0);
+
+    if invalid_center || invalid_bw || invalid_lo || invalid_img {
+        return HardFloorVerdict {
+            allowed: false,
+            would_block: true,
+            exempt_reason: None,
+            hits: vec![HardFloorHit {
+                entry_id: "invalid_query_parameters".to_string(),
+                entry_name: "Invalid or non-finite frequency/bandwidth query".to_string(),
+                category: HardFloorCategory::DistressSafety,
+                citation: "OUR Fail-Closed Safety Input Guard".to_string(),
+                min_hz: 0.0,
+                max_hz: 0.0,
+                reason: HitReason::EmissionBandOverlap,
+            }],
+        };
+    }
+
+    let half_bw = query.occupied_bw_hz * 0.5;
     let tx_min = query.center_hz - half_bw;
     let tx_max = query.center_hz + half_bw;
 

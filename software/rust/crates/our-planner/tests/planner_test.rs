@@ -20,7 +20,7 @@ fn scores_antennas_honestly_across_good_weak_and_wont_work() {
     let bundle = load_bundle();
     let vdipole = bundle.profile_by_id("ant_vdipole_137").unwrap();
     let adsb = bundle.profile_by_id("ant_adsb_1090").unwrap();
-    let dummy = bundle.profile_by_id("ant_dummy_load_100w").unwrap();
+    let dummy_load = bundle.profile_by_id("ant_dummy_load_100w").unwrap();
 
     assert_eq!(
         score_antenna(vdipole, 137_100_000.0, false).score,
@@ -39,7 +39,7 @@ fn scores_antennas_honestly_across_good_weak_and_wont_work() {
         AntennaSuitability::WontWork
     );
     assert_eq!(
-        score_antenna(dummy, 14_060_000.0, true).score,
+        score_antenna(dummy_load, 14_060_000.0, true).score,
         AntennaSuitability::Good
     );
 }
@@ -97,6 +97,17 @@ fn planner_warns_on_fm_notch_during_fm_broadcast_and_scores_all_12_tasks() {
     assert!(fm_plan.warnings.iter().any(|w| w.contains("FM notch")));
     assert!(fm_plan.stage_order[1].contains("pre-LNA"));
 
-    let scored = score_tasks(&bundle.tasks, v4, whip, None);
+    let scored = score_tasks(&bundle.tasks, v4, whip, None, true);
     assert_eq!(scored.len(), 12);
+
+    // Out-of-range SDR frequency and RX-only filter must both be refused cleanly
+    let hl2 = bundle.profile_by_id("hermes_lite_2").unwrap();
+    let out_of_sdr_range = compute_drive_ladder(144_390_000.0, 1.0, hl2, None, None);
+    assert!(!out_of_sdr_range.feasible);
+    assert!(out_of_sdr_range.refusal_reason.is_some());
+
+    let hackrf = bundle.profile_by_id("hackrf_pro").unwrap();
+    let rx_only_filter = compute_drive_ladder(144_390_000.0, 0.01, hackrf, None, Some(fm_notch));
+    assert!(!rx_only_filter.feasible);
+    assert!(rx_only_filter.refusal_reason.is_some());
 }

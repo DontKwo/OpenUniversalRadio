@@ -45,10 +45,12 @@
 
 <section class="stack" aria-label="Look Up Decoded Telemetry">
   <div class="card row-wrap" style="justify-content: space-between;">
-    <div class="row-wrap">
+    <div class="row-wrap" role="tablist" aria-label="Telemetry Category Tabs">
       {#each CATEGORY_TABS as tab (tab.id)}
         <button
           type="button"
+          role="tab"
+          aria-selected={activeCategory === tab.id}
           class={activeCategory === tab.id ? 'btn-active' : ''}
           data-testid={tab.testId}
           aria-label={`Filter decoded events by ${tab.label}`}

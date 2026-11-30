@@ -11,8 +11,8 @@ struct YamlLine {
 }
 
 pub fn from_yaml_str<T: DeserializeOwned>(input: &str) -> Result<T, ContractError> {
-    let val = parse_yaml_to_json(input)?;
-    Ok(serde_json::from_value(val)?)
+    let parsed_json = parse_yaml_to_json(input)?;
+    Ok(serde_json::from_value(parsed_json)?)
 }
 
 pub fn parse_yaml_to_json(input: &str) -> Result<Value, ContractError> {
@@ -20,7 +20,7 @@ pub fn parse_yaml_to_json(input: &str) -> Result<Value, ContractError> {
     if lines.is_empty() {
         return Ok(Value::Object(Map::new()));
     }
-    let (val, next_idx) = parse_block(&lines, 0, lines[0].indent)?;
+    let (val, next_idx) = parse_block(&lines, 0, lines[0].indent, 0)?;
     if next_idx < lines.len() {
         return Err(ContractError::YamlParse {
             line: lines[next_idx].line_num,
@@ -96,19 +96,29 @@ fn strip_comment(line: &str) -> &str {
     line
 }
 
+const MAX_YAML_DEPTH: usize = 64;
+
 fn parse_block(
     lines: &[YamlLine],
     start: usize,
     expected_indent: usize,
+    depth: usize,
 ) -> Result<(Value, usize), ContractError> {
+    if depth > MAX_YAML_DEPTH {
+        let line_num = lines.get(start).map(|l| l.line_num).unwrap_or(1);
+        return Err(ContractError::YamlParse {
+            line: line_num,
+            message: format!("YAML nesting exceeds maximum depth of {}", MAX_YAML_DEPTH),
+        });
+    }
     if start >= lines.len() {
         return Ok((Value::Null, start));
     }
     let first = &lines[start];
     if is_seq_item(&first.text) {
-        parse_sequence(lines, start, expected_indent)
+        parse_sequence(lines, start, expected_indent, depth + 1)
     } else if split_mapping_kv(&first.text).is_some() {
-        parse_mapping(lines, start, expected_indent)
+        parse_mapping(lines, start, expected_indent, depth + 1)
     } else {
         let scalar = parse_scalar(&first.text, first.line_num)?;
         Ok((scalar, start + 1))
@@ -123,7 +133,15 @@ fn parse_sequence(
     lines: &[YamlLine],
     mut idx: usize,
     seq_indent: usize,
+    depth: usize,
 ) -> Result<(Value, usize), ContractError> {
+    if depth > MAX_YAML_DEPTH {
+        let line_num = lines.get(idx).map(|l| l.line_num).unwrap_or(1);
+        return Err(ContractError::YamlParse {
+            line: line_num,
+            message: format!("YAML nesting exceeds maximum depth of {}", MAX_YAML_DEPTH),
+        });
+    }
     let mut items = Vec::new();
     while idx < lines.len() {
         let line = &lines[idx];
@@ -148,7 +166,7 @@ fn parse_sequence(
             idx += 1;
             if idx < lines.len() && lines[idx].indent > seq_indent {
                 let child_indent = lines[idx].indent;
-                let (val, next) = parse_block(lines, idx, child_indent)?;
+                let (val, next) = parse_block(lines, idx, child_indent, depth + 1)?;
                 items.push(val);
                 idx = next;
             } else {
@@ -178,7 +196,7 @@ fn parse_sequence(
                 synthetic.push(lines[look].clone());
                 look += 1;
             }
-            let (map_val, consumed) = parse_mapping(&synthetic, 0, map_indent)?;
+            let (map_val, consumed) = parse_mapping(&synthetic, 0, map_indent, depth + 1)?;
             if consumed != synthetic.len() {
                 return Err(ContractError::YamlParse {
                     line: synthetic[consumed].line_num,
@@ -200,7 +218,15 @@ fn parse_mapping(
     lines: &[YamlLine],
     mut idx: usize,
     map_indent: usize,
+    depth: usize,
 ) -> Result<(Value, usize), ContractError> {
+    if depth > MAX_YAML_DEPTH {
+        let line_num = lines.get(idx).map(|l| l.line_num).unwrap_or(1);
+        return Err(ContractError::YamlParse {
+            line: line_num,
+            message: format!("YAML nesting exceeds maximum depth of {}", MAX_YAML_DEPTH),
+        });
+    }
     let mut map = Map::new();
     while idx < lines.len() {
         let line = &lines[idx];
@@ -227,14 +253,14 @@ fn parse_mapping(
             idx += 1;
             if idx < lines.len() && lines[idx].indent > map_indent {
                 let child_indent = lines[idx].indent;
-                let (child, next) = parse_block(lines, idx, child_indent)?;
+                let (child, next) = parse_block(lines, idx, child_indent, depth + 1)?;
                 map.insert(key, child);
                 idx = next;
             } else if idx < lines.len()
                 && lines[idx].indent == map_indent
                 && is_seq_item(&lines[idx].text)
             {
-                let (child, next) = parse_sequence(lines, idx, map_indent)?;
+                let (child, next) = parse_sequence(lines, idx, map_indent, depth + 1)?;
                 map.insert(key, child);
                 idx = next;
             } else {
@@ -260,8 +286,8 @@ fn parse_mapping(
             };
             map.insert(key, Value::String(joined));
         } else {
-            let val = parse_scalar(val_raw, line.line_num)?;
-            map.insert(key, val);
+            let scalar_val = parse_scalar(val_raw, line.line_num)?;
+            map.insert(key, scalar_val);
             idx += 1;
         }
     }
@@ -290,13 +316,13 @@ fn split_mapping_kv(text: &str) -> Option<(&str, &str)> {
             let next_is_sep = i + 1 == bytes.len() || bytes[i + 1] == b' ';
             if next_is_sep {
                 let key = text[..i].trim();
-                let val = if i + 1 < text.len() {
+                let value_str = if i + 1 < text.len() {
                     text[i + 1..].trim()
                 } else {
                     ""
                 };
                 if !key.is_empty() {
-                    return Some((key, val));
+                    return Some((key, value_str));
                 }
             }
         }
@@ -440,13 +466,13 @@ fn parse_flow_array(inner: &str, line_num: usize) -> Result<Value, ContractError
 fn parse_flow_object(inner: &str, line_num: usize) -> Result<Value, ContractError> {
     let mut map = Map::new();
     for raw in split_flow_items(inner) {
-        let (k, v) = split_mapping_kv(raw).ok_or_else(|| ContractError::YamlParse {
+        let (raw_key, raw_val) = split_mapping_kv(raw).ok_or_else(|| ContractError::YamlParse {
             line: line_num,
             message: format!("invalid flow object entry: {}", raw),
         })?;
-        let key = unquote_key(k, line_num)?;
-        let val = parse_scalar(v, line_num)?;
-        map.insert(key, val);
+        let key = unquote_key(raw_key, line_num)?;
+        let entry_val = parse_scalar(raw_val, line_num)?;
+        map.insert(key, entry_val);
     }
     Ok(Value::Object(map))
 }
@@ -469,6 +495,7 @@ fn write_yaml_value(val: &Value, indent: usize, inline_after_dash: bool, out: &m
                     '"' => out.push_str("\\\""),
                     '\\' => out.push_str("\\\\"),
                     '\n' => out.push_str("\\n"),
+                    '\r' => out.push_str("\\r"),
                     '\t' => out.push_str("\\t"),
                     _ => out.push(ch),
                 }
@@ -507,6 +534,33 @@ fn write_yaml_value(val: &Value, indent: usize, inline_after_dash: bool, out: &m
     }
 }
 
+fn write_yaml_key(k: &str, out: &mut String) {
+    let needs_quote = k.is_empty()
+        || k.starts_with(' ')
+        || k.ends_with(' ')
+        || k.contains(':')
+        || k.contains('#')
+        || k.contains('"')
+        || k.contains('\'')
+        || k.contains('\n')
+        || k.contains('\r');
+    if !needs_quote {
+        out.push_str(k);
+        return;
+    }
+    out.push('"');
+    for ch in k.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            _ => out.push(ch),
+        }
+    }
+    out.push('"');
+}
+
 fn write_yaml_map(
     map: &Map<String, Value>,
     indent: usize,
@@ -518,7 +572,7 @@ fn write_yaml_map(
         if !(idx == 0 && first_inline) {
             out.push_str(&pad);
         }
-        out.push_str(k);
+        write_yaml_key(k, out);
         out.push(':');
         match v {
             Value::Object(sub) if !sub.is_empty() => {

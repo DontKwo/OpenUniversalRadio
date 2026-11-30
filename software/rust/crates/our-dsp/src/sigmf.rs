@@ -57,12 +57,43 @@ pub struct SigMfRecordingInfo {
     pub description: String,
 }
 
+const RESERVED_STEMS: [&str; 22] = [
+    "CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8",
+    "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
+];
+
+pub fn validate_sigmf_stem(stem: &str) -> Result<(), DspError> {
+    if stem.is_empty()
+        || stem.contains('/')
+        || stem.contains('\\')
+        || stem.contains("..")
+        || stem.contains('\0')
+        || !stem
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+    {
+        return Err(DspError::InvalidArchive(format!(
+            "invalid SigMF recording stem '{}'",
+            stem
+        )));
+    }
+    let upper = stem.to_ascii_uppercase();
+    if RESERVED_STEMS.contains(&upper.as_str()) {
+        return Err(DspError::InvalidArchive(format!(
+            "reserved device stem '{}' is not allowed",
+            stem
+        )));
+    }
+    Ok(())
+}
+
 pub fn write_sigmf(
     dir: &Path,
     stem: &str,
     meta: &SigMfMeta,
     iq: &[[f32; 2]],
 ) -> Result<(PathBuf, PathBuf), DspError> {
+    validate_sigmf_stem(stem)?;
     fs::create_dir_all(dir)?;
     let meta_path = dir.join(format!("{}.sigmf-meta", stem));
     let data_path = dir.join(format!("{}.sigmf-data", stem));
@@ -77,6 +108,22 @@ pub fn write_sigmf(
     }
     fs::write(&data_path, bytes)?;
     Ok((meta_path, data_path))
+}
+
+pub fn delete_sigmf_recording(dir: &Path, stem: &str) -> Result<bool, DspError> {
+    validate_sigmf_stem(stem)?;
+    let meta_path = dir.join(format!("{}.sigmf-meta", stem));
+    let data_path = dir.join(format!("{}.sigmf-data", stem));
+    let mut removed = false;
+    if meta_path.exists() {
+        fs::remove_file(&meta_path)?;
+        removed = true;
+    }
+    if data_path.exists() {
+        fs::remove_file(&data_path)?;
+        removed = true;
+    }
+    Ok(removed)
 }
 
 pub fn read_sigmf(meta_path: &Path) -> Result<(SigMfMeta, Vec<[f32; 2]>), DspError> {

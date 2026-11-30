@@ -54,6 +54,32 @@ entries:
     requires_typed_confirm: false
     warning_text: "Amateur service HF band."
     citation: "47 CFR Part 97.301"
+  - id: "us_60m_amateur"
+    name: "60m Amateur Channelized Band"
+    min_hz: 5330500
+    max_hz: 5406500
+    service: "amateur"
+    allocation: "Secondary Amateur (Channelized)"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 100.0
+    modes: ["USB", "CW", "FT8"]
+    warning_level: "advisory"
+    requires_typed_confirm: false
+    warning_text: "Channelized 60m amateur allocation; max 100 W ERP and 2.8 kHz USB bandwidth."
+    citation: "47 CFR Part 97.303(h)"
+  - id: "us_30m_amateur"
+    name: "30m Amateur Band"
+    min_hz: 10100000
+    max_hz: 10150000
+    service: "amateur"
+    allocation: "Secondary Amateur (CW/Digital)"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 200.0
+    modes: ["CW", "FT8"]
+    warning_level: "none"
+    requires_typed_confirm: false
+    warning_text: "Amateur 30m CW and narrowband digital only, max 200 W PEP."
+    citation: "47 CFR Part 97.301; 97.303"
   - id: "us_20m_amateur"
     name: "20m Amateur Band"
     min_hz: 14000000
@@ -66,6 +92,45 @@ entries:
     warning_level: "none"
     requires_typed_confirm: false
     warning_text: "Amateur service daytime DX HF band."
+    citation: "47 CFR Part 97.301"
+  - id: "us_17m_amateur"
+    name: "17m Amateur Band"
+    min_hz: 18068000
+    max_hz: 18168000
+    service: "amateur"
+    allocation: "Primary Amateur"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 1500.0
+    modes: ["CW", "USB", "FT8"]
+    warning_level: "none"
+    requires_typed_confirm: false
+    warning_text: "Amateur 17m WARC band."
+    citation: "47 CFR Part 97.301"
+  - id: "us_15m_amateur"
+    name: "15m Amateur Band"
+    min_hz: 21000000
+    max_hz: 21450000
+    service: "amateur"
+    allocation: "Primary Amateur"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 1500.0
+    modes: ["CW", "USB", "FT8"]
+    warning_level: "none"
+    requires_typed_confirm: false
+    warning_text: "Amateur 15m DX HF band."
+    citation: "47 CFR Part 97.301"
+  - id: "us_12m_amateur"
+    name: "12m Amateur Band"
+    min_hz: 24890000
+    max_hz: 24990000
+    service: "amateur"
+    allocation: "Primary Amateur"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 1500.0
+    modes: ["CW", "USB", "FT8"]
+    warning_level: "none"
+    requires_typed_confirm: false
+    warning_text: "Amateur 12m WARC band."
     citation: "47 CFR Part 97.301"
   - id: "us_cb_27"
     name: "Citizens Band (CB) 27 MHz"
@@ -158,10 +223,10 @@ entries:
     requires_typed_confirm: false
     warning_text: "Amateur 2m band (APRS national channel at 144.390 MHz)."
     citation: "47 CFR Part 97.301"
-  - id: "us_murs_vhf"
-    name: "MURS License-by-Rule VHF"
-    min_hz: 151820000
-    max_hz: 154600000
+  - id: "us_murs_ch1_3"
+    name: "MURS License-by-Rule VHF (151.820 / 151.880 / 151.940 MHz)"
+    min_hz: 151810000
+    max_hz: 151950000
     service: "personal_radio"
     allocation: "MURS"
     tx_allowed_in_strict: true
@@ -169,8 +234,47 @@ entries:
     modes: ["NFM"]
     warning_level: "advisory"
     requires_typed_confirm: false
-    warning_text: "MURS discrete channels (151.820, 151.880, 151.940, 154.570, 154.600 MHz), max 2 W."
+    warning_text: "MURS channels 1-3 (151.820, 151.880, 151.940 MHz), max 2 W."
     citation: "47 CFR Part 95 Subpart J"
+  - id: "us_murs_ch4"
+    name: "MURS License-by-Rule VHF (154.570 MHz)"
+    min_hz: 154560000
+    max_hz: 154580000
+    service: "personal_radio"
+    allocation: "MURS"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 2.0
+    modes: ["NFM"]
+    warning_level: "advisory"
+    requires_typed_confirm: false
+    warning_text: "MURS channel 4 (154.570 MHz), max 2 W."
+    citation: "47 CFR Part 95 Subpart J"
+  - id: "us_murs_ch5"
+    name: "MURS License-by-Rule VHF (154.600 MHz)"
+    min_hz: 154590000
+    max_hz: 154610000
+    service: "personal_radio"
+    allocation: "MURS"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 2.0
+    modes: ["NFM"]
+    warning_level: "advisory"
+    requires_typed_confirm: false
+    warning_text: "MURS channel 5 (154.600 MHz), max 2 W."
+    citation: "47 CFR Part 95 Subpart J"
+  - id: "us_125m_amateur"
+    name: "1.25m Amateur Band (222-225 MHz)"
+    min_hz: 222000000
+    max_hz: 225000000
+    service: "amateur"
+    allocation: "Primary Amateur"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 1500.0
+    modes: ["NFM", "FM", "CW", "USB", "FT8"]
+    warning_level: "none"
+    requires_typed_confirm: false
+    warning_text: "Amateur 1.25m VHF band."
+    citation: "47 CFR Part 97.301"
   - id: "us_maritime_vhf"
     name: "Maritime VHF, AIS, and Coastal Safety"
     min_hz: 156000000
@@ -210,10 +314,10 @@ entries:
     requires_typed_confirm: false
     warning_text: "70cm Amateur band (shared with radiolocation; 433.05-434.79 MHz ISM)."
     citation: "47 CFR Part 97.301"
-  - id: "us_public_safety_uhf"
-    name: "Public Safety and Land Mobile UHF"
+  - id: "us_public_safety_uhf_low"
+    name: "Public Safety and Land Mobile UHF (450-462.5375 MHz)"
     min_hz: 450000000
-    max_hz: 470000000
+    max_hz: 462537500
     service: "public_safety"
     allocation: "Public Safety / LMR"
     tx_allowed_in_strict: false
@@ -221,7 +325,7 @@ entries:
     modes: ["NFM"]
     warning_level: "safety_of_life"
     requires_typed_confirm: true
-    warning_text: "SAFETY OF LIFE: Police, fire, EMS, and land mobile dispatch (except FRS/GMRS channels)."
+    warning_text: "SAFETY OF LIFE: Police, fire, EMS, and land mobile dispatch."
     citation: "47 CFR Part 90"
   - id: "us_frs_gmrs"
     name: "FRS / GMRS Personal Radio"
@@ -236,6 +340,19 @@ entries:
     requires_typed_confirm: false
     warning_text: "FRS 0.5-2 W license-by-rule; GMRS up to 50 W requires GMRS license."
     citation: "47 CFR Part 95 Subparts B and E"
+  - id: "us_public_safety_uhf_high"
+    name: "Public Safety and Land Mobile UHF (467.7375-470 MHz)"
+    min_hz: 467737500
+    max_hz: 470000000
+    service: "public_safety"
+    allocation: "Public Safety / LMR"
+    tx_allowed_in_strict: false
+    typical_max_power_w: 0.0
+    modes: ["NFM"]
+    warning_level: "safety_of_life"
+    requires_typed_confirm: true
+    warning_text: "SAFETY OF LIFE: Police, fire, EMS, and land mobile dispatch."
+    citation: "47 CFR Part 90"
   - id: "us_cellular_700_894"
     name: "Cellular / LTE / 5G Sub-1 GHz"
     min_hz: 698000000

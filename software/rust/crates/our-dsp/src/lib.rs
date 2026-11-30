@@ -22,10 +22,10 @@ pub use buffer::RewindableIqBuffer;
 pub use classifier::{classify_iq, ClassificationResult, SignalClass};
 pub use fft::{compute_psd_dbfs, fft_radix2, hann_window, Complex32};
 pub use modems::{
-    AmDemodulator, AmModulator, CwDemodulator, CwModulator, FmDemodulator, FmModulator,
-    SsbDemodulator, SsbModulator, SsbSideband,
+    demodulate_audio_pcm16, AmDemodulator, AmModulator, CwDemodulator, CwModulator, FmDemodulator,
+    FmModulator, SsbDemodulator, SsbModulator, SsbSideband,
 };
 pub use sigmf::{
-    list_sigmf_recordings, read_sigmf, write_sigmf, SigMfCapture, SigMfGlobal, SigMfMeta,
-    SigMfRecordingInfo,
+    delete_sigmf_recording, list_sigmf_recordings, read_sigmf, validate_sigmf_stem, write_sigmf,
+    SigMfCapture, SigMfGlobal, SigMfMeta, SigMfRecordingInfo,
 };

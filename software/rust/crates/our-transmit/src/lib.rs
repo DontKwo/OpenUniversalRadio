@@ -151,6 +151,20 @@ pub struct TransmitService {
     tx_active: bool,
     active_power_w: f64,
     active_freq_hz: f64,
+    runtime_variant: String,
+}
+
+fn variant_restrictiveness(name: &str) -> u8 {
+    match name {
+        "receive-only" => 7,
+        "classroom" => 6,
+        "kiosk" => 5,
+        "strict" => 4,
+        "ham" => 3,
+        "tethered" => 2,
+        "simulator" => 1,
+        _ => 0,
+    }
 }
 
 impl TransmitService {
@@ -166,6 +180,25 @@ impl TransmitService {
             tx_active: false,
             active_power_w: 0.0,
             active_freq_hz: 0.0,
+            runtime_variant: compile_time_variant().to_string(),
+        }
+    }
+
+    pub fn set_runtime_variant(&mut self, variant: String) {
+        let compiled = compile_time_variant();
+        if variant_restrictiveness(&variant) >= variant_restrictiveness(compiled) {
+            self.runtime_variant = variant;
+        } else {
+            self.runtime_variant = compiled.to_string();
+        }
+    }
+
+    pub fn effective_variant(&self) -> String {
+        let compiled = compile_time_variant();
+        if variant_restrictiveness(&self.runtime_variant) > variant_restrictiveness(compiled) {
+            self.runtime_variant.clone()
+        } else {
+            compiled.to_string()
         }
     }
 
@@ -331,25 +364,61 @@ impl TransmitService {
         filter: Option<&HardwareProfile>,
         _for_key: bool,
     ) -> (TransmitVerdict, bool) {
-        let variant = compile_time_variant().to_string();
+        let variant = self.effective_variant();
         let mut warnings = Vec::new();
 
+        let params_valid = req.center_hz.is_finite()
+            && req.center_hz >= 500.0
+            && req.occupied_bw_hz.is_finite()
+            && req.occupied_bw_hz >= 0.0
+            && req.desired_power_w.is_finite()
+            && req.desired_power_w > 0.0
+            && req.antenna_gain_dbi.is_finite()
+            && req.duty_cycle.is_finite();
+
         let exposure = rf_exposure_oet65(&RfExposureInput {
-            power_w: req.desired_power_w,
-            antenna_gain_dbi: req.antenna_gain_dbi,
-            freq_hz: req.center_hz,
+            power_w: if params_valid { req.desired_power_w } else { 0.0 },
+            antenna_gain_dbi: if req.antenna_gain_dbi.is_finite() {
+                req.antenna_gain_dbi
+            } else {
+                0.0
+            },
+            freq_hz: if params_valid { req.center_hz } else { 1_000_000.0 },
             ground_reflection: true,
-            duty_cycle: req.duty_cycle,
+            duty_cycle: if req.duty_cycle.is_finite() {
+                req.duty_cycle
+            } else {
+                1.0
+            },
         });
 
+        if !params_valid {
+            return (
+                TransmitVerdict {
+                    allowed: false,
+                    tx_active: false,
+                    compile_variant: variant,
+                    blocked_by: Some("invalid_parameters".to_string()),
+                    hardfloor: None,
+                    drive_ladder: None,
+                    rf_exposure: exposure,
+                    band_matches: Vec::new(),
+                    requires_typed_confirm: false,
+                    warnings: vec!["Invalid non-finite or out-of-range frequency/power/bandwidth parameters.".to_string()],
+                    safety_state: self.safety.state(),
+                },
+                false,
+            );
+        }
+
+        let half_bw = req.occupied_bw_hz * 0.5;
+        let tx_min = req.center_hz - half_bw;
+        let tx_max = req.center_hz + half_bw;
         let band_matches: Vec<BandPlanEntry> = self
             .bandplan
             .entries
             .iter()
-            .filter(|e| {
-                let half = req.occupied_bw_hz.max(0.0) * 0.5;
-                (req.center_hz - half) <= e.max_hz && (req.center_hz + half) >= e.min_hz
-            })
+            .filter(|e| tx_min <= e.max_hz && tx_max >= e.min_hz)
             .cloned()
             .collect();
 
@@ -430,20 +499,31 @@ impl TransmitService {
                 false,
             );
         } else if hf_verdict.would_block {
+            let reason_label = match hf_verdict.exempt_reason {
+                Some(our_hardfloor::ExemptReason::DummyLoadVerified) => {
+                    "verified 50 Ohm dummy load route"
+                }
+                Some(our_hardfloor::ExemptReason::SimulatorMode) => "closed simulator mode",
+                None => "test override",
+            };
             warnings.push(format!(
-                "Hard Floor WOULD BLOCK on open antenna (exempt: {:?}).",
-                hf_verdict.exempt_reason
+                "Hard Floor WOULD BLOCK on open antenna (exempt in {}).",
+                reason_label
             ));
         }
 
-        // Strict policy checks band plan allocations unless in simulator
+        // Strict policy requires full containment in an allowed band within power cap
         let is_strict = (variant == "strict" || req.policy_mode == PolicyMode::Strict)
             && !req.in_simulator;
         if is_strict {
-            let strict_ok = !band_matches.is_empty()
-                && band_matches.iter().all(|b| b.tx_allowed_in_strict);
+            let blocked_overlap = band_matches.iter().any(|b| !b.tx_allowed_in_strict);
+            let containing_allowed: Vec<&BandPlanEntry> = band_matches
+                .iter()
+                .filter(|b| b.tx_allowed_in_strict && tx_min >= b.min_hz && tx_max <= b.max_hz)
+                .collect();
+            let strict_ok = !blocked_overlap && !containing_allowed.is_empty();
             if !strict_ok {
-                warnings.push("Strict mode blocks transmit outside allowed regional band allocations.".to_string());
+                warnings.push("Strict mode blocks transmit unless signal bandwidth lies strictly inside an allowed regional allocation.".to_string());
                 return (
                     TransmitVerdict {
                         allowed: false,
@@ -460,6 +540,35 @@ impl TransmitService {
                     },
                     false,
                 );
+            }
+            if let Some(band_cap_w) = containing_allowed
+                .iter()
+                .map(|b| b.typical_max_power_w)
+                .filter(|&p| p > 0.0)
+                .reduce(f64::min)
+            {
+                if req.desired_power_w > band_cap_w + 1e-6 {
+                    warnings.push(format!(
+                        "Requested {:.2} W exceeds regional allocation limit {:.2} W in Strict mode.",
+                        req.desired_power_w, band_cap_w
+                    ));
+                    return (
+                        TransmitVerdict {
+                            allowed: false,
+                            tx_active: false,
+                            compile_variant: variant,
+                            blocked_by: Some("policy_strict_power_limit".to_string()),
+                            hardfloor: Some(hf_verdict),
+                            drive_ladder: None,
+                            rf_exposure: exposure,
+                            band_matches,
+                            requires_typed_confirm: false,
+                            warnings,
+                            safety_state: self.safety.state(),
+                        },
+                        false,
+                    );
+                }
             }
         }
 

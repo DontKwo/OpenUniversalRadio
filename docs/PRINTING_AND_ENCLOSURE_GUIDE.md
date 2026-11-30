@@ -18,7 +18,7 @@ Every Open Universal Radio enclosure and modular accessory lives under [hardware
 | **Infill & Top/Bottom** | `25%` gyroid infill, `4` top / `4` bottom solid layers | `30%` gyroid infill, `4` top / `4` bottom solid layers |
 | **Dovetail Clearance** | `0.25 mm` per-side CAD offset (do not scale X/Y independently) | Snap/screw bosses verified in [cad_specs.py](../hardware/cad/cad_specs.py) |
 | **Brass Inserts** | Press standard `M3 x 5.0 mm` heat-set inserts into `4.0 mm` bores (`8.4 mm` boss OD) | Same `M3` brass heat-set inserts + `M3 x 12 mm` socket cap screws |
-| **Tripod Thread Mount** | `1/4-20` brass camera nut or heated insert into `6.35 mm` tripod boss | External cold-shoe or gimbal via `acc_phone_tablet_gimbal.stl` |
+| **Tripod Thread Mount** | `1/4-20` brass camera nut or heated insert into `8.2 mm` tripod boss | External cold-shoe or gimbal via `acc_phone_tablet_gimbal.stl` |
 
 ---
 
@@ -31,24 +31,24 @@ Every Open Universal Radio enclosure and modular accessory lives under [hardware
 | [our_nano_base_sled.stl](../hardware/cad/stl/our_nano_base_sled.stl) | `128.0 x 78.0 x 20.0` | Flat base down | None | 4x M3 heat-set inserts |
 | [our_nano_top_guard.stl](../hardware/cad/stl/our_nano_top_guard.stl) | `128.0 x 78.0 x 18.0` | Top face down | None | 4x `M3 x 8 mm` socket screws |
 
-### Tier 3 Class 3 Handheld: `OUR-Pocket` (`118 x 68 x 29 mm` Assembled)
+### Tier 3 Class 3 Handheld: `OUR-Pocket` (`118 x 68 x 33 mm` Assembled)
 
 ![OUR-Pocket 4-View CAD](../assets/cad/cad_03_our_pocket_views.png)
 
 | Printable STL File | Envelope (`W x D x H` mm) | Bed Orientation | Supports | Fasteners Required |
 | :--- | :--- | :--- | :--- | :--- |
 | [our_pocket_front_shell.stl](../hardware/cad/stl/our_pocket_front_shell.stl) | `118.0 x 68.0 x 15.0` | Display bezel face down | Touching buildplate (screen lip) | 4x M3 inserts |
-| [our_pocket_rear_shell.stl](../hardware/cad/stl/our_pocket_rear_shell.stl) | `118.0 x 68.0 x 17.0` | Flat rear back down | None | 4x `M3 x 12 mm` socket screws |
+| [our_pocket_rear_shell.stl](../hardware/cad/stl/our_pocket_rear_shell.stl) | `118.0 x 68.0 x 21.0` | Flat rear back down | None | 4x `M3 x 12 mm` socket screws |
 | [our_pocket_vfo_knob.stl](../hardware/cad/stl/our_pocket_vfo_knob.stl) | `24.0 x 24.0 x 12.0` | Knurled top up | None | Press fit on `EC11` D-shaft |
 
-### Tier 4 Portable Station: `OUR-Field` (`216 x 146 x 58 mm` Assembled)
+### Tier 4 Portable Station: `OUR-Field` (`216 x 146 x 62 mm` Assembled)
 
 ![OUR-Field Exploded CAD](../assets/cad/cad_05_our_field_exploded.png)
 
 | Printable STL File | Envelope (`W x D x H` mm) | Bed Orientation | Supports | Fasteners Required |
 | :--- | :--- | :--- | :--- | :--- |
 | [our_field_front_bezel.stl](../hardware/cad/stl/our_field_front_bezel.stl) | `216.0 x 146.0 x 22.0` | Bezel face down | None | 4x `M3 x 6 mm` LCD + 6x M3 perimeter inserts |
-| [our_field_rear_chassis.stl](../hardware/cad/stl/our_field_rear_chassis.stl) | `216.0 x 146.0 x 36.0` | Rear wall down (dovetail vertical) | Minimal (side vents) | 6x `M3 x 14 mm` perimeter screws + SBC M3 standoffs |
+| [our_field_rear_chassis.stl](../hardware/cad/stl/our_field_rear_chassis.stl) | `216.0 x 146.0 x 40.0` | Rear wall down (dovetail vertical) | Minimal (side vents) | 6x `M3 x 14 mm` perimeter screws + SBC M3 standoffs |
 | [our_field_kickstand.stl](../hardware/cad/stl/our_field_kickstand.stl) | `154.0 x 96.0 x 12.0` | Flat face down | None | 2x `M3 x 16 mm` hinge bolts + locknuts |
 | [our_field_vfo_knob.stl](../hardware/cad/stl/our_field_vfo_knob.stl) | `38.0 x 38.0 x 16.0` | Top face up | None | `M3` set screw or press fit |
 
@@ -81,7 +81,8 @@ Every Open Universal Radio enclosure and modular accessory lives under [hardware
 
 | Printable STL File | Envelope (`W x D x H` mm) | Bed Orientation | Function & Fit Notes |
 | :--- | :--- | :--- | :--- |
-| [acc_safety_controller_box.stl](../hardware/cad/stl/acc_safety_controller_box.stl) | `115.0 x 78.0 x 38.0` | Base down | Houses RP2040, watchdog, analog SWR board, PC817, DE-9 port, Arm/E-STOP switches |
+| [acc_safety_controller_box.stl](../hardware/cad/stl/acc_safety_controller_box.stl) | `115.0 x 78.0 x 38.0` | Base down | Houses RP2040, watchdog, analog SWR board, PC817, DE-9 port (`20.0 x 11.4 mm`), Arm/E-STOP switches |
+| [acc_safety_controller_lid.stl](../hardware/cad/stl/acc_safety_controller_lid.stl) | `95.0 x 78.0 x 3.0` | Flat face down | Mates to `acc_safety_controller_box.stl` with aligned M3 screws |
 | [acc_lpf_filter_bank.stl](../hardware/cad/stl/acc_lpf_filter_bank.stl) | `145.0 x 95.0 x 40.0` | Base down | Line internal compartments with adhesive copper foil tape for inter-filter RF shielding |
 | [acc_swr_coupler_bridge.stl](../hardware/cad/stl/acc_swr_coupler_bridge.stl) | `86.0 x 54.0 x 32.0` | Base down | Mounts Stockton dual-toroid PCB with N-type connectors & `FWD`/`REF` SMA taps |
 | [acc_vdipole_mast_hub.stl](../hardware/cad/stl/acc_vdipole_mast_hub.stl) | `92.0 x 74.0 x 42.0` | Tripod base down | Locks whip elements at `120 deg` (`60 deg` arms) for 137 MHz circular-ish reception |

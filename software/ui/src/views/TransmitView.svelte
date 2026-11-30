@@ -19,6 +19,9 @@
   let checkingPreflight = false;
   let busyKey = false;
   let busySafety = false;
+  let confirmLiveAntennaPending = false;
+  let confirmArmPending = false;
+  let confirmResetPending = false;
 
   $: safety = $daemonStatus.safety_state;
   $: dummyLoad = $daemonStatus.telemetry.dummy_load_engaged;
@@ -36,7 +39,7 @@
       preflight = await apiClient.transmitPreflight({
         freq_hz: parsedFreqHz,
         mode: txMode,
-        bandwidth_hz: txBandwidthKhz * 1000,
+        bandwidth_hz: Math.max(100, Number(txBandwidthKhz) || 12.5) * 1000,
         power_w: txPowerW,
         dummy_load: dummyLoad,
         lpf_engaged: lpfEngaged,
@@ -50,12 +53,12 @@
     }
   }
 
-  async function handleToggleDummyLoad(): Promise<void> {
+  async function applyDummyLoad(nextDummy: boolean): Promise<void> {
     if (busySafety) {
       return;
     }
     busySafety = true;
-    const nextDummy = !dummyLoad;
+    confirmLiveAntennaPending = false;
     try {
       await apiClient.setSimAntenna($daemonStatus.telemetry.active_antenna, nextDummy);
       daemonStatus.update((prev) => ({
@@ -70,13 +73,22 @@
     }
   }
 
-  async function handleArmToggle(): Promise<void> {
+  function requestToggleDummyLoad(): void {
+    if (dummyLoad) {
+      confirmLiveAntennaPending = true;
+      return;
+    }
+    void applyDummyLoad(true);
+  }
+
+  async function applyArmState(armed: boolean): Promise<void> {
     if (busySafety) {
       return;
     }
     busySafety = true;
+    confirmArmPending = false;
     try {
-      const updated = await apiClient.setSafetyArm(!safety.armed);
+      const updated = await apiClient.setSafetyArm(armed);
       daemonStatus.update((prev) => ({ ...prev, safety_state: updated }));
       await runPreflight();
     } catch (err: unknown) {
@@ -86,11 +98,20 @@
     }
   }
 
-  async function handleResetFault(): Promise<void> {
+  function requestArmToggle(): void {
+    if (!safety.armed) {
+      confirmArmPending = true;
+      return;
+    }
+    void applyArmState(false);
+  }
+
+  async function executeResetFault(): Promise<void> {
     if (busySafety) {
       return;
     }
     busySafety = true;
+    confirmResetPending = false;
     try {
       const updated = await apiClient.resetSafety();
       daemonStatus.update((prev) => ({ ...prev, safety_state: updated }));
@@ -113,7 +134,7 @@
       const result = await apiClient.transmitKey({
         freq_hz: parsedFreqHz,
         mode: txMode,
-        bandwidth_hz: txBandwidthKhz * 1000,
+        bandwidth_hz: Math.max(100, Number(txBandwidthKhz) || 12.5) * 1000,
         power_w: txPowerW,
         dummy_load: dummyLoad,
         lpf_engaged: lpfEngaged,
@@ -247,6 +268,22 @@
         </div>
 
         <div class="field-group">
+          <label class="field-label" for="tx-bw-khz">Bandwidth (kHz)</label>
+          <input
+            id="tx-bw-khz"
+            type="number"
+            step="0.5"
+            min="0.1"
+            max="200"
+            data-testid="tx.bw_input"
+            aria-label="Occupied transmit bandwidth in kilohertz"
+            title="Occupied Transmit Bandwidth (kHz)"
+            bind:value={txBandwidthKhz}
+            on:change={runPreflight}
+          />
+        </div>
+
+        <div class="field-group">
           <label class="field-label" for="tx-power-w">Requested Power (W)</label>
           <input
             id="tx-power-w"
@@ -276,7 +313,7 @@
       </div>
 
       <div class="row-wrap">
-        <label class="row-wrap" for="tx-lpf-check">
+        <label class="check-label" for="tx-lpf-check">
           <input
             id="tx-lpf-check"
             type="checkbox"
@@ -289,17 +326,44 @@
           <span>Per-band Low-Pass Filter (LPF) engaged</span>
         </label>
 
-        <button
-          type="button"
-          class={dummyLoad ? 'btn-active' : 'btn-warn'}
-          disabled={busySafety}
-          data-testid="tx.dummy_load_toggle"
-          aria-label="Toggle between 50 Ohm dummy load and antenna"
-          title="Switch Output Between Dummy Load and Antenna"
-          on:click={handleToggleDummyLoad}
-        >
-          {dummyLoad ? 'Route: 50 Ohm Dummy Load' : 'Route: LIVE ANTENNA'}
-        </button>
+        {#if !confirmLiveAntennaPending}
+          <button
+            type="button"
+            class={dummyLoad ? 'btn-active' : 'btn-warn'}
+            disabled={busySafety}
+            aria-pressed={!dummyLoad}
+            data-testid="tx.dummy_load_toggle"
+            aria-label="Toggle between 50 Ohm dummy load and antenna"
+            title="Switch Output Between Dummy Load and Antenna"
+            on:click={requestToggleDummyLoad}
+          >
+            {dummyLoad ? 'Route: 50 Ohm Dummy Load' : 'Route: LIVE ANTENNA'}
+          </button>
+        {:else}
+          <div class="row-wrap" role="alert">
+            <button
+              type="button"
+              class="btn-warn"
+              disabled={busySafety}
+              data-testid="tx.dummy_load_confirm"
+              aria-label="Confirm switching transmit route to live antenna"
+              title="Confirm Live Antenna Route"
+              on:click={() => applyDummyLoad(false)}
+            >
+              Confirm Live Antenna
+            </button>
+            <button
+              type="button"
+              disabled={busySafety}
+              data-testid="tx.dummy_load_cancel"
+              aria-label="Cancel switching to live antenna"
+              title="Keep 50 Ohm Dummy Load"
+              on:click={() => (confirmLiveAntennaPending = false)}
+            >
+              Keep Dummy Load
+            </button>
+          </div>
+        {/if}
       </div>
 
       {#if !lpfEngaged}
@@ -338,28 +402,77 @@
           {checkingPreflight ? 'Checking Preflight...' : 'Check Preflight'}
         </button>
 
-        <button
-          type="button"
-          class={safety.armed ? 'btn-tx' : ''}
-          disabled={busySafety}
-          data-testid="tx.arm_btn"
-          aria-label="Toggle Safety Controller Arm switch"
-          title="Toggle Hardware Safety Controller Arm Switch"
-          on:click={handleArmToggle}
-        >
-          {safety.armed ? 'Safety: ARMED' : 'Safety: SAFE (Arm)'}
-        </button>
+        {#if !confirmArmPending}
+          <button
+            type="button"
+            class={safety.armed ? 'btn-tx' : ''}
+            disabled={busySafety}
+            aria-pressed={safety.armed}
+            data-testid="tx.arm_btn"
+            aria-label="Toggle Safety Controller Arm switch"
+            title="Toggle Hardware Safety Controller Arm Switch"
+            on:click={requestArmToggle}
+          >
+            {safety.armed ? 'Safety: ARMED' : 'Safety: SAFE (Arm)'}
+          </button>
+        {:else}
+          <button
+            type="button"
+            class="btn-tx"
+            disabled={busySafety}
+            data-testid="tx.arm_confirm"
+            aria-label="Confirm arming Safety Controller for RF output"
+            title="Confirm Arm Safety Controller"
+            on:click={() => applyArmState(true)}
+          >
+            Confirm Arm TX
+          </button>
+          <button
+            type="button"
+            disabled={busySafety}
+            data-testid="tx.arm_cancel"
+            aria-label="Cancel arming Safety Controller"
+            title="Stay Safe"
+            on:click={() => (confirmArmPending = false)}
+          >
+            Cancel
+          </button>
+        {/if}
 
-        <button
-          type="button"
-          disabled={busySafety}
-          data-testid="tx.reset_fault_btn"
-          aria-label="Reset latched Safety Controller fault"
-          title="Manual Reset of Latched Safety Fault"
-          on:click={handleResetFault}
-        >
-          Reset Fault
-        </button>
+        {#if !confirmResetPending}
+          <button
+            type="button"
+            disabled={busySafety}
+            data-testid="tx.reset_fault_btn"
+            aria-label="Reset latched Safety Controller fault"
+            title="Manual Reset of Latched Safety Fault"
+            on:click={() => (confirmResetPending = true)}
+          >
+            Reset Fault
+          </button>
+        {:else}
+          <button
+            type="button"
+            class="btn-warn"
+            disabled={busySafety}
+            data-testid="tx.reset_fault_confirm"
+            aria-label="Confirm clearing latched Safety Controller fault"
+            title="Confirm Fault Reset"
+            on:click={executeResetFault}
+          >
+            Confirm Reset
+          </button>
+          <button
+            type="button"
+            disabled={busySafety}
+            data-testid="tx.reset_fault_cancel"
+            aria-label="Cancel fault reset"
+            title="Keep Fault State"
+            on:click={() => (confirmResetPending = false)}
+          >
+            Cancel
+          </button>
+        {/if}
       </div>
 
       <div class="row-wrap">

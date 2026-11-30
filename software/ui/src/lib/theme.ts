@@ -48,7 +48,7 @@ export const THEME_PACKS: Record<ThemeId, ThemeTokenSet> = {
     textPrimary: '#F1F5F9',
     textSecondary: '#C2D0E3',
     textMuted: '#9FB3CE',
-    borderSubtle: '#2C4061',
+    borderSubtle: '#4E6B94',
     borderStrong: '#5273A8',
     accentPrimary: '#2DD4BF',
     accentText: '#5EEAD4',
@@ -80,7 +80,7 @@ export const THEME_PACKS: Record<ThemeId, ThemeTokenSet> = {
     textPrimary: '#0F172A',
     textSecondary: '#1E293B',
     textMuted: '#475569',
-    borderSubtle: '#B8C7DA',
+    borderSubtle: '#8292A6',
     borderStrong: '#475569',
     accentPrimary: '#0F766E',
     accentText: '#0F766E',
@@ -144,7 +144,7 @@ export const THEME_PACKS: Record<ThemeId, ThemeTokenSet> = {
     textPrimary: '#FFE8C2',
     textSecondary: '#FDBA74',
     textMuted: '#86EFAC',
-    borderSubtle: '#61482F',
+    borderSubtle: '#8B6A46',
     borderStrong: '#D97706',
     accentPrimary: '#4ADE80',
     accentText: '#86EFAC',
@@ -176,7 +176,7 @@ export const THEME_PACKS: Record<ThemeId, ThemeTokenSet> = {
     textPrimary: '#E5ECE9',
     textSecondary: '#9EE6BE',
     textMuted: '#A8BDB4',
-    borderSubtle: '#2D3A35',
+    borderSubtle: '#556D63',
     borderStrong: '#34D399',
     accentPrimary: '#10B981',
     accentText: '#6EE7B7',
@@ -208,7 +208,7 @@ export const THEME_PACKS: Record<ThemeId, ThemeTokenSet> = {
     textPrimary: '#FFFFFF',
     textSecondary: '#DCE6F5',
     textMuted: '#B8C9E3',
-    borderSubtle: '#3D5278',
+    borderSubtle: '#56729E',
     borderStrong: '#7DD3FC',
     accentPrimary: '#38BDF8',
     accentText: '#7DD3FC',
@@ -342,10 +342,10 @@ function linearizeChannel(channel255: number): number {
 
 export function relativeLuminance(hexColor: string): number {
   const [red, green, blue] = parseHexRgb(hexColor);
-  const lumRed = linearizeChannel(red);
-  const lumGreen = linearizeChannel(green);
-  const lumBlue = linearizeChannel(blue);
-  return 0.2126 * lumRed + 0.7152 * lumGreen + 0.0722 * lumBlue;
+  const redTerm = 0.2126 * linearizeChannel(red);
+  const greenTerm = 0.7152 * linearizeChannel(green);
+  const blueTerm = 0.0722 * linearizeChannel(blue);
+  return redTerm + greenTerm + blueTerm;
 }
 
 export function computeContrastRatio(foregroundHex: string, backgroundHex: string): number {
@@ -366,6 +366,17 @@ export interface CanvasThemeColors {
   txHighlight: string;
   dangerText: string;
   successText: string;
+}
+
+export function normalizeThemeId(raw: string): ThemeId {
+  const slug = raw.trim().toLowerCase().replace(/_/g, '-');
+  if (slug === 'high-contrast-aa') {
+    return 'high-contrast';
+  }
+  if (slug in THEME_PACKS) {
+    return slug as ThemeId;
+  }
+  return 'modern-dark';
 }
 
 export function getCanvasThemeColors(themeId: ThemeId): CanvasThemeColors {

@@ -90,7 +90,7 @@ export interface PowerBudgetRequest {
 
 export interface WorkbenchGenerateRequest {
   prompt: string;
-  kind: 'decoder' | 'task' | 'theme' | 'profile' | 'modulator';
+  kind: 'decoder' | 'task' | 'pack' | 'theme' | 'profile' | 'modulator';
   run_in_sim: boolean;
 }
 
@@ -108,7 +108,7 @@ export class RadioApiClient {
   }
 
   private async requestJson<TResponse>(
-    method: 'GET' | 'POST' | 'PUT',
+    method: 'GET' | 'POST' | 'PUT' | 'DELETE',
     path: string,
     payload?: unknown,
   ): Promise<TResponse> {
@@ -203,8 +203,51 @@ export class RadioApiClient {
   }
 
   public async runPlan(req: PlanRequest): Promise<PlanResult> {
-    const raw = await this.requestJson<unknown>('POST', '/api/v1/plan', req);
+    const raw = await this.requestJson<unknown>('POST', '/api/v1/plan', {
+      freq_hz: req.freq_hz,
+      mode: req.mode,
+      sdr_id: req.active_sdr,
+      antenna_id: req.active_antenna,
+      amplifier_id: req.active_amplifier ?? undefined,
+      filter_id: req.active_filter ?? undefined,
+    });
     return normalizePlan(raw);
+  }
+
+  public tuneRadio(req: {
+    freq_hz?: number;
+    mode?: string;
+    bandwidth_hz?: number;
+    sample_rate_hz?: number;
+    squelch_db?: number;
+  }): Promise<{ ok: boolean; radio: SystemConfig['radio']; config: SystemConfig; raw_yaml: string }> {
+    return this.requestJson<{
+      ok: boolean;
+      radio: SystemConfig['radio'];
+      config: SystemConfig;
+      raw_yaml: string;
+    }>('POST', '/api/v1/radio/tune', req);
+  }
+
+  public getHalStatus(): Promise<{
+    backend: string;
+    endpoint: string | null;
+    simulation_active: boolean;
+    last_error: string | null;
+  }> {
+    return this.requestJson('GET', '/api/v1/hal');
+  }
+
+  public connectHal(payload: {
+    backend: string;
+    endpoint?: string;
+    stem?: string;
+  }): Promise<{ ok: boolean; backend: string; endpoint?: string | null; simulation_active: boolean }> {
+    return this.requestJson('POST', '/api/v1/hal/connect', payload);
+  }
+
+  public disconnectHal(): Promise<{ ok: boolean; backend: string; simulation_active: boolean }> {
+    return this.requestJson('POST', '/api/v1/hal/disconnect', {});
   }
 
   public async runSelfTest(): Promise<SelfTestReport> {
@@ -219,8 +262,7 @@ export class RadioApiClient {
       mode: req.mode,
       desired_power_w: req.power_w,
       dummy_load_verified: req.dummy_load,
-      in_simulator: true,
-      lpf_missing_confirmed: req.lpf_engaged,
+      lpf_missing_confirmed: !req.lpf_engaged,
       typed_confirm_token: req.confirmation_text || null,
       station_identifier: req.station_id,
     });
@@ -234,8 +276,7 @@ export class RadioApiClient {
       mode: req.mode,
       desired_power_w: req.power_w,
       dummy_load_verified: req.dummy_load,
-      in_simulator: true,
-      lpf_missing_confirmed: req.lpf_engaged,
+      lpf_missing_confirmed: !req.lpf_engaged,
       typed_confirm_token: req.confirmation_text || null,
       station_identifier: req.station_id,
     });
@@ -398,6 +439,22 @@ export class RadioApiClient {
     });
     return normalizeRecording(raw);
   }
+
+  public deleteRecording(stem: string): Promise<{ ok: boolean; deleted: string }> {
+    return this.requestJson('DELETE', `/api/v1/library/recordings/${encodeURIComponent(stem)}`);
+  }
+
+  public replayRecording(stem: string): Promise<{ ok: boolean; backend: string; stem: string }> {
+    return this.requestJson('POST', `/api/v1/library/recordings/${encodeURIComponent(stem)}/replay`, {});
+  }
+
+  public recordingMetaUrl(stem: string): string {
+    return `${this.baseUrl}/api/v1/library/recordings/${encodeURIComponent(stem)}/meta`;
+  }
+
+  public recordingDataUrl(stem: string): string {
+    return `${this.baseUrl}/api/v1/library/recordings/${encodeURIComponent(stem)}/data`;
+  }
 }
 
 export function buildWebSocketUrl(baseUrl = ''): string {
@@ -455,7 +512,7 @@ export class RadioStreamClient {
             this.onFrame(normalized);
           }
         } catch {
-          this.onStatus(false, UI_STRINGS.noHardcodedError);
+          // Ignore transient malformed WS frame without flapping link state
         }
       };
       this.socket.onerror = (): void => {

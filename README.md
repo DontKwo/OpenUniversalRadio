@@ -41,7 +41,7 @@ Browse release notes on [All Releases](https://github.com/DontKwo/OpenUniversalR
 1. **Download and Launch**: Download your OS binary above and double-click it; `our-daemon` unpacks starter data automatically and opens your browser.
 2. **Try First 5 Minutes in Simulator**: Follow the [User Guide](docs/USER_GUIDE.md) to tune waterfall peaks, save 30 s SigMF IQ captures, and inspect TX safety checks.
 3. **Connect Real SDR Hardware**: Plug in an RTL-SDR, Pluto, HackRF, or transceiver using [Hardware Setup and Drivers](docs/HARDWARE_SETUP_AND_DRIVERS.md).
-4. **Buy, Print & Build Your Tier**: Follow [Buying and Assembly Guide](docs/BUYING_AND_ASSEMBLY_GUIDE.md), [3D Printing Guide](docs/PRINTING_AND_ENCLOSURE_GUIDE.md), and [Wiring & Commissioning Guide](docs/WIRING_AND_COMMISSIONING_GUIDE.md) (`OUR-Nano` at $55 up to `OUR-Pro` 100 W and `OUR-Apex` 1.5 kW).
+4. **Buy, Print & Build Your Tier**: Follow [Buying and Assembly Guide](docs/BUYING_AND_ASSEMBLY_GUIDE.md), [3D Printing Guide](docs/PRINTING_AND_ENCLOSURE_GUIDE.md), and [Wiring & Commissioning Guide](docs/WIRING_AND_COMMISSIONING_GUIDE.md) (`OUR-Nano` $65-$90 BOM up to `OUR-Pro` 100 W and `OUR-Apex` 1.5 kW).
 5. **Customize Everything**: Switch UI packs in Settings or follow [Customization Guide](docs/CUSTOMIZATION_GUIDE.md) to write YAML tasks, WASM DSP decoders, and C++20 `OUR-Pocket` apps (`REGISTER_OUR_APP`).
 
 ---

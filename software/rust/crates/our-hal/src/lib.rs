@@ -2,8 +2,8 @@ use our_contracts::HardwareProfile;
 use our_dsp::read_sigmf;
 use our_sim::OurSimEngine;
 use serde::{Deserialize, Serialize};
-use std::io::{Read, Write};
-use std::net::{SocketAddr, TcpStream};
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::{TcpStream, ToSocketAddrs};
 use std::path::PathBuf;
 use std::time::Duration;
 use thiserror::Error;
@@ -329,6 +329,8 @@ pub struct NetworkHal {
     center_hz: f64,
     sample_rate_hz: f64,
     gain_db: f64,
+    bias_tee: bool,
+    clock_ppm: f64,
 }
 
 impl NetworkHal {
@@ -340,16 +342,32 @@ impl NetworkHal {
             center_hz: 100_100_000.0,
             sample_rate_hz: 2_048_000.0,
             gain_db: 20.0,
+            bias_tee: false,
+            clock_ppm: 0.0,
         }
     }
 
     pub fn connect(&mut self) -> Result<(), HalError> {
-        let addr: SocketAddr = self
+        let addrs: Vec<_> = self
             .endpoint
-            .parse()
-            .map_err(|e| HalError::Io(format!("invalid socket address '{}': {}", self.endpoint, e)))?;
-        let mut tcp = TcpStream::connect_timeout(&addr, Duration::from_millis(500))
-            .map_err(|e| HalError::Io(e.to_string()))?;
+            .to_socket_addrs()
+            .map_err(|e| HalError::Io(format!("invalid endpoint '{}': {}", self.endpoint, e)))?
+            .collect();
+        if addrs.is_empty() {
+            return Err(HalError::Io(format!("could not resolve '{}'", self.endpoint)));
+        }
+        let mut last_err = String::new();
+        let mut connected = None;
+        for addr in addrs {
+            match TcpStream::connect_timeout(&addr, Duration::from_millis(500)) {
+                Ok(s) => {
+                    connected = Some(s);
+                    break;
+                }
+                Err(e) => last_err = e.to_string(),
+            }
+        }
+        let mut tcp = connected.ok_or(HalError::Io(last_err))?;
         tcp.set_read_timeout(Some(Duration::from_millis(500))).ok();
         if self.protocol == NetworkProtocol::RtlTcp {
             let mut hdr = [0u8; 12];
@@ -368,6 +386,16 @@ impl NetworkHal {
         buf[0] = cmd;
         buf[1..5].copy_from_slice(&param.to_be_bytes());
         buf
+    }
+
+    fn send_rtl_cmd(&mut self, cmd: u8, param: u32) -> Result<(), HalError> {
+        if let Some(ref mut s) = self.stream {
+            if self.protocol == NetworkProtocol::RtlTcp {
+                let pkt = Self::encode_rtl_tcp_command(cmd, param);
+                s.write_all(&pkt).map_err(|e| HalError::Io(e.to_string()))?;
+            }
+        }
+        Ok(())
     }
 }
 
@@ -392,42 +420,56 @@ impl RadioHal for NetworkHal {
     }
 
     fn tune(&mut self, center_hz: f64) -> Result<(), HalError> {
-        self.center_hz = center_hz;
-        if let Some(ref mut s) = self.stream {
-            if self.protocol == NetworkProtocol::RtlTcp {
-                let pkt = Self::encode_rtl_tcp_command(0x01, center_hz.round() as u32);
-                s.write_all(&pkt).map_err(|e| HalError::Io(e.to_string()))?;
-            }
+        if !center_hz.is_finite() || center_hz < 10_000.0 || center_hz > (u32::MAX as f64) {
+            return Err(HalError::FrequencyOutOfRange(
+                center_hz,
+                10_000.0,
+                u32::MAX as f64,
+            ));
         }
-        Ok(())
+        self.center_hz = center_hz;
+        // Enable RTL-SDR V3/V4 direct Q-branch below 24 MHz when connected
+        let direct_mode = if center_hz < 24_000_000.0 { 2 } else { 0 };
+        self.send_rtl_cmd(0x09, direct_mode)?;
+        self.send_rtl_cmd(0x01, center_hz.round() as u32)
     }
 
     fn set_sample_rate(&mut self, rate_hz: f64) -> Result<(), HalError> {
-        self.sample_rate_hz = rate_hz;
-        if let Some(ref mut s) = self.stream {
-            if self.protocol == NetworkProtocol::RtlTcp {
-                let pkt = Self::encode_rtl_tcp_command(0x02, rate_hz.round() as u32);
-                s.write_all(&pkt).map_err(|e| HalError::Io(e.to_string()))?;
-            }
+        if !rate_hz.is_finite() || rate_hz < 225_000.0 || rate_hz > 3_200_000.0 {
+            return Err(HalError::SampleRateExceeded(rate_hz, 3_200_000.0));
         }
-        Ok(())
+        self.sample_rate_hz = rate_hz;
+        self.send_rtl_cmd(0x02, rate_hz.round() as u32)
     }
 
     fn set_gain(&mut self, gain_db: f64) -> Result<(), HalError> {
-        self.gain_db = gain_db;
-        Ok(())
+        let clamped = if gain_db.is_finite() {
+            gain_db.clamp(0.0, 49.6)
+        } else {
+            20.0
+        };
+        self.gain_db = clamped;
+        self.send_rtl_cmd(0x03, 1)?;
+        self.send_rtl_cmd(0x04, (clamped * 10.0).round() as u32)
     }
 
-    fn set_bias_tee(&mut self, _enabled: bool) -> Result<(), HalError> {
-        Ok(())
+    fn set_bias_tee(&mut self, enabled: bool) -> Result<(), HalError> {
+        self.bias_tee = enabled;
+        self.send_rtl_cmd(0x0E, u32::from(enabled))
     }
 
     fn set_antenna_port(&mut self, _port: &str) -> Result<(), HalError> {
         Ok(())
     }
 
-    fn set_clock_ppm(&mut self, _ppm: f64) -> Result<(), HalError> {
-        Ok(())
+    fn set_clock_ppm(&mut self, ppm: f64) -> Result<(), HalError> {
+        let clean = if ppm.is_finite() {
+            ppm.clamp(-200.0, 200.0)
+        } else {
+            0.0
+        };
+        self.clock_ppm = clean;
+        self.send_rtl_cmd(0x05, (clean.round() as i32) as u32)
     }
 
     fn read_iq(&mut self, count: usize) -> Result<Vec<[f32; 2]>, HalError> {
@@ -463,9 +505,9 @@ impl RadioHal for NetworkHal {
             center_hz: self.center_hz,
             sample_rate_hz: self.sample_rate_hz,
             gain_db: self.gain_db,
-            bias_tee: false,
+            bias_tee: self.bias_tee,
             antenna_port: "NET".to_string(),
-            clock_ppm: 0.0,
+            clock_ppm: self.clock_ppm,
             tx_active: false,
             temperature_c: 30.0,
             overload: false,
@@ -504,13 +546,39 @@ impl RigHamlibHal {
     }
 
     pub fn connect(&mut self) -> Result<(), HalError> {
-        let addr: SocketAddr = self
+        let addrs: Vec<_> = self
             .endpoint
-            .parse()
-            .map_err(|e| HalError::Io(format!("invalid rigctld address: {}", e)))?;
-        let tcp = TcpStream::connect_timeout(&addr, Duration::from_millis(500))
-            .map_err(|e| HalError::Io(e.to_string()))?;
+            .to_socket_addrs()
+            .map_err(|e| HalError::Io(format!("invalid rigctld address '{}': {}", self.endpoint, e)))?
+            .collect();
+        if addrs.is_empty() {
+            return Err(HalError::Io(format!("could not resolve '{}'", self.endpoint)));
+        }
+        let mut last_err = String::new();
+        let mut connected = None;
+        for addr in addrs {
+            match TcpStream::connect_timeout(&addr, Duration::from_millis(500)) {
+                Ok(s) => {
+                    connected = Some(s);
+                    break;
+                }
+                Err(e) => last_err = e.to_string(),
+            }
+        }
+        let tcp = connected.ok_or(HalError::Io(last_err))?;
+        tcp.set_read_timeout(Some(Duration::from_millis(100))).ok();
         self.stream = Some(tcp);
+        Ok(())
+    }
+
+    fn write_rigctl_cmd(&mut self, cmd: &str) -> Result<(), HalError> {
+        if let Some(ref mut s) = self.stream {
+            s.write_all(cmd.as_bytes())
+                .map_err(|e| HalError::Io(e.to_string()))?;
+            let mut reader = BufReader::new(s);
+            let mut line = String::new();
+            let _ = reader.read_line(&mut line);
+        }
         Ok(())
     }
 }
@@ -537,11 +605,7 @@ impl RadioHal for RigHamlibHal {
 
     fn tune(&mut self, center_hz: f64) -> Result<(), HalError> {
         self.center_hz = center_hz;
-        if let Some(ref mut s) = self.stream {
-            s.write_all(Self::format_rigctl_freq(center_hz).as_bytes())
-                .map_err(|e| HalError::Io(e.to_string()))?;
-        }
-        Ok(())
+        self.write_rigctl_cmd(&Self::format_rigctl_freq(center_hz))
     }
 
     fn set_sample_rate(&mut self, _rate_hz: f64) -> Result<(), HalError> {
@@ -574,11 +638,7 @@ impl RadioHal for RigHamlibHal {
 
     fn set_tx_active(&mut self, active: bool) -> Result<(), HalError> {
         self.tx_active = active;
-        if let Some(ref mut s) = self.stream {
-            s.write_all(Self::format_rigctl_ptt(active).as_bytes())
-                .map_err(|e| HalError::Io(e.to_string()))?;
-        }
-        Ok(())
+        self.write_rigctl_cmd(&Self::format_rigctl_ptt(active))
     }
 
     fn telemetry(&self) -> HalTelemetry {

@@ -33,12 +33,14 @@ components:
     refdes: ILK-EXT
     name: "Series Interlock Contacts (20 AWG)"
     category: alert
+    show_pin_labels: false
     box: [65, 54.5, 48, 14.5]
     specs: ["SW1 Arm -> Door NC -> PA Thermal NC", "Opening any contact drops keying"]
     pins:
       - {pin: "IN", name: "P5_In", side: "left", norm: 0.68}
       - {pin: "OUT", name: "P6_Rtn", side: "left", norm: 0.25}
-      - {pin: "PA_T", name: "PA_NC", side: "right", norm: 0.50}
+      - {pin: "PA_A", name: "PA_P5", side: "right", norm: 0.68}
+      - {pin: "PA_B", name: "PA_P6", side: "right", norm: 0.25}
   - id: j2_pa
     refdes: J2
     name: "External PA Port (DE-9 Female)"
@@ -52,7 +54,7 @@ components:
       - {pin: "P4", name: "CPL_REV", side: "left", norm: 0.65}
       - {pin: "P5", name: "PA_ILK_A", side: "left", norm: 0.48}
       - {pin: "P6", name: "PA_ILK_B", side: "left", norm: 0.36}
-      - {pin: "P7", name: "BAND_DATA", side: "left", norm: 0.21}
+      - {pin: "P7", name: "BAND_BCD", side: "left", norm: 0.21}
       - {pin: "P8", name: "NTC_TEMP", side: "left", norm: 0.12}
       - {pin: "P9", name: "CHASSIS_GND", side: "left", norm: 0.04}
       - {pin: "EXT", name: "Rack_Bus", side: "bottom", norm: 0.5}
@@ -67,11 +69,12 @@ components:
 nets:
   - {net_id: pin1, net_class: safety_interlock, from_comp: j1_ctrl, from_pin: P1, to_comp: j2_pa, to_pin: P1, label: "Pin1 Red 22AWG Opto PTT+ (30V/50mA)", arrow: to, route: straight}
   - {net_id: pin2, net_class: ground, from_comp: j1_ctrl, from_pin: P2, to_comp: j2_pa, to_pin: P2, label: "Pin2 Black 22AWG Isolated PTT Return", arrow: from, route: straight}
-  - {net_id: pin3, net_class: analog_sense, from_comp: j2_pa, from_pin: P3, to_comp: j1_ctrl, to_pin: P3, label: "Pin3 Purple 24AWG FWD (0-3.3V, 1k+TVS)", arrow: to, route: straight}
+  - {net_id: pin3, net_class: analog_sense, from_comp: j2_pa, from_pin: P3, to_comp: j1_ctrl, to_pin: P3, label: "Pin3 Purple 24AWG FWD (0-3.3V, 1k+BAT54S)", arrow: to, route: straight}
   - {net_id: pin4, net_class: analog_sense, from_comp: j2_pa, from_pin: P4, to_comp: j1_ctrl, to_pin: P4, label: "Pin4 Violet 24AWG REV SWR (<1ms Trip)", arrow: to, route: straight}
   - {net_id: pin5, net_class: safety_interlock, from_comp: j1_ctrl, from_pin: P5, to_comp: ilk_junction, to_pin: IN, label: "P5 Orange +12V", label_pos: [55.5, 65.8], label_ha: center, arrow: to, route: straight}
-  - {net_id: pin6, net_class: safety_interlock, from_comp: ilk_junction, from_pin: OUT, to_comp: j1_ctrl, to_pin: P6, label: "P6 Amber Rtn", label_pos: [55.5, 54.5], label_ha: center, arrow: to, route: straight}
-  - {net_id: pin56_pa, net_class: safety_interlock, from_comp: ilk_junction, from_pin: PA_T, to_comp: j2_pa, to_pin: P5, label: "PA Loop", label_pos: [122.5, 64.0], label_ha: center, arrow: both, route: straight}
+  - {net_id: pin6, net_class: safety_interlock, from_comp: ilk_junction, from_pin: OUT, to_comp: j1_ctrl, to_pin: P6, label: "P6 Amber Opto", label_pos: [55.5, 54.5], label_ha: center, arrow: to, route: straight}
+  - {net_id: pin5_pa, net_class: safety_interlock, from_comp: ilk_junction, from_pin: PA_A, to_comp: j2_pa, to_pin: P5, label: "PA Loop A", label_pos: [122.5, 65.0], label_ha: center, arrow: to, route: straight}
+  - {net_id: pin6_pa, net_class: safety_interlock, from_comp: j2_pa, from_pin: P6, to_comp: ilk_junction, to_pin: PA_B, label: "PA Loop B", label_pos: [122.5, 56.5], label_ha: center, arrow: to, route: straight}
   - {net_id: pin7, net_class: logic_digital, from_comp: j1_ctrl, from_pin: P7, to_comp: j2_pa, to_pin: P7, label: "Pin7 Green 24AWG Band BCD / RS-485+", arrow: both, route: straight}
   - {net_id: pin8, net_class: analog_sense, from_comp: j2_pa, from_pin: P8, to_comp: j1_ctrl, to_pin: P8, label: "Pin8 Teal 24AWG PA Temp / RS-485-", arrow: to, route: straight}
   - {net_id: pin9, net_class: ground, from_comp: j1_ctrl, from_pin: P9, to_comp: j2_pa, to_pin: P9, label: "Pin9 Slate Drain + Braided Shield", arrow: none, route: straight}

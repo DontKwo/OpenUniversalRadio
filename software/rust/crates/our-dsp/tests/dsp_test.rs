@@ -1,8 +1,9 @@
+use our_contracts::RadioMode;
 use our_dsp::{
-    classify_iq, compute_psd_dbfs, fft_radix2, list_sigmf_recordings, read_sigmf, write_sigmf,
-    AmDemodulator, AmModulator, Complex32, CwDemodulator, CwModulator, FmDemodulator, FmModulator,
-    RewindableIqBuffer, SigMfCapture, SigMfGlobal, SigMfMeta, SignalClass, SsbDemodulator,
-    SsbModulator, SsbSideband,
+    classify_iq, compute_psd_dbfs, delete_sigmf_recording, demodulate_audio_pcm16, fft_radix2,
+    list_sigmf_recordings, read_sigmf, write_sigmf, AmDemodulator, AmModulator, Complex32,
+    CwDemodulator, CwModulator, FmDemodulator, FmModulator, RewindableIqBuffer, SigMfCapture,
+    SigMfGlobal, SigMfMeta, SignalClass, SsbDemodulator, SsbModulator, SsbSideband,
 };
 use std::f32::consts::PI;
 
@@ -156,7 +157,7 @@ fn rewindable_iq_buffer_and_sigmf_roundtrip() {
     assert_eq!(last_2s[0], [3000.0, -3000.0]);
     assert_eq!(last_2s[1999], [4999.0, -4999.0]);
 
-    let tmp = tempfile::tempdir().expect("tempdir");
+    let temp_dir = tempfile::tempdir().expect("tempdir");
     let meta = SigMfMeta {
         global: SigMfGlobal {
             datatype: "cf32_le".into(),
@@ -173,12 +174,12 @@ fn rewindable_iq_buffer_and_sigmf_roundtrip() {
         annotations: vec![],
     };
     let (meta_path, _data_path) =
-        write_sigmf(tmp.path(), "test_capture", &meta, &last_2s).expect("write sigmf");
+        write_sigmf(temp_dir.path(), "test_capture", &meta, &last_2s).expect("write sigmf");
     let (read_meta, read_iq) = read_sigmf(&meta_path).expect("read sigmf");
     assert_eq!(read_meta.global.sample_rate, 1000.0);
     assert_eq!(read_iq, last_2s);
 
-    let list = list_sigmf_recordings(tmp.path()).expect("list sigmf");
+    let list = list_sigmf_recordings(temp_dir.path()).expect("list sigmf");
     assert_eq!(list.len(), 1);
     assert_eq!(list[0].stem, "test_capture");
     assert_eq!(list[0].sample_count, 2000);
@@ -195,4 +196,46 @@ fn classifier_distinguishes_cw_tone_and_noise() {
         .collect();
     let res_cw = classify_iq(&cw, fs as f64);
     assert_eq!(res_cw.label, SignalClass::CwTone);
+}
+
+#[test]
+fn demodulate_pcm16_squelch_invalid_fft_and_sigmf_stem_guards() {
+    let fs = 48_000.0_f32;
+    let audio: Vec<f32> = (0..1024)
+        .map(|i| 0.5 * (2.0 * PI * 800.0 * (i as f32) / fs).sin())
+        .collect();
+    let mut fm_tx = FmModulator::new(fs, 5_000.0);
+    let iq = fm_tx.modulate(&audio);
+
+    let open_pcm = demodulate_audio_pcm16(&iq, fs as f64, RadioMode::NFM, -90.0, -40.0, 256);
+    assert_eq!(open_pcm.len(), 256);
+    assert!(open_pcm.iter().any(|&v| v.abs() > 200));
+
+    let muted_pcm = demodulate_audio_pcm16(&iq, fs as f64, RadioMode::NFM, -30.0, -40.0, 256);
+    assert!(muted_pcm.iter().all(|&v| v == 0));
+
+    assert!(compute_psd_dbfs(&iq, 0).is_err());
+    assert!(compute_psd_dbfs(&iq, 1000).is_err());
+
+    let temp_dir = tempfile::tempdir().expect("tempdir");
+    let meta = SigMfMeta {
+        global: SigMfGlobal {
+            datatype: "cf32_le".into(),
+            sample_rate: 48_000.0,
+            version: "1.0.0".into(),
+            description: "Stem guard".into(),
+            author: "our-dsp".into(),
+        },
+        captures: vec![SigMfCapture {
+            sample_start: 0,
+            frequency: 100_100_000.0,
+            datetime: "2026-11-29T00:00:00Z".into(),
+        }],
+        annotations: vec![],
+    };
+    assert!(write_sigmf(temp_dir.path(), "../escape", &meta, &iq[..8]).is_err());
+    assert!(write_sigmf(temp_dir.path(), "CON", &meta, &iq[..8]).is_err());
+    write_sigmf(temp_dir.path(), "valid_rec", &meta, &iq[..8]).expect("valid write");
+    assert!(delete_sigmf_recording(temp_dir.path(), "valid_rec").expect("delete"));
+    assert!(list_sigmf_recordings(temp_dir.path()).expect("list").is_empty());
 }

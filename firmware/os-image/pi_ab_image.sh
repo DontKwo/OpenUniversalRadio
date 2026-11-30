@@ -3,13 +3,16 @@ set -euo pipefail
 
 # Build Raspberry Pi 4 A/B tryboot SD image for Open Universal Radio.
 VARIANT="${OUR_VARIANT:-full}"
-OUTPUT_IMG="${1:-dist/our-pi4-${VARIANT}-ab.img}"
+OUTPUT_IMG="dist/our-pi4-${VARIANT}-ab.img"
 DRY_RUN="${DRY_RUN:-0}"
 
-if [[ "${1:-}" == "--dry-run" ]]; then
-  DRY_RUN=1
-  OUTPUT_IMG="${2:-dist/our-pi4-${VARIANT}-ab.img}"
-fi
+for arg in "$@"; do
+  if [[ "${arg}" == "--dry-run" ]]; then
+    DRY_RUN=1
+  elif [[ -n "${arg}" && "${arg}" != -* ]]; then
+    OUTPUT_IMG="${arg}"
+  fi
+done
 
 WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "${WORK_DIR}"' EXIT
@@ -35,7 +38,7 @@ if /usr/local/bin/our-daemon --self-test; then
   exit 0
 fi
 echo "OUR self-test failed; rebooting to fallback partition" >&2
-reboot 0
+systemctl reboot || reboot
 EOF
 chmod +x "${WORK_DIR}/our-healthcheck.sh"
 
@@ -50,12 +53,12 @@ fi
 mkdir -p "$(dirname "${OUTPUT_IMG}")"
 truncate -s 5G "${OUTPUT_IMG}"
 sfdisk "${OUTPUT_IMG}" <<'EOF'
-label: dos
-size=64M, type=c
-size=256M, type=c
-size=256M, type=c
-size=2048M, type=83
-size=2048M, type=83
-type=83
+label: gpt
+size=64M, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, name="autoboot"
+size=256M, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, name="boot_a"
+size=256M, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, name="boot_b"
+size=2048M, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name="rootfs_a"
+size=2048M, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name="rootfs_b"
+type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name="userdata"
 EOF
 echo "[pi_ab_image] partitioned image created at ${OUTPUT_IMG}"

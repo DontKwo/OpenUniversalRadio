@@ -134,7 +134,7 @@ slots:
         unit_usd: 32.00
         source_url_or_ref: https://www.ulanzi.com/
   - slot_id: acc_usbpd_battery_sled
-    role: USB-PD dovetail sled wiring (12V/5A USB-C PD decoy trigger, 5A inline fuse, PP45 pigtail)
+    role: USB-PD dovetail sled wiring (15V/20V USB-C PD decoy trigger, 12V buck converter, 5A inline fuse, PP45 pigtail)
     quantity: 1
     mass_g: 65.0
     power_w: 0.1
@@ -142,15 +142,15 @@ slots:
     thermal_limit_c: 75.0
     connector: USB-C-PP45
     alternatives:
-      - part: ZYPDS 12V USB-C PD Trigger Board + 5A Inline Fuse + Anderson PP45 Pigtail
+      - part: ZYPDS 15V/20V USB-C PD Trigger + 12V Buck + 5A Fuse + Anderson PP45 Pigtail
         vendor: Amazon / Powerwerx
         sku: OUR-ACC07-PD-PP45
-        unit_usd: 12.50
+        unit_usd: 15.50
         source_url_or_ref: https://powerwerx.com/
-      - part: Adafruit USB-C PD Dummy HUSB238 + Littelfuse 5A Holder + PP45 Assembly
+      - part: Adafruit HUSB238 PD + Pololu 12V Step-Down + Littelfuse 5A + PP45 Assembly
         vendor: Adafruit / DigiKey
         sku: ADA-5807-LF5A
-        unit_usd: 21.50
+        unit_usd: 24.50
         source_url_or_ref: https://www.adafruit.com/product/5807
   - slot_id: acc_100w_dummy_load_shroud
     role: 100W dummy load active cooling shroud hardware (100W RF resistor/load, 40mm PWM fan, 10k NTC)
@@ -172,8 +172,8 @@ slots:
         unit_usd: 49.00
         source_url_or_ref: https://noctua.at/en/nf-a4x20-pwm
 totals:
-  min_cost_usd: 171.00
-  max_cost_usd: 317.50
+  min_cost_usd: 174.00
+  max_cost_usd: 320.50
   total_mass_g: 1430.0
   total_power_w: 6.1
   peak_power_w: 15.4

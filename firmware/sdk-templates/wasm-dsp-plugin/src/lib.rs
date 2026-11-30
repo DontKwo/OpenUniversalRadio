@@ -102,6 +102,12 @@ pub extern "C" fn our_dsp_scratch_ptr() -> *mut f32 {
     core::ptr::addr_of_mut!(IQ_SCRATCH_BUFFER) as *mut f32
 }
 
+/// Returns capacity of the static WASM scratch buffer in f32 elements.
+#[no_mangle]
+pub extern "C" fn our_dsp_scratch_len() -> usize {
+    SCRATCH_FLOATS
+}
+
 /// Initializes sample rate for subsequent `our_dsp_process_iq` calls.
 #[no_mangle]
 pub extern "C" fn our_dsp_init(sample_rate_hz: f32) -> i32 {
@@ -115,8 +121,17 @@ pub extern "C" fn our_dsp_init(sample_rate_hz: f32) -> i32 {
 /// Scans interleaved `[I, Q, ...]` f32 samples from valid `ptr` (`len` floats) and returns tone Hz.
 #[no_mangle]
 pub unsafe extern "C" fn our_dsp_process_iq(ptr: *const f32, len: usize) -> f32 {
-    if ptr.is_null() || len < 4 {
+    if ptr.is_null() || len < 4 || len % 2 != 0 || len > SCRATCH_FLOATS * 64 {
         return 0.0;
+    }
+    let scratch_start = core::ptr::addr_of!(IQ_SCRATCH_BUFFER) as usize;
+    let scratch_end = scratch_start + SCRATCH_FLOATS * core::mem::size_of::<f32>();
+    let ptr_addr = ptr as usize;
+    if ptr_addr >= scratch_start && ptr_addr < scratch_end {
+        let offset_floats = (ptr_addr - scratch_start) / core::mem::size_of::<f32>();
+        if offset_floats + len > SCRATCH_FLOATS {
+            return 0.0;
+        }
     }
     let iq_slice = unsafe { core::slice::from_raw_parts(ptr, len) };
     detect_dominant_tone_hz(iq_slice, f32::from_bits(SAMPLE_RATE_BITS.load(Ordering::Relaxed)))

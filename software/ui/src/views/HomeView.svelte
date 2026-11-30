@@ -73,6 +73,7 @@
       testId: 'home.tile_engineering',
       title: 'Engineering',
       summary: 'OET-65 exposure, link budget, DC drop, digital twin',
+      expertOnly: true,
       icon: 'engineering',
     },
     {

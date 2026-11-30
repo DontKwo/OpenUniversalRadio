@@ -1,12 +1,25 @@
 export class WebAudioMonitor {
   private audioCtx: AudioContext | null = null;
-  private oscillator: OscillatorNode | null = null;
   private gainNode: GainNode | null = null;
   private enabled = false;
-  private squelchDb = -95;
+  private squelchDb = -85;
+  private volume = 0.55;
+  private nextStartTime = 0;
 
   public isEnabled(): boolean {
     return this.enabled;
+  }
+
+  public getVolume(): number {
+    return this.volume;
+  }
+
+  public setVolume(nextVol: number): void {
+    const clamped = Math.max(0, Math.min(1, nextVol));
+    this.volume = clamped;
+    if (this.gainNode && this.audioCtx) {
+      this.gainNode.gain.setTargetAtTime(this.enabled ? clamped : 0, this.audioCtx.currentTime, 0.02);
+    }
   }
 
   public setSquelchDb(nextSquelchDb: number): void {
@@ -33,39 +46,56 @@ export class WebAudioMonitor {
     if (this.audioCtx.state === 'suspended') {
       void this.audioCtx.resume();
     }
-    if (!this.oscillator || !this.gainNode) {
-      this.oscillator = this.audioCtx.createOscillator();
+    if (!this.gainNode) {
       this.gainNode = this.audioCtx.createGain();
-      this.oscillator.type = 'sine';
-      this.oscillator.frequency.value = 600;
-      this.gainNode.gain.value = 0.0;
-      this.oscillator.connect(this.gainNode);
       this.gainNode.connect(this.audioCtx.destination);
-      this.oscillator.start();
     }
+    this.gainNode.gain.setTargetAtTime(this.volume, this.audioCtx.currentTime, 0.02);
+    this.nextStartTime = this.audioCtx.currentTime + 0.04;
     this.enabled = true;
     return true;
   }
 
-  public updateFromSignal(sMeterDbm: number, mode: string): void {
-    if (!this.enabled || !this.audioCtx || !this.gainNode || !this.oscillator) {
+  public pushPcm16Base64(b64: string, sMeterDbm: number): void {
+    if (!this.enabled || !this.audioCtx || !this.gainNode || !b64) {
       return;
     }
-    const nowTime = this.audioCtx.currentTime;
     if (sMeterDbm < this.squelchDb) {
-      this.gainNode.gain.setTargetAtTime(0.0, nowTime, 0.04);
       return;
     }
-    const strengthNorm = Math.max(0.02, Math.min(0.18, (sMeterDbm - this.squelchDb) / 180));
-    const basePitch = mode === 'CW' ? 750 : mode === 'FT8' ? 1200 : 440;
-    this.oscillator.frequency.setTargetAtTime(basePitch, nowTime, 0.05);
-    this.gainNode.gain.setTargetAtTime(strengthNorm, nowTime, 0.05);
+    const binStr = atob(b64);
+    const sampleCount = Math.floor(binStr.length / 2);
+    if (sampleCount === 0) {
+      return;
+    }
+    const buf = this.audioCtx.createBuffer(1, sampleCount, 16_000);
+    const channel = buf.getChannelData(0);
+    for (let idx = 0; idx < sampleCount; idx += 1) {
+      const lo = binStr.charCodeAt(idx * 2);
+      const hi = binStr.charCodeAt(idx * 2 + 1);
+      const raw = (hi << 8) | lo;
+      const signed = raw >= 0x8000 ? raw - 0x10000 : raw;
+      channel[idx] = signed / 32768;
+    }
+    const src = this.audioCtx.createBufferSource();
+    src.buffer = buf;
+    src.connect(this.gainNode);
+
+    const now = this.audioCtx.currentTime;
+    if (this.nextStartTime < now || this.nextStartTime > now + 0.35) {
+      this.nextStartTime = now + 0.03;
+    }
+    src.start(this.nextStartTime);
+    this.nextStartTime += buf.duration;
   }
 
   public stop(): void {
     this.enabled = false;
     if (this.gainNode && this.audioCtx) {
       this.gainNode.gain.setTargetAtTime(0.0, this.audioCtx.currentTime, 0.02);
+    }
+    if (this.audioCtx && this.audioCtx.state === 'running') {
+      void this.audioCtx.suspend();
     }
   }
 }

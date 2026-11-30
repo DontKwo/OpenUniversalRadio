@@ -31,8 +31,8 @@ Source netlist: [03_safety_controller_schematic.yaml](../hardware/schematics/net
 
 1. **Firmware State Machine (`U1` RP2040 running `our-safety`)**: Powers up with transmit disabled (`FW_TX_EN = LOW`). Requires continuous host heartbeat frames (`<= 500 ms`), closed arm and interlock sense (`GP11-12`), valid relay route confirmation (`GP6`), valid 4-bit BCD band match (`GP7-10`), in-range supply/thermal telemetry (`GP26-28`), and unexpired time-out timer (TOT).
 2. **External Hardware Watchdog (`U2` TPS3823-33DBVR)**: Monitors `50 ms` heartbeat toggles on `WDI` (`Pin 5`, driven by `GP2`). If firmware freezes for `1.6 s`, `Pin 1` (`/RESET`) drops low, resetting the MCU and pulling `U5` (`74HC08`) gate input `B1` low immediately.
-3. **Sub-1 ms Analog SWR and Thermal Trip Latch (`U3` LM393 + `U4` CD4013BE)**: Compares reflected power (`REV_SWR` from DE-9 Pin 4) and PA NTC temperature directly against fixed hardware voltage references. Any excursion clocks `CD4013BE` `Pin 3`, latching `Q1` high and `/Q1` (`Pin 2`) low without waiting for firmware. Clearing the fault requires pressing the physical manual reset button (`CLR1` / `SW2`) after the fault clears.
-4. **Firmware-Independent Series Interlock Loop (`U6` PC817 + `J1`/`SW1`)**: `U5` drives the `PC817` optocoupler LED through a `330 ohm` resistor only when `FW_EN`, `/WDT_RST`, and `/LATCH_OK` are all logic high. On the isolated output transistor side, keying current passes physically in series through the **Panel Arm Key Switch (`SW1`)**, **Cabinet Door NC Microswitch**, **PA Thermal Klixon NC Switch**, and **PA Fault NC Contact**. Opening any physical contact breaks amplifier keying with zero software involvement.
+3. **Sub-1 ms Analog SWR and Thermal Trip Latch (`U3` LM393 + `U4` CD4013BE)**: Compares reflected power (`REV_SWR` from DE-9 Pin 4, `1 kohm + BAT54S` 3.3 V clamp) and PA NTC temperature on an active-LOW wired-AND bus pulled up via `10 kohm` through an inverting buffer to clock `CD4013BE` `Pin 3`, latching `Q1` high and `/Q1` (`Pin 2`) low without waiting for firmware. Clearing the fault requires pressing the physical manual reset button (`CLR1` / `SW2`, isolated via `10k + 1N4148` with `100k/1uF` POR) after the fault clears.
+4. **Firmware-Independent Series Interlock Loop (`U6` PC817 + `J1`/`SW1`)**: `U5` gate 1 (`Y1 -> B2`) drives the `PC817` optocoupler LED through a `330 ohm` resistor only when `FW_EN`, `/WDT_RST`, and `/LATCH_OK` are all logic high. On the isolated output transistor side, keying current passes physically in series through the **Panel Arm Key Switch (`SW1`)**, **Cabinet Door NC Microswitch**, **PA Thermal Klixon NC Switch**, and **PA Fault NC Contact**. Opening any physical contact breaks amplifier keying with zero software involvement.
 
 ## 3. Universal P1-P4 Amplifier DE-9 Control Harness
 
@@ -46,7 +46,7 @@ All external P1 (5 W), P2 (100 W), P3 (1.5 kW), and P4 (> 1.5 kW) amplifier chai
 | --- | --- | --- | --- | --- |
 | 1 | `KEY_OUT+` | Red / 22 AWG | Controller -> PA | Isolated PC817 optocoupler collector (30 V max, 50 mA sink, active low PTT) |
 | 2 | `KEY_RET-` | Black / 22 AWG | Return | Isolated PTT ground return after series interlock contacts |
-| 3 | `FWD_PWR_IN` | Purple / 24 AWG | PA Coupler -> Ctrl | 0-3.3 V analog forward power (1 kohm series + 5.1 V TVS/Zener clamp) |
+| 3 | `FWD_PWR_IN` | Purple / 24 AWG | PA Coupler -> Ctrl | 0-3.3 V analog forward power (1 kohm series + BAT54S 3.3 V Schottky clamp) |
 | 4 | `REV_SWR_IN` | Violet / 24 AWG | PA Coupler -> Ctrl | 0-3.3 V reflected SWR sense -> ADC + LM393 < 1 ms trip comparator |
 | 5 | `INTERLOCK_SEND` | Orange / 20 AWG | Controller -> Loop | +12 V / 10 mA current-limited series interlock source |
 | 6 | `INTERLOCK_RTN` | Amber / 20 AWG | Loop -> Controller | Interlock loop return wired physically in series with keying path |
@@ -68,8 +68,8 @@ Round-trip copper resistance at `25 C` (`rho = 1.758e-8 ohm-m`) must keep peak k
 
 | Power Rail | Load Configuration | Current (A) | One-Way Length (m) | Wire Gauge | Inline Fuse | Drop (V) | Drop (%) | Ampacity (A) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 12 V USB-PD | `OUR-Field` N100 + Display | 2.5 | 1.0 | 18 AWG | 5 A Mini Blade | 0.107 | 0.89% | 10.0 |
-| 13.8 V Station | `OUR-Pro` P2 100 W PA | 22.0 | 1.5 | 10 AWG | 30 A ATO (40 A Master) | 0.221 | 1.60% | 45.0 |
+| 15/20 V USB-PD | `OUR-Field` N100 + 12 V Buck | 2.5 | 1.0 | 18 AWG | 5 A Mini Blade | 0.107 | 0.89% | 10.0 |
+| 13.8 V Station | `OUR-Pro` P2 100 W PA | 22.0 (25-27 A comb.) | 1.5 | 10 AWG | 30 A ATO (40 A Master) | 0.221 | 1.60% | 45.0 |
 | 13.8 V Exciter | HL2 / Rig Bridge | 3.0 | 1.5 | 14 AWG | 15 A ATO | 0.076 | 0.55% | 20.0 |
 | 50 V High Power | `OUR-Apex` P3 1.5 kW LDMOS | 40.0 | 2.0 | 6 AWG | 60 A ANL / Mega | 0.211 | 0.42% | 75.0 |
 

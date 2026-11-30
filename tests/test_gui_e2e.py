@@ -23,9 +23,9 @@ DATA_DIR = REPO_ROOT / "data"
 UI_DIST_DIR = REPO_ROOT / "software" / "ui" / "dist"
 SCREENSHOT_DIR = REPO_ROOT / "assets" / "screenshots"
 CAD_LINEUP_PATH = REPO_ROOT / "assets" / "cad" / "cad_01_lineup_comparison.png"
-EVIDENCE_PATH = REPO_ROOT / "ui_evidence.json"
 
 INTERACTION_LOG: list[dict[str, Any]] = []
+CASE_STATUS: dict[str, str] = {}
 
 
 def _record_interaction(control_id: str, input_kind: str, control_state: str = "enabled") -> None:
@@ -146,6 +146,7 @@ def live_daemon_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
 def browser_instance() -> Iterator[Browser]:
     """Launch headless Chromium (or installed Chrome/Edge channel) for live UI checks."""
     INTERACTION_LOG.clear()
+    CASE_STATUS.clear()
     with sync_playwright() as pw:
         browser: Browser | None = None
         last_err: Exception | None = None
@@ -169,26 +170,31 @@ def browser_instance() -> Iterator[Browser]:
                 "framework": "web",
                 "interactions": INTERACTION_LOG,
                 "cases": [
-                    {"name": "desktop_all_tiles_waterfall_themes", "status": "passed"},
-                    {"name": "transmit_hardfloor_safety_interlock", "status": "passed"},
-                    {"name": "portable_bezel_800x480_and_mobile_360px", "status": "passed"},
-                    {"name": "workbench_and_firmware_dryrun", "status": "passed"},
+                    {"name": name, "status": status}
+                    for name, status in CASE_STATUS.items()
                 ],
                 "layout_findings": [],
             }
-            EVIDENCE_PATH.write_text(json.dumps(evidence_payload, indent=2), encoding="utf-8")
+            (REPO_ROOT / "ui_evidence.json").write_text(
+                json.dumps(evidence_payload, indent=2), encoding="utf-8"
+            )
 
 
-def _attach_error_collectors(page: Page) -> tuple[list[str], list[str]]:
-    """Record uncaught page errors and console errors during Playwright runs."""
+def _attach_error_collectors(page: Page) -> tuple[list[str], list[str], list[str]]:
+    """Record uncaught page errors, console errors, and HTTP >= 400 responses."""
     page_errors: list[str] = []
     console_errors: list[str] = []
+    http_errors: list[str] = []
     page.on("pageerror", lambda err: page_errors.append(str(err)))
     page.on(
         "console",
         lambda msg: console_errors.append(msg.text) if msg.type == "error" else None,
     )
-    return page_errors, console_errors
+    page.on(
+        "response",
+        lambda resp: http_errors.append(f"{resp.status} {resp.url}") if resp.status >= 400 else None,
+    )
+    return page_errors, console_errors, http_errors
 
 
 def _assert_no_overflow_and_safety_visible(page: Page) -> None:
@@ -217,11 +223,13 @@ def test_desktop_all_tiles_live_waterfall_and_themes(
     live_daemon_url: str,
     browser_instance: Browser,
 ) -> None:
-    """Exercise all navigation tiles, WebSocket spectrum stream, and 6 themes."""
+    """Exercise navigation, WebSocket stream, tuning persistence, telemetry, library, and themes."""
+    case_name = "desktop_all_tiles_waterfall_themes"
+    CASE_STATUS[case_name] = "failed"
     SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
     context = browser_instance.new_context(viewport={"width": 1280, "height": 800})
     page = context.new_page()
-    page_errors, console_errors = _attach_error_collectors(page)
+    page_errors, console_errors, http_errors = _attach_error_collectors(page)
 
     page.goto(live_daemon_url, wait_until="networkidle")
     _assert_no_overflow_and_safety_visible(page)
@@ -247,10 +255,16 @@ def test_desktop_all_tiles_live_waterfall_and_themes(
     assert canvas_hash_1 != canvas_hash_2, "Waterfall did not advance from live WebSocket frames"
     page.screenshot(path=str(SCREENSHOT_DIR / "01_desktop_explore.png"))
 
-    _real_select(page, "explore.palette_select", "inferno")
+    # Verify tuning persists across live 66 ms WS frames and doesn't snap back.
+    _real_fill(page, "explore.freq_input", "144.390")
+    _real_select(page, "explore.mode_select", "APRS")
     _real_click(page, "explore.tune_btn")
+    page.wait_for_timeout(550)
+    assert page.locator('[data-testid="explore.freq_input"]').input_value() == "144.390"
+
+    _real_select(page, "explore.palette_select", "inferno")
     _real_click(page, "explore.rewind_save")
-    page.wait_for_timeout(150)
+    page.wait_for_timeout(200)
 
     for nav_id in [
         "nav.listen",
@@ -263,8 +277,50 @@ def test_desktop_all_tiles_live_waterfall_and_themes(
         "nav.settings",
     ]:
         _real_click(page, nav_id)
-        page.wait_for_timeout(180)
+        page.wait_for_timeout(200)
         _assert_no_overflow_and_safety_visible(page)
+
+    # Learn scenario switches must succeed with zero HTTP 404 responses.
+    _real_click(page, "nav.learn")
+    page.wait_for_timeout(150)
+    learn_btns = page.locator('[data-testid^="learn.launch_"]')
+    assert learn_btns.count() >= 1
+    learn_btns.first.click()
+    _record_interaction("learn.launch_first", "mouse", "enabled")
+    page.wait_for_timeout(250)
+    assert not [e for e in http_errors if e.startswith("404 ")], f"HTTP 404s during Learn flow: {http_errors}"
+
+    # Verify LookUp & Maps receive and display live decoded_events.
+    _api_post(live_daemon_url, "/api/v1/sim/fault", {"scenario_id": "adsb_airport_approach"})
+    _real_click(page, "nav.lookup")
+    page.wait_for_timeout(450)
+    assert page.locator('[data-testid="lookup.events_table"]').is_visible()
+    _real_click(page, "nav.maps")
+    page.wait_for_timeout(250)
+    assert page.locator('[data-testid="maps.target_list"]').is_visible()
+
+    # Verify Library recording save -> replay -> delete lifecycle and return HAL to OUR-Sim.
+    _real_click(page, "nav.library")
+    page.wait_for_timeout(250)
+    replay_btns = page.locator('[data-testid^="library.replay_"]')
+    assert replay_btns.count() >= 1, "Saved rewind recording missing from Library"
+    replay_btns.first.click()
+    _record_interaction("library.replay_first", "mouse", "enabled")
+    page.wait_for_timeout(250)
+    del_btns = page.locator('[data-testid^="library.delete_"]:not([data-testid^="library.delete_c"])')
+    del_btns.first.click()
+    page.locator('[data-testid^="library.delete_confirm_"]').first.click()
+    page.wait_for_timeout(200)
+    _real_click(page, "nav.settings")
+    page.wait_for_timeout(150)
+    _real_click(page, "settings.hal_disconnect")
+    page.wait_for_timeout(200)
+
+    # Verify Settings form Save roundtrip persists station ID cleanly.
+    _real_fill(page, "settings.station_id_input", "N0CALL")
+    _real_click(page, "settings.save_config")
+    page.wait_for_timeout(250)
+    assert page.locator('[data-testid="settings.station_id_input"]').input_value() == "N0CALL"
 
     _real_click(page, "nav.engineering")
     page.wait_for_timeout(150)
@@ -305,6 +361,7 @@ def test_desktop_all_tiles_live_waterfall_and_themes(
 
     assert not page_errors, f"Page errors detected: {page_errors}"
     assert not console_errors, f"Console errors detected: {console_errors}"
+    CASE_STATUS[case_name] = "passed"
     context.close()
 
 
@@ -312,10 +369,12 @@ def test_transmit_hardfloor_safety_interlock_and_fault_injection(
     live_daemon_url: str,
     browser_instance: Browser,
 ) -> None:
-    """Verify ITU Hard Floor enforcement, fault trip, reset, and TX console screenshot."""
+    """Verify ITU Hard Floor enforcement, inline TX confirmations, fault trip, and reset."""
+    case_name = "transmit_hardfloor_safety_interlock"
+    CASE_STATUS[case_name] = "failed"
     context = browser_instance.new_context(viewport={"width": 1280, "height": 820})
     page = context.new_page()
-    page_errors, console_errors = _attach_error_collectors(page)
+    page_errors, console_errors, _ = _attach_error_collectors(page)
 
     _api_post(
         live_daemon_url,
@@ -338,7 +397,7 @@ def test_transmit_hardfloor_safety_interlock_and_fault_injection(
     assert "WOULD BLOCK" in verdict_text or "BLOCKED" in verdict_text
     page.screenshot(path=str(SCREENSHOT_DIR / "03_transmit_safety_console.png"))
 
-    # 2. Switch to valid 2m amateur simplex 146.520 MHz, confirm LPF, Arm, and Key
+    # 2. Switch to valid 2m amateur simplex 146.520 MHz, confirm LPF, Arm (with confirm), and Key
     _real_click(page, "tx.preset_2m")
     lpf_box = page.locator('[data-testid="tx.lpf_checkbox"]')
     if not lpf_box.is_checked():
@@ -349,6 +408,7 @@ def test_transmit_hardfloor_safety_interlock_and_fault_injection(
     arm_btn = page.locator('[data-testid="tx.arm_btn"]')
     if "ARMED" not in arm_btn.inner_text():
         _real_click(page, "tx.arm_btn")
+        _real_click(page, "tx.arm_confirm")
         page.wait_for_timeout(200)
     _real_click(page, "tx.key_btn")
     page.wait_for_timeout(250)
@@ -367,10 +427,12 @@ def test_transmit_hardfloor_safety_interlock_and_fault_injection(
     page.wait_for_timeout(200)
     _real_click(page, "godmode.close")
     _real_click(page, "tx.reset_fault_btn")
+    _real_click(page, "tx.reset_fault_confirm")
     page.wait_for_timeout(200)
 
     assert not page_errors, f"Page errors: {page_errors}"
     assert not console_errors, f"Console errors: {console_errors}"
+    CASE_STATUS[case_name] = "passed"
     context.close()
 
 
@@ -378,10 +440,12 @@ def test_portable_bezel_800x480_and_mobile_360px_skins(
     live_daemon_url: str,
     browser_instance: Browser,
 ) -> None:
-    """Verify 800x480 Portable Bezel and 360px Mobile layouts and capture screenshots."""
+    """Verify 800x480 Portable Bezel and 360px Mobile compact strip (<90px) and More sheet."""
+    case_name = "portable_bezel_800x480_and_mobile_360px"
+    CASE_STATUS[case_name] = "failed"
     ctx_port = browser_instance.new_context(viewport={"width": 1100, "height": 680})
     page_port = ctx_port.new_page()
-    errs_p, cerrs_p = _attach_error_collectors(page_port)
+    errs_p, cerrs_p, _ = _attach_error_collectors(page_port)
     page_port.goto(live_daemon_url, wait_until="networkidle")
     _real_click(page_port, "skin.portable")
     _real_click(page_port, "home.tile_explore")
@@ -395,10 +459,17 @@ def test_portable_bezel_800x480_and_mobile_360px_skins(
 
     ctx_mob = browser_instance.new_context(viewport={"width": 360, "height": 780})
     page_mob = ctx_mob.new_page()
-    errs_m, cerrs_m = _attach_error_collectors(page_mob)
+    errs_m, cerrs_m, _ = _attach_error_collectors(page_mob)
     page_mob.goto(live_daemon_url, wait_until="networkidle")
     _real_click(page_mob, "skin.mobile")
-    page_mob.wait_for_timeout(600)
+    page_mob.wait_for_timeout(500)
+    strip_box = page_mob.locator('[data-testid="safety.strip"]').bounding_box()
+    assert strip_box is not None and strip_box["height"] < 90.0, f"Mobile strip too tall: {strip_box}"
+    _real_click(page_mob, "mobile.nav_more")
+    assert page_mob.locator('[data-testid="mobile.more_sheet"]').is_visible()
+    _real_click(page_mob, "mobile.more_settings")
+    page_mob.wait_for_timeout(200)
+    _assert_no_overflow_and_safety_visible(page_mob)
     _real_click(page_mob, "mobile.nav_listen")
     page_mob.wait_for_timeout(200)
     _real_click(page_mob, "mobile.nav_home")
@@ -410,6 +481,7 @@ def test_portable_bezel_800x480_and_mobile_360px_skins(
 
     if CAD_LINEUP_PATH.exists():
         shutil.copy2(CAD_LINEUP_PATH, SCREENSHOT_DIR / "05_cad_configurations_preview.png")
+    CASE_STATUS[case_name] = "passed"
 
 
 def test_workbench_and_firmware_dryrun_ui_flows(
@@ -417,9 +489,11 @@ def test_workbench_and_firmware_dryrun_ui_flows(
     browser_instance: Browser,
 ) -> None:
     """Verify Firmware Manager dry-run flash and AI Workbench permissions diff in UI."""
+    case_name = "workbench_and_firmware_dryrun"
+    CASE_STATUS[case_name] = "failed"
     context = browser_instance.new_context(viewport={"width": 1280, "height": 820})
     page = context.new_page()
-    page_errors, console_errors = _attach_error_collectors(page)
+    page_errors, console_errors, _ = _attach_error_collectors(page)
 
     page.goto(live_daemon_url, wait_until="networkidle")
     _real_click(page, "nav.settings")
@@ -442,6 +516,7 @@ def test_workbench_and_firmware_dryrun_ui_flows(
     _real_click(page, "settings.wb_approve")
 
     assert not page_errors and not console_errors
+    CASE_STATUS[case_name] = "passed"
     context.close()
 
 

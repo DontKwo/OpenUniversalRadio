@@ -21,7 +21,7 @@ Every accessory below shares Open Universal Radio mounting rails, standard RF co
 ## 2. 6-Band Low-Pass Filter Bank (`acc_lpf_filter_bank`)
 
 - **Purpose**: Strips 2nd, 3rd, and higher transmitter harmonics so SDR outputs (`HackRF Pro`, `ADALM-Pluto`, driver modules) meet clean spectral masks before reaching an amplifier or antenna.
-- **Assembly**: Print the housing (`145 x 95 x 40 mm`) in PETG/ASA with copper-tape or CNC-milled shield septums separating each toroidal filter bay; wire the 4-bit BCD control header to DE-9 Pin 8 or manual rotary selector.
+- **Assembly**: Print the housing (`145 x 95 x 40 mm`) in PETG/ASA with copper-tape or CNC-milled shield septums separating each toroidal filter bay; wire the 4-bit BCD control header to DE-9 Pin 7 (`BAND_DATA`) or a manual rotary selector (`20.0 x 11.4 mm` DE-9 cutout with `25.0 mm` M3 flange holes).
 
 ---
 
@@ -56,13 +56,13 @@ Every accessory below shares Open Universal Radio mounting rails, standard RF co
 ## 7. Quick-Release USB-PD Battery Sled (`acc_usb_pd_battery_sled`)
 
 - **Purpose**: Dovetail cradle (`152 x 76 x 36 mm`) sized for standard `20,000 mAh` USB-PD power banks (`~60 Wh` usable). Slides directly onto the rear dovetail rail of `OUR-Field` with `0.25 mm` print clearance.
-- **Usage**: Power an N100 mini PC or Raspberry Pi 4 plus two SDRs for over 4 hours using a `12 V` USB-PD trigger lead.
+- **Usage**: Power an N100 mini PC or Raspberry Pi 4 plus two SDRs for over 4 hours using a `15 V / 20 V` USB-PD trigger + `12 V` buck converter (avoiding banks lacking a `12 V` PDO).
 
 ---
 
 ## 8. 100W Dummy Load Thermal Shroud (`acc_dummy_load_shroud`)
 
-- **Purpose**: Slotted chimney shroud (`138 x 82 x 82 mm`) protecting hands from burns during sustained `P1`/`P2` key-down dummy-load calibration tests.
+- **Purpose**: Open-ended 40 mm fan tunnel shroud (`138 x 82 x 82 mm`, `32 mm` fan mounting pitch) protecting hands from burns during sustained `P1`/`P2` key-down dummy-load calibration tests.
 - **Usage**: Leave clear airflow top and bottom; verify RF power drops cleanly into the dummy load before engaging any outdoor antenna.
 
 ---

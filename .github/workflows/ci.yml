@@ -41,7 +41,11 @@ jobs:
 
       - name: Run strict linter audit
         run: |
-          uv run --no-project python .toolchain/ai-dev-tools/scripts/claudemd_linter.py . --level strict --full --no-cache
+          if [ -f .toolchain/ai-dev-tools/scripts/ai_linter.py ]; then
+            uv run --no-project python .toolchain/ai-dev-tools/scripts/ai_linter.py . --level strict --full --no-cache
+          else
+            uv run --no-project python .toolchain/ai-dev-tools/scripts/claudemd_linter.py . --level strict --full --no-cache
+          fi
 
       - name: Run documentation link audit
         run: |
@@ -60,15 +64,18 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
 
-      - name: Set up Node 18
+      - name: Set up Node 22
         uses: actions/setup-node@v4
         with:
-          node-version: "18"
+          node-version: "22"
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
 
       - name: Install Python verification packages
         run: |
@@ -87,10 +94,18 @@ jobs:
           cargo test --manifest-path software/rust/Cargo.toml --workspace
           cargo check --manifest-path software/rust/Cargo.toml -p our-safety --no-default-features
           cargo test --manifest-path software/rust/Cargo.toml -p our-transmit --no-default-features --features receive-only
+          cargo check --manifest-path software/rust/Cargo.toml -p our-daemon --no-default-features --features receive-only
           cargo test --manifest-path firmware/safety-controller/Cargo.toml
           cargo test --manifest-path firmware/sdk-templates/wasm-dsp-plugin/Cargo.toml
           cargo build --manifest-path firmware/sdk-templates/wasm-dsp-plugin/Cargo.toml --target wasm32-unknown-unknown --release
           cargo build --manifest-path software/rust/Cargo.toml --release --bin our-daemon
+
+      - name: Verify OS builders, variant planner, and data profiles CLI
+        run: |
+          bash firmware/os-image/pi_ab_image.sh --dry-run
+          bash firmware/os-image/n100_image.sh --dry-run
+          uv run --no-project python firmware/os-image/build_variant.py --variant receive-only --dry-run
+          uv run --no-project python -m software.workbench.profile_validator --all data
 
       - name: Compile and run C++20 firmware simulator tests (all board pin maps)
         run: |
@@ -127,10 +142,10 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Set up Node 18
+      - name: Set up Node 22
         uses: actions/setup-node@v4
         with:
-          node-version: "18"
+          node-version: "22"
 
       - name: Build UI bundle (embedded into our-daemon)
         working-directory: software/ui
@@ -259,6 +274,14 @@ jobs:
         with:
           repository: DontKwo/ai-dev-tools
           path: .toolchain/ai-dev-tools
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
 
       - name: Download fresh screenshots from test job
         uses: actions/download-artifact@v4

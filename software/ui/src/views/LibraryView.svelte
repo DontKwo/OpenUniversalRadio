@@ -8,6 +8,8 @@
   let selectedRecording: RecordingItem | null = null;
   let saving = false;
   let loading = false;
+  let busyStem = '';
+  let confirmDeleteStem = '';
   let rewindNotes = 'Manual SigMF rewind capture';
 
   async function refreshLibrary(): Promise<void> {
@@ -39,7 +41,63 @@
     }
   }
 
+  async function replayInWaterfall(item: RecordingItem): Promise<void> {
+    if (busyStem) {
+      return;
+    }
+    busyStem = item.id;
+    try {
+      await apiClient.replayRecording(item.id);
+      const halSnap = await apiClient.getHalStatus();
+      daemonStatus.update((prev) => ({
+        ...prev,
+        hal_backend: halSnap.backend ?? 'file',
+        hal_endpoint: halSnap.endpoint ?? item.id,
+        sim_active: Boolean(halSnap.simulation_active),
+      }));
+      pushToast('info', `Replaying ${item.id} on live waterfall.`);
+    } catch (err: unknown) {
+      pushToast('error', toFriendlyError(err));
+    } finally {
+      busyStem = '';
+    }
+  }
+
+  async function confirmDeleteRecording(item: RecordingItem): Promise<void> {
+    if (busyStem) {
+      return;
+    }
+    busyStem = item.id;
+    confirmDeleteStem = '';
+    try {
+      await apiClient.deleteRecording(item.id);
+      recordingsList.update((prev) => prev.filter((rec) => rec.id !== item.id));
+      if (selectedRecording?.id === item.id) {
+        selectedRecording = null;
+      }
+      pushToast('info', `Deleted recording ${item.id}`);
+    } catch (err: unknown) {
+      pushToast('error', toFriendlyError(err));
+    } finally {
+      busyStem = '';
+    }
+  }
+
+  function downloadFromDaemon(url: string, downloadName: string): void {
+    const linkEl = document.createElement('a');
+    linkEl.href = url;
+    linkEl.download = downloadName;
+    document.body.appendChild(linkEl);
+    linkEl.click();
+    document.body.removeChild(linkEl);
+  }
+
   function downloadSigmfMetadata(item: RecordingItem): void {
+    if (item.id) {
+      downloadFromDaemon(apiClient.recordingMetaUrl(item.id), `${item.id}.sigmf-meta`);
+      pushToast('info', `Downloading ${item.id}.sigmf-meta`);
+      return;
+    }
     const metaPayload = item.sigmf_meta ?? {
       global: {
         'core:datatype': 'cf32_le',
@@ -59,12 +117,7 @@
     const jsonText = JSON.stringify(metaPayload, null, 2);
     const blob = new Blob([jsonText], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
-    const linkEl = document.createElement('a');
-    linkEl.href = url;
-    linkEl.download = `${item.filename}.sigmf-meta`;
-    document.body.appendChild(linkEl);
-    linkEl.click();
-    document.body.removeChild(linkEl);
+    downloadFromDaemon(url, `${item.filename}.sigmf-meta`);
     URL.revokeObjectURL(url);
     pushToast('info', `Exported ${item.filename}.sigmf-meta`);
   }
@@ -148,13 +201,68 @@
                     </button>
                     <button
                       type="button"
+                      class="btn-primary"
+                      disabled={busyStem === rec.id}
+                      data-testid={`library.replay_${rec.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                      aria-label={`Replay ${rec.filename} through waterfall`}
+                      title="Replay Recording in Live Waterfall"
+                      on:click={() => replayInWaterfall(rec)}
+                    >
+                      Replay
+                    </button>
+                    <button
+                      type="button"
                       data-testid={`library.export_${rec.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
-                      aria-label={`Export SigMF metadata JSON for ${rec.filename}`}
-                      title="Export SigMF Metadata"
+                      aria-label={`Download SigMF metadata JSON for ${rec.filename}`}
+                      title="Download SigMF Metadata (.sigmf-meta)"
                       on:click={() => downloadSigmfMetadata(rec)}
                     >
-                      Export
+                      Meta
                     </button>
+                    <a
+                      class="badge badge-neutral"
+                      href={apiClient.recordingDataUrl(rec.id)}
+                      download={`${rec.id}.sigmf-data`}
+                      data-testid={`library.download_iq_${rec.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                      aria-label={`Download raw IQ samples for ${rec.filename}`}
+                      title="Download SigMF IQ Data (.sigmf-data)"
+                    >
+                      IQ
+                    </a>
+                    {#if confirmDeleteStem === rec.id}
+                      <button
+                        type="button"
+                        class="btn-danger"
+                        disabled={busyStem === rec.id}
+                        data-testid={`library.delete_confirm_${rec.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                        aria-label={`Confirm deletion of ${rec.filename}`}
+                        title="Confirm Delete Recording"
+                        on:click={() => confirmDeleteRecording(rec)}
+                      >
+                        Confirm Delete
+                      </button>
+                      <button
+                        type="button"
+                        data-testid={`library.delete_cancel_${rec.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                        aria-label={`Cancel deletion of ${rec.filename}`}
+                        title="Keep Recording"
+                        on:click={() => (confirmDeleteStem = '')}
+                      >
+                        Cancel
+                      </button>
+                    {:else}
+                      <button
+                        type="button"
+                        class="btn-danger"
+                        disabled={busyStem === rec.id}
+                        data-testid={`library.delete_${rec.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                        aria-label={`Delete recording ${rec.filename}`}
+                        title="Delete Recording"
+                        on:click={() => (confirmDeleteStem = rec.id)}
+                      >
+                        Delete
+                      </button>
+                    {/if}
                   </td>
                 </tr>
               {/each}

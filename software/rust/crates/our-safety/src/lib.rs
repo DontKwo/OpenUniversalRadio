@@ -163,9 +163,9 @@ impl<H: SafetyHook> SafetyController<H> {
     }
 
     pub fn evaluate(&mut self, inputs: &SafetyInputs) -> SafetyOutputs {
-        if inputs.analog_swr_comparator_tripped
-            || inputs.measured_swr >= self.thresholds.analog_trip_swr
-        {
+        let analog_swr_bad = !inputs.measured_swr.is_finite()
+            || inputs.measured_swr >= self.thresholds.analog_trip_swr;
+        if inputs.analog_swr_comparator_tripped || analog_swr_bad {
             self.analog_latch_tripped = true;
             self.state = SafetyState::LatchedFault(FaultReason::AnalogSwrTrip);
             self.tot_elapsed_ms = 0;
@@ -245,6 +245,7 @@ impl<H: SafetyHook> SafetyController<H> {
         // long-comment-ok: Simulates frozen MCU firmware holding its last key command while hardware series interlock and analog SWR latch enforce fail-safe drop.
         let analog_now = self.analog_latch_tripped
             || inputs.analog_swr_comparator_tripped
+            || !inputs.measured_swr.is_finite()
             || inputs.measured_swr >= self.thresholds.analog_trip_swr;
         let physical_ok = inputs.interlock_closed && !analog_now;
         let key_out = hardware_interlock_gate(
@@ -252,10 +253,11 @@ impl<H: SafetyHook> SafetyController<H> {
             inputs.interlock_closed,
             analog_now,
         );
+        let latched = matches!(self.state, SafetyState::LatchedFault(_));
         SafetyOutputs {
             pa_key_active: key_out,
             tr_relay_tx: key_out,
-            fault_led: analog_now || !inputs.interlock_closed,
+            fault_led: latched || analog_now || !inputs.interlock_closed,
             tot_elapsed_ms: self.tot_elapsed_ms,
             analog_latch_tripped: analog_now,
             physical_interlock_ok: physical_ok,
@@ -264,6 +266,7 @@ impl<H: SafetyHook> SafetyController<H> {
 
     fn detect_fault(&self, inputs: &SafetyInputs) -> Option<FaultReason> {
         if inputs.analog_swr_comparator_tripped
+            || !inputs.measured_swr.is_finite()
             || inputs.measured_swr >= self.thresholds.analog_trip_swr
         {
             return Some(FaultReason::AnalogSwrTrip);
@@ -280,7 +283,7 @@ impl<H: SafetyHook> SafetyController<H> {
         if inputs.measured_swr > self.thresholds.max_swr {
             return Some(FaultReason::DigitalSwrOverLimit);
         }
-        if inputs.pa_temp_c > self.thresholds.max_temp_c {
+        if !inputs.pa_temp_c.is_finite() || inputs.pa_temp_c > self.thresholds.max_temp_c {
             return Some(FaultReason::ThermalOverLimit);
         }
         if inputs.supply_mv < self.thresholds.min_supply_mv

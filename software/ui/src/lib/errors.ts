@@ -48,6 +48,9 @@ export function pushToast(
     const trimmed = items.slice(-3);
     return [...trimmed, { id, severity, message, detail }];
   });
+  if (severity === 'info' && typeof setTimeout !== 'undefined') {
+    setTimeout(() => dismissToast(id), 5000);
+  }
 }
 
 export function dismissToast(toastId: string): void {

@@ -43,8 +43,6 @@ pub fn rf_exposure_oet65(input: &RfExposureInput) -> RfExposureResult {
     };
     let mpe_unctrl_mw_cm2 = if f_mhz < 1.34 {
         100.0
-    } else if f_mhz < 3.0 {
-        180.0 / (f_mhz * f_mhz)
     } else if f_mhz < 30.0 {
         180.0 / (f_mhz * f_mhz)
     } else if f_mhz < 300.0 {
@@ -163,17 +161,11 @@ pub fn power_budget(input: &PowerBudgetInput) -> PowerBudgetResult {
     let peak_current_a = dc_input_w / v;
     let avg_current_a = peak_current_a * duty;
 
-    // Annealed copper resistance ohm/m by AWG, 2x for positive + negative round-trip
-    let ohm_per_m = match input.cable_awg {
-        0..=6 => 0.0013,
-        7..=8 => 0.00206,
-        9..=10 => 0.00328,
-        11..=12 => 0.00521,
-        13..=14 => 0.00829,
-        15..=16 => 0.01318,
-        17..=18 => 0.02095,
-        _ => 0.0333,
-    };
+    // Annealed copper resistance ohm/m via IEC/ASTM AWG geometric formula (2x round-trip)
+    let gauge = f64::from(input.cable_awg.min(40));
+    let diameter_mm = 0.127 * 92.0_f64.powf((36.0 - gauge) / 39.0);
+    let area_mm2 = PI * (diameter_mm * 0.5).powi(2);
+    let ohm_per_m = 0.017241 / area_mm2.max(1e-6);
     let wire_resistance_ohm = 2.0 * input.cable_length_m.max(0.0) * ohm_per_m;
     let voltage_drop_v = peak_current_a * wire_resistance_ohm;
     let load_voltage_v = (v - voltage_drop_v).max(0.0);

@@ -18,15 +18,15 @@ components:
     name: "USB-PD Bank (24Ah / 86Wh)"
     category: power
     box: [5, 75, 33, 19]
-    specs: ["Tier 1-4 Portable Compute", "USB-C PD 20V/12V/5V Out"]
+    specs: ["Tier 1-4 Portable Compute", "USB-C PD 15V/20V/9V/5V Out"]
     pins:
       - {pin: "PD", name: "USB-C", side: "right", norm: 0.5}
   - id: trig_fuse
     refdes: F1/PD
-    name: "12V PD Trigger + 5A Fuse"
+    name: "15/20V PD->12V Buck + 5A Fuse"
     category: safety
     box: [49, 75, 34, 19]
-    specs: ["18 AWG Stranded Cu", "5A Mini Blade Fuse"]
+    specs: ["18 AWG Cu | Avoids 12V PDO Gap", "5A Mini Blade Fuse"]
     pins:
       - {pin: "IN", name: "PD_In", side: "left", norm: 0.5}
       - {pin: "OUT", name: "12V_5A", side: "right", norm: 0.5}
@@ -57,20 +57,20 @@ components:
       - {pin: "+/-", name: "PP45", side: "right", norm: 0.5}
   - id: bus_pp45
     refdes: F2/SW
-    name: "40A ATO Fuse + Kill + PP45"
+    name: "40A Master Fuse + Kill + PP45"
     category: safety
     box: [49, 48, 34, 20]
-    specs: ["10 AWG Red/Black (45A Rate)", "Master Rotary Kill Switch"]
+    specs: ["10 AWG Red/Black (45A Rate)", "30A ATO PA Branch + Rotary Kill"]
     pins:
       - {pin: "IN", name: "Batt_In", side: "left", norm: 0.45}
       - {pin: "B_PA", name: "30A_Out", side: "right", norm: 0.45}
       - {pin: "B_AUX", name: "15A/3A", side: "right", norm: 0.16}
   - id: load_pa100
     refdes: PA-100
-    name: "P2 100W PA (13.8V 22A)"
+    name: "P2 100W PA (13.8V 25-27A)"
     category: rf_tx
     box: [95, 48, 36, 20]
-    specs: ["10 AWG <= 1.5m (0.21V Drop)", "30A Inline Fuse | 280W DC"]
+    specs: ["10 AWG <= 1.5m (0.21V Drop)", "30A ATO Fuse | 350W Peak DC"]
     pins:
       - {pin: "DC", name: "13.8V", side: "left", norm: 0.45}
   - id: load_rig_safe
@@ -86,7 +86,7 @@ components:
     name: "50V 50A PSU / 16S LiFePO4"
     category: power
     box: [5, 21, 33, 20]
-    specs: ["Mains: 230V/16A or 120V/20A", "Tier 6 OUR-Apex (2.4-3.0 kW)"]
+    specs: ["Mains: 208-240 VAC / 16-20A", "Tier 6 OUR-Apex (2.4-3.0 kW)"]
     pins:
       - {pin: "+/-", name: "PP75", side: "right", norm: 0.5}
   - id: bus_pp75

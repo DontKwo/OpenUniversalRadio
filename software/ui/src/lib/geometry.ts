@@ -104,19 +104,19 @@ export function detectSpectrumPeaks(
   const peaks: SpectrumPeak[] = [];
 
   for (let idx = 2; idx < spectrumDbfs.length - 2; idx += 1) {
-    const val = spectrumDbfs[idx];
+    const binPowerDbfs = spectrumDbfs[idx];
     if (
-      val >= threshold &&
-      val >= spectrumDbfs[idx - 1] &&
-      val > spectrumDbfs[idx + 1] &&
-      val >= spectrumDbfs[idx - 2] &&
-      val >= spectrumDbfs[idx + 2]
+      binPowerDbfs >= threshold &&
+      binPowerDbfs >= spectrumDbfs[idx - 1] &&
+      binPowerDbfs > spectrumDbfs[idx + 1] &&
+      binPowerDbfs >= spectrumDbfs[idx - 2] &&
+      binPowerDbfs >= spectrumDbfs[idx + 2]
     ) {
       const freqHz = startHz + idx * stepHz;
       peaks.push({
         index: idx,
         freq_hz: freqHz,
-        power_dbfs: val,
+        power_dbfs: binPowerDbfs,
         label: formatFrequencyHz(freqHz),
       });
     }

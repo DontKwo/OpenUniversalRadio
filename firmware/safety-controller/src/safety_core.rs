@@ -55,13 +55,14 @@ pub struct SafetyLimits {
 
 impl Default for SafetyLimits {
     fn default() -> Self {
+        let canonical = our_safety::SafetyThresholds::default();
         Self {
-            max_heartbeat_age_ms: 500,
-            max_swr_x100: 250,
-            max_temp_deci_c: 750,
-            min_supply_mv: 11_000,
-            max_supply_mv: 15_500,
-            tot_limit_ms: 180_000,
+            max_heartbeat_age_ms: canonical.max_heartbeat_age_ms,
+            max_swr_x100: (canonical.max_swr * 100.0) as u16,
+            max_temp_deci_c: (canonical.max_temp_c * 10.0) as i16,
+            min_supply_mv: canonical.min_supply_mv,
+            max_supply_mv: canonical.max_supply_mv,
+            tot_limit_ms: canonical.tot_limit_ms,
         }
     }
 }
@@ -112,6 +113,11 @@ impl SafetyStateMachine {
     /// Returns the current controller state.
     pub const fn state(&self) -> ControllerState {
         self.state
+    }
+
+    /// Returns whether initial boot settling tick has elapsed.
+    pub const fn is_boot_settled(&self) -> bool {
+        self.boot_settling_complete
     }
 
     /// Returns the active limits.

@@ -3,6 +3,7 @@
     activeComplexity,
     activeSkin,
     activeView,
+    setUserComplexity,
     showGodModeDrawer,
     showSelfTestModal,
     showWhyDrawer,
@@ -16,7 +17,7 @@
 
   function handleComplexityChange(event: Event): void {
     const selectEl = event.currentTarget as HTMLSelectElement;
-    activeComplexity.set(selectEl.value as ComplexityLevel);
+    setUserComplexity(selectEl.value as ComplexityLevel);
   }
 </script>
 

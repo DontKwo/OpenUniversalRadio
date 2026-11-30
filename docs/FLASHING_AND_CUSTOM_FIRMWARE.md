@@ -28,13 +28,13 @@ Open Universal Radio makes re-flashing built-in variants and writing your own cu
 ### Method B: RP2040 Drag-and-Drop (`.uf2`)
 1. Hold the white **BOOTSEL** button on the RP2040 Pico while plugging USB into your computer.
 2. Release when the `RPI-RP2` USB drive mounts (works cleanly on Windows, macOS, and Linux with zero drivers).
-3. Generate or download `our_safety_controller.uf2` using [build_uf2.py](../firmware/safety-controller/build_uf2.py) or release assets, then drag the `.uf2` file onto `RPI-RP2`. The board reboots automatically.
+3. Package `our_safety_controller.uf2` from a compiled binary using [build_uf2.py](../firmware/safety-controller/build_uf2.py) (`--input-bin <compiled.bin>`; `--sim-test-stub` is test-only) or release assets, then drag the `.uf2` file onto `RPI-RP2`. The board reboots automatically.
 
 ### Method C: Raspberry Pi 4 A/B `tryboot` & N100 Updates
 Use [pi_ab_image.sh](../firmware/os-image/pi_ab_image.sh) (`--dry-run` inspects partition table safely) or [n100_image.sh](../firmware/os-image/n100_image.sh) to build A/B rollback disk images. On Raspberry Pi, slot B becomes permanent only after `our-daemon --self-test` exits cleanly; otherwise power-cycling restores slot A.
 
 ### Method D: Flashing `OUR-Pocket` (`ESP32-S3` / `RP2040`) via PlatformIO
-The C++20 `OurAppFramework` compiles natively on your PC (`sim_host`) out of the box. When flashing physical ESP32-S3 or RP2040 handheld PCBs, add your board peripheral driver libraries (`PU2CLR SI4735`, `Etherkit Si5351`, `RadioLib`, `TFT_eSPI`) inside [platformio.ini](../firmware/lite-mcu/platformio.ini), plug in USB-C, and run `pio run -e esp32s3_ab_ota -t upload`.
+The C++20 `OurAppFramework` compiles natively on your PC (`sim_host`) out of the box. [platformio.ini](../firmware/lite-mcu/platformio.ini) configures `qio_opi` memory for ESP32-S3-N16R8; add your board peripheral driver libraries (`PU2CLR SI4735`, `Etherkit Si5351`, `RadioLib`, `TFT_eSPI`), plug in USB-C, and run `pio run -e esp32s3_ab_ota -t upload`.
 
 ---
 
@@ -103,7 +103,7 @@ uv run --no-project --python "<python_exe>" python firmware/sdk-templates/our_fw
 
 Customize colors, fonts, screen layouts, and home tiles using `--kind interface-pack`:
 1. Edit the generated YAML manifest matching [interface_pack.schema.json](../contracts/schemas/interface_pack.schema.json).
-2. Drop it into `data/packs/` and validate with [profile_validator.py](../software/workbench/profile_validator.py). Declared permissions (`receive`, `audio`, `transmit_request`) are audited before activation, and the top Safety Strip remains locked and visible in all packs.
+2. Drop it into `data/packs/` and validate with `python -m software.workbench.profile_validator --all data` ([profile_validator.py](../software/workbench/profile_validator.py)). Declared permissions (`receive`, `audio`, `transmit_request`) are audited before activation, and the top Safety Strip remains locked and visible in all packs.
 
 ---
 

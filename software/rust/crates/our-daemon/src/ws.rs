@@ -16,6 +16,11 @@ pub async fn ws_stream_handler(
     State(state): State<DaemonState>,
     mut req: Request<Body>,
 ) -> Response {
+    if let Some(origin) = req.headers().get(header::ORIGIN).and_then(|v| v.to_str().ok()) {
+        if !crate::routes::is_allowed_loopback_origin(origin) {
+            return (StatusCode::FORBIDDEN, "Forbidden WebSocket origin").into_response();
+        }
+    }
     let key = match req
         .headers()
         .get("sec-websocket-key")
@@ -97,7 +102,11 @@ where
                             if stream.read_exact(&mut ext).await.is_err() {
                                 break;
                             }
-                            len = u64::from_be_bytes(ext) as usize;
+                            let raw_len = u64::from_be_bytes(ext);
+                            if raw_len > 1_048_576 {
+                                break;
+                            }
+                            len = raw_len as usize;
                         }
                         if len > 1_048_576 {
                             break;

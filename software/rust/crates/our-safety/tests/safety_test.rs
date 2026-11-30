@@ -236,3 +236,61 @@ fn fault_matrix_heartbeat_thermal_supply_relay_and_hook() {
         SafetyState::LatchedFault(FaultReason::ExternalHookFault)
     );
 }
+
+#[test]
+fn non_finite_inputs_fail_closed_and_software_latches_drive_fault_led() {
+    let mut nan_swr_ctrl = SafetyController::new(SafetyThresholds::default(), DefaultSafetyHook);
+    nan_swr_ctrl.evaluate(&SafetyInputs::default());
+    let out_swr = nan_swr_ctrl.evaluate(&SafetyInputs {
+        arm_switch_on: true,
+        measured_swr: f32::NAN,
+        ..Default::default()
+    });
+    assert!(!out_swr.pa_key_active);
+    assert!(out_swr.fault_led);
+    assert_eq!(
+        nan_swr_ctrl.state(),
+        SafetyState::LatchedFault(FaultReason::AnalogSwrTrip)
+    );
+
+    let mut nan_temp_ctrl = SafetyController::new(SafetyThresholds::default(), DefaultSafetyHook);
+    nan_temp_ctrl.evaluate(&SafetyInputs::default());
+    let out_temp = nan_temp_ctrl.evaluate(&SafetyInputs {
+        arm_switch_on: true,
+        pa_temp_c: f32::NAN,
+        ..Default::default()
+    });
+    assert!(!out_temp.pa_key_active);
+    assert!(out_temp.fault_led);
+    assert_eq!(
+        nan_temp_ctrl.state(),
+        SafetyState::LatchedFault(FaultReason::ThermalOverLimit)
+    );
+    let halted_temp = nan_temp_ctrl.evaluate_with_halted_firmware(&SafetyInputs::default());
+    assert!(halted_temp.fault_led);
+
+    // dt_ms == 0 must allow valid TX without tripping TOT; u32::MAX must saturate safely
+    let mut tot_ctrl = SafetyController::new(SafetyThresholds::default(), DefaultSafetyHook);
+    tot_ctrl.evaluate(&SafetyInputs::default());
+    let zero_dt = tot_ctrl.evaluate(&SafetyInputs {
+        arm_switch_on: true,
+        tx_request: true,
+        dt_ms: 0,
+        ..Default::default()
+    });
+    assert!(zero_dt.pa_key_active);
+    let max_dt = tot_ctrl.evaluate(&SafetyInputs {
+        arm_switch_on: true,
+        tx_request: true,
+        dt_ms: u32::MAX,
+        ..Default::default()
+    });
+    assert!(!max_dt.pa_key_active);
+    assert!(max_dt.fault_led);
+    assert_eq!(
+        tot_ctrl.state(),
+        SafetyState::LatchedFault(FaultReason::TotExpired)
+    );
+    let halted_tot = tot_ctrl.evaluate_with_halted_firmware(&SafetyInputs::default());
+    assert!(halted_tot.fault_led);
+}

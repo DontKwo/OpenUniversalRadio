@@ -40,15 +40,26 @@ def load_netlist(netlist_path: Path) -> dict[str, Any]:
 
 
 def validate_netlist_connections(netlist: dict[str, Any]) -> None:
-    """Verify every net endpoint references a declared component and pin in the netlist."""
+    """Verify net endpoints exist, no net IDs collide, and no non-NC pins are orphaned."""
     comp_pins: dict[str, set[str]] = {}
+    connected_pins: set[tuple[str, str]] = set()
+    nc_pins: set[tuple[str, str]] = set()
     for comp in netlist.get("components", []):
         comp_id = str(comp["id"])
-        pins = {str(pin_item["pin"]) for pin_item in comp.get("pins", [])}
+        pins: set[str] = set()
+        for pin_item in comp.get("pins", []):
+            pin_id = str(pin_item["pin"])
+            pins.add(pin_id)
+            if bool(pin_item.get("no_connect", False)):
+                nc_pins.add((comp_id, pin_id))
         comp_pins[comp_id] = pins
 
+    seen_nets: set[str] = set()
     for net in netlist.get("nets", []):
         net_id = str(net["net_id"])
+        if net_id in seen_nets:
+            raise ValueError(f"Duplicate net_id '{net_id}' in {netlist.get('diagram_id')}")
+        seen_nets.add(net_id)
         from_comp = str(net["from_comp"])
         from_pin = str(net["from_pin"])
         to_comp = str(net["to_comp"])
@@ -57,6 +68,13 @@ def validate_netlist_connections(netlist: dict[str, Any]) -> None:
             raise ValueError(f"Net {net_id} invalid source {from_comp}.{from_pin}")
         if to_comp not in comp_pins or to_pin not in comp_pins[to_comp]:
             raise ValueError(f"Net {net_id} invalid target {to_comp}.{to_pin}")
+        connected_pins.add((from_comp, from_pin))
+        connected_pins.add((to_comp, to_pin))
+
+    for comp_id, pins in comp_pins.items():
+        for pin_id in pins:
+            if (comp_id, pin_id) not in connected_pins and (comp_id, pin_id) not in nc_pins:
+                raise ValueError(f"Unconnected orphan pin {comp_id}.{pin_id} in {netlist.get('diagram_id')}")
 
 
 def _compute_pin_coords(comp: dict[str, Any]) -> dict[str, tuple[float, float, str]]:

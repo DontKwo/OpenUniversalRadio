@@ -191,6 +191,7 @@
       <button
         type="button"
         class={safety.armed ? 'btn-tx' : ''}
+        aria-pressed={safety.armed}
         disabled={busyArm}
         data-testid="bezel.arm_toggle"
         aria-label="Toggle guarded hardware safety arm switch"
@@ -203,6 +204,7 @@
       <button
         type="button"
         class={$daemonStatus.tx_active ? 'btn-danger' : 'btn-tx'}
+        aria-pressed={$daemonStatus.tx_active}
         disabled={busyPtt}
         data-testid="bezel.ptt_trigger"
         aria-label="Hardware PTT transmit toggle trigger"

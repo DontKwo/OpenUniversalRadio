@@ -26,11 +26,13 @@ ALL_SPECS: dict[str, specs.EnvelopeSpec] = {
     **specs.RADIO_ASSEMBLIES,
     **specs.RADIO_PRINTABLE_PARTS,
     **specs.ACCESSORY_PARTS,
+    **specs.EXTRA_PRINTABLE_PARTS,
 }
 
 PRINTABLE_SPECS: dict[str, specs.EnvelopeSpec] = {
     **specs.RADIO_PRINTABLE_PARTS,
     **specs.ACCESSORY_PARTS,
+    **specs.EXTRA_PRINTABLE_PARTS,
 }
 
 EXPECTED_SCAD_NAMES: list[str] = [
@@ -305,11 +307,47 @@ def test_field_internal_component_non_interference() -> None:
 
 @pytest.mark.parametrize("scad_name", EXPECTED_SCAD_NAMES)
 def test_scad_sources_pure_ascii_and_parametric(scad_name: str) -> None:
-    """Verify OpenSCAD files are pure ASCII, licensed, and declare mm parameters."""
+    """Verify OpenSCAD files are pure ASCII, licensed, and use parametric variables in geometry."""
     text = (SCAD_DIR / scad_name).read_text(encoding="ascii")
     assert "CERN-OHL-S-2.0" in text
     assert "_mm =" in text
     assert "module " in text
+    assert "cylinder(" in text
+    assert "m3_insert_bore_mm" in text
+
+
+def test_shell_mating_holes_and_connector_cutouts() -> None:
+    """Verify aligned M3 mating holes across shell halves and true DE-9 / SMA / 1/4-20 bores."""
+    guard_verts = _load_stl_vertices(STL_DIR / "our_nano_top_guard.stl")
+    # Check 3.4 mm M3 clearance hole at (10.5, 10.5) on top guard roof Z=18.0.
+    guard_hole = guard_verts[
+        (guard_verts[:, 0] > 7.5)
+        & (guard_verts[:, 0] < 13.5)
+        & (guard_verts[:, 1] > 7.5)
+        & (guard_verts[:, 1] < 13.5)
+        & (np.isclose(guard_verts[:, 2], 18.0, atol=0.05))
+    ]
+    assert len(guard_hole) >= 8
+    r_guard = np.linalg.norm(guard_hole[:, :2] - np.array([10.5, 10.5]), axis=1)
+    assert 3.2 <= 2.0 * float(r_guard.min()) <= 3.6
+
+    # Check OUR-Field 6 perimeter M3 holes match bezel bosses (108.0, 10.0) on rear chassis floor Z=5.0.
+    field_verts = _load_stl_vertices(STL_DIR / "our_field_rear_chassis.stl")
+    mid_boss_hole = field_verts[
+        (field_verts[:, 0] > 105.0)
+        & (field_verts[:, 0] < 111.0)
+        & (field_verts[:, 1] > 7.0)
+        & (field_verts[:, 1] < 13.0)
+        & (np.isclose(field_verts[:, 2], 5.0, atol=0.05))
+    ]
+    assert len(mid_boss_hole) >= 8
+
+    # Check DE-9 20.0 x 11.4 mm cutout and 6.7 mm SMA bore tolerances.
+    assert math.isclose(specs.DE9_CUTOUT_W_MM, 20.0)
+    assert math.isclose(specs.DE9_CUTOUT_H_MM, 11.4)
+    assert math.isclose(specs.DE9_MOUNT_PITCH_MM, 25.0)
+    assert math.isclose(specs.SMA_BULKHEAD_BORE_MM, 6.7)
+    assert math.isclose(specs.TRIPOD_INSERT_BORE_MM, 8.2)
 
 
 @pytest.mark.parametrize("png_name", EXPECTED_PNG_NAMES)

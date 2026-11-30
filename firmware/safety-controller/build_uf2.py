@@ -60,12 +60,17 @@ def build_safety_controller_uf2(
     input_bin_path: Path | None,
     output_uf2_path: Path,
     version: str = "0.1.0",
+    allow_sim_stub: bool = True,
 ) -> dict[str, Any]:
     """Generates a UF2 file and matching firmware manifest dictionary."""
     if input_bin_path is not None:
+        if not input_bin_path.is_file():
+            raise FileNotFoundError(f"Compiled firmware binary not found: {input_bin_path}")
         payload_bytes = input_bin_path.read_bytes()
     else:
-        payload_bytes = f"OUR-SAFETY-RP2040:{version}".encode("ascii").ljust(256, b"\xFF")
+        if not allow_sim_stub:
+            raise ValueError("Missing --input-bin; pass --sim-test-stub only for test packaging.")
+        payload_bytes = f"OUR-SAFETY-RP2040-SIM-STUB:{version}".encode("ascii").ljust(256, b"\xFF")
 
     uf2_bytes = encode_uf2_blocks(payload_bytes=payload_bytes)
     output_uf2_path.parent.mkdir(parents=True, exist_ok=True)
@@ -88,14 +93,15 @@ def build_safety_controller_uf2(
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parses command-line arguments for UF2 generation."""
     parser = argparse.ArgumentParser(description="Package RP2040 Safety Controller UF2 image")
-    parser.add_argument("--input-bin", type=Path, default=None, help="Optional compiled binary path")
+    parser.add_argument("--input-bin", type=Path, default=None, help="Compiled RP2040 firmware binary (.bin)")
+    parser.add_argument("--sim-test-stub", action="store_true", help="Allow test stub payload without --input-bin")
     parser.add_argument(
         "--output",
         type=Path,
         default=Path("dist/our_safety_controller.uf2"),
         help="Destination UF2 output path",
     )
-    parser.add_argument("--version", type=str, default="0.1.0", help="Firmware semantic version")
+    parser.add_argument("--version", type=str, default="0.2.0", help="Firmware semantic version")
     return parser.parse_args(argv)
 
 
@@ -103,7 +109,10 @@ def main(argv: list[str] | None = None) -> int:
     """CLI entrypoint for building the safety controller UF2 image."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     args = parse_args(argv)
-    manifest = build_safety_controller_uf2(args.input_bin, args.output, args.version)
+    if args.input_bin is None and not args.sim_test_stub:
+        LOGGER.error("Refusing to emit unbootable UF2 without --input-bin (pass --sim-test-stub only for test artifacts)")
+        return 2
+    manifest = build_safety_controller_uf2(args.input_bin, args.output, args.version, allow_sim_stub=args.sim_test_stub)
     LOGGER.info("Built UF2 %s (%d bytes, sha256=%s)", args.output, manifest["size_bytes"], manifest["sha256"])
     return 0
 

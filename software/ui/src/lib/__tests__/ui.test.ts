@@ -3,7 +3,9 @@ import { join, resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { buildWebSocketUrl, normalizeArrayPayload, RadioApiClient } from '../api';
 import {
+  normalizeDecodedEvents,
   normalizeFirmwareCatalog,
+  normalizePreflight,
   normalizeRecording,
   normalizeSafetyState,
   normalizeStreamFrame,
@@ -15,6 +17,7 @@ import { formatBytes, formatFrequencyHz, formatTemplate } from '../strings';
 import {
   computeContrastRatio,
   getCanvasThemeColors,
+  normalizeThemeId,
   samplePaletteRgb,
   THEME_LIST,
   WATERFALL_PALETTE_LIST,
@@ -49,7 +52,11 @@ describe('Theme accessibility and palette math', () => {
       expect(computeContrastRatio(pack.dangerContrast, pack.dangerFill)).toBeGreaterThanOrEqual(minRatio);
       expect(computeContrastRatio(pack.successContrast, pack.successFill)).toBeGreaterThanOrEqual(minRatio);
       expect(computeContrastRatio(pack.warnContrast, pack.warnFill)).toBeGreaterThanOrEqual(minRatio);
+      expect(computeContrastRatio(pack.borderSubtle, pack.bgSecondary)).toBeGreaterThanOrEqual(3.0);
     }
+    expect(normalizeThemeId('modern_dark')).toBe('modern-dark');
+    expect(normalizeThemeId('high_contrast')).toBe('high-contrast');
+    expect(normalizeThemeId('unknown_pack')).toBe('modern-dark');
   });
 
   it('samples all 5 waterfall palettes cleanly within 0..255 RGB bounds', () => {
@@ -237,6 +244,24 @@ describe('API client routing and friendly error formatting', () => {
     expect(rec.id).toBe('rewind_test_1');
     expect(rec.center_hz).toBe(100_100_000);
     expect(rec.filename).toBe('rewind_test_1.sigmf-data');
+
+    const preflightReadable = normalizePreflight({
+      allowed: false,
+      blocked_by: 'safety_controller_disarmed',
+      reasons: ['safety_controller_disarmed'],
+      hardfloor: { allowed: true, would_block: false, citations: [] },
+      rf_exposure: { safe_distance_uncontrolled_m: 1.2 },
+    });
+    expect(preflightReadable.allowed).toBe(false);
+    expect(preflightReadable.reasons[0]).toContain('Safety Controller must be ARMED');
+
+    const evts = normalizeDecodedEvents([
+      { id: 'e1', kind: 'adsb', freq_hz: 1_090_000_000, callsign_or_id: 'UAL123', summary: 'FL340', lat: 37.6, lon: -122.3 },
+      { id: 'e2', protocol: 'HI-21CM', freq_hz: 1_420_405_752, callsign_or_id: 'H1', summary: 'Line drift' },
+    ]);
+    expect(evts).toHaveLength(2);
+    expect(evts[0].callsign_or_id).toBe('UAL123');
+    expect(evts[1].kind).toBe('weather_sat');
   });
 });
 
@@ -252,8 +277,7 @@ describe('Source hygiene and UI quality invariants', () => {
     for (const filePath of files) {
       const normalizedPath = filePath.replace(/\\/g, '/');
       const content = readFileSync(filePath, 'utf8');
-      const isThemeModule =
-        normalizedPath.endsWith('/lib/theme.ts') || normalizedPath.endsWith('/lib/theme.css');
+      const isThemeModule = normalizedPath.endsWith('/lib/theme.ts') || normalizedPath.endsWith('/lib/theme.css');
       const isTestFile = normalizedPath.includes('/__tests__/');
 
       const forbiddenLogCall = `${'console'}.${'log'}(`;

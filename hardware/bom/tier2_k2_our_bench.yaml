@@ -22,11 +22,11 @@ slots:
     thermal_limit_c: 65.0
     connector: SMA-F
     alternatives:
-      - part: Waveshare SX1262 868/915 MHz USB-C Transceiver Exciter
+      - part: Waveshare USB-TO-LoRa-x2 SX1262 868/915 MHz USB-C Transceiver
         vendor: Waveshare
-        sku: WS-SX1262-868M-USB
+        sku: WS-USB-TO-LORA-X2
         unit_usd: 28.00
-        source_url_or_ref: https://www.waveshare.com/sx1262-lorawan-hat.htm
+        source_url_or_ref: https://www.waveshare.com/usb-to-lora-x2.htm
       - part: Analog Devices ADALM-Pluto Rev C/D (70 MHz - 6 GHz Full-Duplex)
         vendor: DigiKey
         sku: ADALM-PLUTO-ND

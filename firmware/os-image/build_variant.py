@@ -60,14 +60,23 @@ def plan_variant_build(
         raise ValueError(f"Unsupported target_arch: {resolved_arch}")
 
     flash_method, rollback_capable = TARGET_FLASH_MAP[resolved_arch]
-    cargo_command = [
-        "cargo",
-        "build",
-        "--release",
-        "--no-default-features",
-        "--features",
-        ",".join(spec.cargo_features),
-    ]
+    if variant == "lite-mcu":
+        build_command = ["pio", "run", "-d", "firmware/lite-mcu", "-e", "esp32s3_ab_ota"]
+    elif resolved_arch == "rp2040":
+        build_command = ["cargo", "build", "--manifest-path", "firmware/safety-controller/Cargo.toml", "--release"]
+    else:
+        build_command = [
+            "cargo",
+            "build",
+            "--manifest-path",
+            "software/rust/Cargo.toml",
+            "-p",
+            "our-daemon",
+            "--release",
+            "--no-default-features",
+            "--features",
+            ",".join(spec.cargo_features),
+        ]
     payload_bytes = (
         artifact_bytes
         if artifact_bytes is not None
@@ -83,7 +92,7 @@ def plan_variant_build(
         "flash_method": flash_method,
     }
     return {
-        "command": cargo_command,
+        "command": build_command,
         "features": list(spec.cargo_features),
         "manifest": manifest,
     }
@@ -117,6 +126,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--version", default="0.1.0", help="Semantic version")
     parser.add_argument("--binary", type=Path, default=None, help="Optional compiled binary to hash")
     parser.add_argument("--out", type=Path, default=Path("dist/variant_manifest.json"), help="Output manifest JSON")
+    parser.add_argument("--dry-run", action="store_true", help="Print build command and manifest without writing files")
     return parser.parse_args(argv)
 
 
@@ -124,6 +134,16 @@ def main(argv: list[str] | None = None) -> int:
     """CLI entrypoint for variant build manifest creation."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     args = parse_args(argv)
+    if args.dry_run:
+        artifact_bytes = args.binary.read_bytes() if args.binary is not None else None
+        plan = plan_variant_build(
+            variant=args.variant,
+            target_arch=args.arch,
+            version=args.version,
+            artifact_bytes=artifact_bytes,
+        )
+        print(json.dumps(plan, indent=2))
+        return 0
     plan = write_variant_manifest(
         variant=args.variant,
         output_path=args.out,

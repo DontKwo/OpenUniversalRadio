@@ -143,7 +143,7 @@ export const RF_LESSONS: LessonItem[] = [
     summary: 'Compare 200 kHz broadcast FM width against 12.5 kHz VHF marine and weather channels on the waterfall.',
     practiceFreqHz: 98_500_000,
     practiceMode: 'FM',
-    scenarioId: 'vhf_starter',
+    scenarioId: 'fm_city_broadcast',
     question: 'Why does a broadcast FM station appear much wider on the waterfall than a NOAA weather channel?',
     choices: [
       'Broadcast FM uses +/-75 kHz deviation (~200 kHz occupied bandwidth) versus +/-5 kHz for NFM.',
@@ -160,7 +160,7 @@ export const RF_LESSONS: LessonItem[] = [
     summary: 'Test how TransmitService enforces ITU RR 5.200 on 121.5 MHz while distinguishing 118-137 MHz advisory confirmations.',
     practiceFreqHz: 121_500_000,
     practiceMode: 'AM',
-    scenarioId: 'vhf_starter',
+    scenarioId: 'vhf_safety_and_aprs',
     question: 'What happens if an emission image or sideband overlaps 121.5 MHz +/- 12.5 kHz on a real antenna?',
     choices: [
       'TransmitService blocks keying with ITU RR 5.200 citation regardless of license class.',
@@ -177,7 +177,7 @@ export const RF_LESSONS: LessonItem[] = [
     summary: 'Explore how reflected power trips the Safety Controller latch and why harmonics require per-band LPFs.',
     practiceFreqHz: 14_074_000,
     practiceMode: 'USB',
-    scenarioId: 'hf_digital',
+    scenarioId: 'hf_20m_digital_contest',
     question: 'Where should the directional SWR coupler sit in a P1-P4 transmit chain?',
     choices: [
       'Nearest the antenna after the low-pass filter and T/R relay so it measures true forward and reflected antenna power.',

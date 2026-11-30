@@ -127,6 +127,19 @@ pub fn compute_drive_ladder(
     filter: Option<&HardwareProfile>,
 ) -> DriveLadderPlan {
     let mut warnings = Vec::new();
+    if !freq_hz.is_finite() || !desired_power_w.is_finite() || freq_hz < 500.0 || desired_power_w < 0.0 {
+        return DriveLadderPlan {
+            feasible: false,
+            sdr_output_dbm: -100.0,
+            required_attenuator_db: 0.0,
+            amp_input_dbm: -100.0,
+            expected_output_w: 0.0,
+            lpf_required: false,
+            lpf_ok: false,
+            warnings,
+            refusal_reason: Some("Invalid non-finite or negative frequency/power parameters.".to_string()),
+        };
+    }
     if !sdr.can_tx.unwrap_or(false) {
         return DriveLadderPlan {
             feasible: false,
@@ -140,9 +153,61 @@ pub fn compute_drive_ladder(
             refusal_reason: Some(format!("{} is a receive-only SDR.", sdr.name)),
         };
     }
+    if freq_hz < sdr.min_hz || freq_hz > sdr.max_hz {
+        return DriveLadderPlan {
+            feasible: false,
+            sdr_output_dbm: -100.0,
+            required_attenuator_db: 0.0,
+            amp_input_dbm: -100.0,
+            expected_output_w: 0.0,
+            lpf_required: false,
+            lpf_ok: false,
+            warnings,
+            refusal_reason: Some(format!(
+                "Frequency {:.3} MHz outside {} tuning range ({:.3}-{:.3} MHz).",
+                freq_hz / 1e6,
+                sdr.name,
+                sdr.min_hz / 1e6,
+                sdr.max_hz / 1e6
+            )),
+        };
+    }
 
     let sdr_max_w = sdr.tx_power_max_w.unwrap_or(0.01).max(1e-6);
     let sdr_max_dbm = watts_to_dbm(sdr_max_w);
+    if let Some(f) = filter {
+        if f.can_tx == Some(false) {
+            return DriveLadderPlan {
+                feasible: false,
+                sdr_output_dbm: sdr_max_dbm,
+                required_attenuator_db: 0.0,
+                amp_input_dbm: -100.0,
+                expected_output_w: 0.0,
+                lpf_required: true,
+                lpf_ok: false,
+                warnings,
+                refusal_reason: Some(format!("{} is a receive-only filter and cannot be placed in TX path.", f.name)),
+            };
+        }
+        if let Some(rating_w) = f.power_rating_w {
+            if desired_power_w > rating_w + 1e-6 {
+                return DriveLadderPlan {
+                    feasible: false,
+                    sdr_output_dbm: sdr_max_dbm,
+                    required_attenuator_db: 0.0,
+                    amp_input_dbm: -100.0,
+                    expected_output_w: 0.0,
+                    lpf_required: true,
+                    lpf_ok: false,
+                    warnings,
+                    refusal_reason: Some(format!(
+                        "Requested {:.2} W exceeds {} power rating {:.2} W.",
+                        desired_power_w, f.name, rating_w
+                    )),
+                };
+            }
+        }
+    }
     let lpf_ok = filter
         .map(|f| {
             f.kind == HardwareKind::Filter
@@ -236,7 +301,16 @@ pub fn compute_drive_ladder(
 
     let gain_db = amp.gain_db.unwrap_or(10.0);
     let target_dbm = watts_to_dbm(desired_power_w.max(1e-4));
-    let needed_drive_dbm = target_dbm - gain_db;
+    let mut needed_drive_dbm = target_dbm - gain_db;
+    if let Some(req_drive) = amp.required_drive_dbm {
+        if needed_drive_dbm > req_drive + 3.0 {
+            warnings.push(format!(
+                "{} nominal full-rated drive is {:.1} dBm.",
+                amp.name, req_drive
+            ));
+        }
+        needed_drive_dbm = needed_drive_dbm.min(req_drive);
+    }
     let max_in_dbm = amp.max_input_drive_dbm.unwrap_or(40.0);
     if needed_drive_dbm > max_in_dbm {
         return DriveLadderPlan {
@@ -453,6 +527,7 @@ pub fn score_tasks(
     sdr: &HardwareProfile,
     antenna: &HardwareProfile,
     filter: Option<&HardwareProfile>,
+    dummy_load_engaged: bool,
 ) -> Vec<ScoredTask> {
     tasks
         .iter()
@@ -463,7 +538,7 @@ pub fn score_tasks(
                 mode: &task.mode,
                 direction: task.direction,
                 desired_tx_power_w: if is_tx { 0.01 } else { 0.0 },
-                dummy_load_engaged: true,
+                dummy_load_engaged,
                 sdr,
                 antenna,
                 amplifier: None,

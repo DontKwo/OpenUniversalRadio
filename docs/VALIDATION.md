@@ -8,14 +8,14 @@ This document records verified electrical, mechanical CAD/STL, firmware, softwar
 
 | Verification Domain | Artifact or Suite | Result | Scope Covered |
 | --- | --- | --- | --- |
-| Rust Core Workspace | [software/rust/Cargo.toml](../software/rust/Cargo.toml) | 38 passed | All 9 workspace crates + embedded asset extraction under offline build |
+| Rust Core Workspace | [software/rust/Cargo.toml](../software/rust/Cargo.toml) | 44 passed | All 9 workspace crates + embedded asset extraction under offline build |
 | Receive-Only Compile Variant | [our-transmit](../software/rust/crates/our-transmit/src/lib.rs) | 2 passed | No-default-features receive-only build gate |
 | `#![no_std]` Safety Core Check | [our-safety](../software/rust/crates/our-safety/src/lib.rs) | Passed (`cargo check`) | Host-independent `no_std` core compile gate |
 | Daemon Startup Self-Test | [our-daemon](../software/rust/crates/our-daemon/src/main.rs) | 7/7 checks passed | Contracts, Hard Floor, Safety FSM, FFT, Planner, OUR-Sim, Embedded UI |
 | Safety Controller Firmware | [safety-controller](../firmware/safety-controller/Cargo.toml) | 5 passed | RP2040 pin map, hardware interlock, SWR latch, custom hook |
 | WASM DSP Plugin SDK | [wasm-dsp-plugin](../firmware/sdk-templates/wasm-dsp-plugin/Cargo.toml) | 2 passed + `.wasm` built | Plugin metadata, tone detection, `wasm32-unknown-unknown` release |
 | Lite-MCU C++20 Firmware | [lite-mcu](../firmware/lite-mcu/sim_host/test_firmware.cpp) | Passed (`host_sim`, `esp32s3`, `rp2040`) | `-Wall -Wextra -Werror` across 6 apps and `OUR-SCH-006` pin uniqueness |
-| CAD & STL Mechanical Suite | [test_cad_mechanical.py](../tests/test_cad_mechanical.py) | 141 passed | 14 `.scad`, 29 watertight `.stl`, 9 `.png` engineering sheets |
+| CAD & STL Mechanical Suite | [test_cad_mechanical.py](../tests/test_cad_mechanical.py) | 146 passed | 14 `.scad`, 30 watertight `.stl`, 9 `.png` engineering sheets |
 | Hardware, RF & BOM Suite | [test_hardware_engineering.py](../tests/test_hardware_engineering.py) | 20 passed | 8 BOMs, 6 netlists, 12 diagrams, Friis/IIP3/OET-65/thermal |
 | Workbench & Flasher Suite | [test_workbench.py](../tests/test_workbench.py) | 13 passed | Schema/physics guards, approval gates, UF2/OTA roundtrip |
 | Svelte UI Typecheck & Unit | [software/ui/package.json](../software/ui/package.json) | 0 errors + 8 passed | `svelte-check` (0 warnings) and Vitest UI invariants |
@@ -33,15 +33,15 @@ This document records verified electrical, mechanical CAD/STL, firmware, softwar
 
 ## Mechanical CAD & STL Validation
 
-1. **Parametric CAD & Watertight STL Export**: Verified all 14 OpenSCAD models under [hardware/cad/scad/](../hardware/cad/scad/our_field.scad) and all 29 binary STL files under [hardware/cad/stl/](../hardware/cad/stl/our_field_assembly.stl).
-2. **Manifold & Printability Gates**: Every STL passed strict 2-manifold edge-incidence and single/multi-component checks (`test_every_stl_strictly_watertight_manifold`). All 16 printable split parts satisfy `components == 1` and fit inside a 220 mm print bed (split base panels <= 215 mm) with verified 0.25 mm sliding dovetail clearance against [cad_specs.py](../hardware/cad/cad_specs.py).
+1. **Parametric CAD & Watertight STL Export**: Verified all 14 OpenSCAD models under [hardware/cad/scad/](../hardware/cad/scad/our_field.scad) and all 30 binary STL files under [hardware/cad/stl/](../hardware/cad/stl/our_field_assembly.stl).
+2. **Manifold & Printability Gates**: Every STL passed strict 2-manifold edge-incidence and single/multi-component checks (`test_every_stl_strictly_watertight_manifold`). All 17 printable split parts (including `acc_safety_controller_lid.stl`) satisfy `components == 1` and fit inside a 220 mm print bed (split base panels <= 215 mm) with verified 0.25 mm sliding dovetail clearance against [cad_specs.py](../hardware/cad/cad_specs.py).
 3. **Shaded Engineering Sheets**: Verified all 9 high-DPI shaded PNG orthographic and isometric sheets under [assets/cad/](../assets/cad/cad_01_lineup_comparison.png).
 
 ---
 
 ## Core Rust Stack, Data Contracts & Safety Boundary
 
-1. **Data Bundle Schema & Physics Integrity**: Validated 48 YAML files under `data/` (21 hardware profiles, 12 task recipes, 6 scenarios, 6 interface packs, `hardfloor.yaml`, `bandplans/us.yaml`, and `config/default_config.yaml`) against JSON Schemas under [contracts/schemas/](../contracts/schemas/config.schema.json) via [profile_validator.py](../software/workbench/profile_validator.py) and `our-contracts`.
+1. **Data Bundle Schema & Physics Integrity**: Validated 47 YAML files under `data/` (20 hardware profiles, 12 task recipes, 6 scenarios, 6 interface packs, `hardfloor.yaml`, `bandplans/us.yaml`, and `config/default_config.yaml`) against JSON Schemas under [contracts/schemas/](../contracts/schemas/config.schema.json) via [profile_validator.py](../software/workbench/profile_validator.py) and `our-contracts`.
 2. **ITU RR 2024 Hard Floor**: Verified all 55 ITU RR 2024 restricted entries block transmit on live antennas by both center frequency and emission bandwidth / LO leakage / image overlap, while preserving `1240-1300 MHz` and `4990-5000 MHz` open exclusions (`our-hardfloor` 5 tests). Dummy-load and simulator paths return explicit diagnostic flags (`WOULD BLOCK ON ANTENNA` with ITU citation).
 3. **Safety FSM & Interlock**: Verified power-up `Off` invariant, `Off -> SafeIdle -> ArmedDummy/ArmedLive -> Keyed` transitions, sub-millisecond analog SWR comparator latch requiring manual reset, halted-firmware interlock drop, and watchdog/thermal fault matrix across both [our-safety](../software/rust/crates/our-safety/tests/safety_test.rs) (5 tests) and [safety-controller](../firmware/safety-controller/src/lib.rs) (5 tests).
 4. **DSP, Planner, HAL, Simulator & HTTP/WS Daemon**: Verified radix-2 FFT accuracy, AM/FM/SSB/CW modulation roundtrips, rewindable IQ SigMF capture, honesty-first antenna scoring, harmonic LPF suppression in `our-sim`, and every OpenAPI endpoint plus binary WebSocket spectrum frames in `our-daemon`.

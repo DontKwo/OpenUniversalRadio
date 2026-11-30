@@ -97,8 +97,8 @@ mod tests {
     #[test]
     fn extracts_schema_valid_data_bundle_and_preserves_user_edits() {
         assert!(!EMBEDDED_DATA_FILES.is_empty());
-        let tmp = tempfile::tempdir().expect("create tempdir");
-        let target = tmp.path().join("our_data");
+        let temp_dir = tempfile::tempdir().expect("create tempdir");
+        let target = temp_dir.path().join("our_data");
 
         let resolved = resolve_or_extract_data_dir(&target).expect("extract embedded data");
         assert_eq!(resolved, target);
@@ -117,13 +117,12 @@ mod tests {
         modified.push_str(custom_marker);
         fs::write(&cfg_path, &modified).expect("write user edit");
 
-        let resolved_again =
-            resolve_or_extract_data_dir(&target).expect("re-resolve existing data dir");
+        let resolved_again = resolve_or_extract_data_dir(&target).expect("re-resolve existing data dir");
         assert_eq!(resolved_again, target);
         let after = fs::read_to_string(&cfg_path).expect("re-read config");
         assert!(after.ends_with(custom_marker));
 
-        let another_sub = tmp.path().join("partial_data");
+        let another_sub = temp_dir.path().join("partial_data");
         fs::create_dir_all(another_sub.join("config")).expect("create partial dir");
         fs::write(
             another_sub.join("config").join("default_config.yaml"),

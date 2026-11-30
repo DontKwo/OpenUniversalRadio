@@ -38,11 +38,15 @@
   let pwrResult: PowerBudgetResult | null = null;
 
   let twinFreqMhz = 146.52;
-  let twinAntennaId = 'telescopic_whip';
+  let twinAntennaId = 'ant_telescopic_whip';
+  let twinAntennaInitialized = false;
   let twinResult: PlanResult | null = null;
   let busyTool = false;
 
-  $: twinAntennaId = $daemonStatus.telemetry.active_antenna || twinAntennaId;
+  $: if (!twinAntennaInitialized && $daemonStatus.telemetry.active_antenna) {
+    twinAntennaId = $daemonStatus.telemetry.active_antenna;
+    twinAntennaInitialized = true;
+  }
   $: antennas = $profileList.filter((item) => item.kind === 'antenna');
   $: swrPoints = [1.0, 1.15, 1.3, 1.55, 2.0, 2.75].map((swrVal, idx) => ({
     idx,
@@ -362,8 +366,8 @@
             bind:value={twinAntennaId}
           >
             {#if antennas.length === 0}
-              <option value="telescopic_whip">Telescopic Whip</option>
-              <option value="adsb_collinear_1090">1090 MHz ADS-B Collinear</option>
+              <option value="ant_telescopic_whip">Telescopic Whip</option>
+              <option value="ant_adsb_1090">1090 MHz ADS-B Collinear</option>
             {:else}
               {#each antennas as ant (ant.id)}
                 <option value={ant.id}>{ant.name}</option>

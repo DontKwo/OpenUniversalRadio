@@ -35,6 +35,30 @@ paths:
       responses:
         "200":
           description: Reverted configuration
+  /radio/tune:
+    post:
+      summary: Tune frequency, modulation mode, bandwidth, sample rate, or squelch on active radio
+      responses:
+        "200":
+          description: Updated radio state
+  /hal:
+    get:
+      summary: Inspect active HAL backend, capabilities, and hardware telemetry
+      responses:
+        "200":
+          description: Active HAL status
+  /hal/connect:
+    post:
+      summary: Connect daemon to our_sim, rtl_tcp, rig_hamlib, or SigMF file replay backend
+      responses:
+        "200":
+          description: Backend connected
+  /hal/disconnect:
+    post:
+      summary: Disconnect external HAL and return safely to OUR-Sim simulator
+      responses:
+        "200":
+          description: Returned to simulator
   /tasks:
     get:
       summary: List task recipes with antenna suitability scores
@@ -185,3 +209,57 @@ paths:
       responses:
         "200":
           description: Saved recording metadata
+  /library/recordings/{stem}/meta:
+    get:
+      summary: Download raw SigMF metadata JSON file
+      parameters:
+        - name: stem
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: SigMF metadata file
+  /library/recordings/{stem}/data:
+    get:
+      summary: Download raw SigMF cf32_le binary IQ capture file
+      parameters:
+        - name: stem
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: SigMF binary data file
+  /library/recordings/{stem}:
+    delete:
+      summary: Permanently delete SigMF metadata and IQ data files for a recording
+      parameters:
+        - name: stem
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Recording deleted
+  /library/recordings/{stem}/replay:
+    post:
+      summary: Switch daemon HAL into SigMF file replay for the specified recording
+      parameters:
+        - name: stem
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: File replay activated
+  /ws/stream:
+    get:
+      summary: Live RFC 6455 WebSocket spectrum, telemetry, decoded events, and PCM16 audio stream
+      responses:
+        "101":
+          description: Switching Protocols to WebSocket

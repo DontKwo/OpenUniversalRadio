@@ -1,4 +1,4 @@
-use our_contracts::{SimEmitter, SimScenario};
+use our_contracts::{utc_now_iso, SimEmitter, SimScenario};
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use serde::{Deserialize, Serialize};
@@ -35,6 +35,20 @@ impl Default for SimFaults {
             heartbeat_loss: false,
         }
     }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DecodedEvent {
+    pub id: String,
+    pub timestamp: String,
+    pub protocol: String,
+    pub freq_hz: f64,
+    pub summary: String,
+    pub callsign_or_id: String,
+    pub lat: Option<f64>,
+    pub lon: Option<f64>,
+    pub altitude_m: Option<f64>,
+    pub snr_db: f32,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -282,6 +296,71 @@ impl OurSimEngine {
         out
     }
 
+    pub fn decoded_events(&self) -> Vec<DecodedEvent> {
+        let ts = utc_now_iso();
+        let tick = self.sample_cursor / 1024;
+        let phase = (tick % 60) as f64;
+        let mut events = Vec::new();
+        for (idx, em) in self.scenario.emitters.iter().enumerate() {
+            let mod_up = em.modulation.to_ascii_uppercase();
+            let protocol = match mod_up.as_str() {
+                "ADSB" => "ADSB",
+                "FT8" => "FT8",
+                "APRS" => "APRS",
+                "AIS" => "AIS",
+                "FM" => "RDS",
+                "HI" => "HI-21CM",
+                "LORA" => "LORA",
+                _ => "SIG",
+            };
+            let (lat, lon, alt, call) = match mod_up.as_str() {
+                "ADSB" => {
+                    let sign = if idx % 2 == 0 { 1.0 } else { -1.0 };
+                    let dlat = 0.04 * (idx as f64 + 1.0) * sign + phase * 0.0012;
+                    let dlon = -0.05 * (idx as f64 + 1.0) * sign - phase * 0.0015;
+                    (
+                        Some(37.6213 + dlat),
+                        Some(-122.3790 + dlon),
+                        Some(3200.0 + (idx as f64) * 1450.0),
+                        em.label.clone(),
+                    )
+                }
+                "APRS" => (
+                    Some(37.765 + (idx as f64) * 0.012 + phase * 0.0002),
+                    Some(-122.419 - (idx as f64) * 0.015),
+                    Some(85.0),
+                    "W6OUR-9".to_string(),
+                ),
+                "AIS" => (
+                    Some(37.812 + phase * 0.0003),
+                    Some(-122.365 - phase * 0.0002),
+                    Some(0.0),
+                    "MMSI-36699812".to_string(),
+                ),
+                _ => (None, None, None, em.label.clone()),
+            };
+            let snr_db = (em.power_dbfs - self.scenario.noise_floor_dbfs).max(3.0) as f32;
+            let summary = if em.payload.is_empty() {
+                format!("{} ({}) SNR {:.1} dB", em.label, mod_up, snr_db)
+            } else {
+                em.payload.clone()
+            };
+            events.push(DecodedEvent {
+                id: format!("ev_{}_{}", self.scenario.id, idx),
+                timestamp: ts.clone(),
+                protocol: protocol.to_string(),
+                freq_hz: em.freq_hz,
+                summary,
+                callsign_or_id: call,
+                lat,
+                lon,
+                altitude_m: alt,
+                snr_db,
+            });
+        }
+        events
+    }
+
     fn mix_emitter(
         &mut self,
         buf: &mut [[f32; 2]],
@@ -300,10 +379,9 @@ impl OurSimEngine {
             let t = (n as f64) / fs;
             let (bb_i, bb_q) = match mod_upper.as_str() {
                 "FM" => {
-                    let msg = (2.0 * PI * 1_000.0 * t).sin();
                     let pilot = 0.1 * (2.0 * PI * 19_000.0 * t).sin();
-                    let inst_phase =
-                        2.0 * PI * 75_000.0 * (-msg.cos() / (2.0 * PI * 1_000.0)) + 0.5 * pilot;
+                    let mod_phase = -(2.0 * PI * 1_000.0 * t).cos() / (2.0 * PI * 1_000.0);
+                    let inst_phase = 2.0 * PI * 75_000.0 * mod_phase + 0.5 * pilot;
                     (inst_phase.cos(), inst_phase.sin())
                 }
                 "NFM" | "APRS" | "AIS" => {
@@ -348,8 +426,7 @@ impl OurSimEngine {
                     let bw = em.bandwidth_hz.max(125_000.0);
                     let sym_dur = 0.008;
                     let t_sym = t % sym_dur;
-                    let inst_f = -0.5 * bw + bw * (t_sym / sym_dur);
-                    let p = 2.0 * PI * inst_f * t_sym * 0.5;
+                    let p = 2.0 * PI * (-0.5 * bw * t_sym + 0.5 * bw * t_sym * t_sym / sym_dur);
                     (p.cos(), p.sin())
                 }
                 "HI" => {

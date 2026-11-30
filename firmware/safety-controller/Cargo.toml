@@ -1,6 +1,6 @@
 [package]
 name = "our-safety-controller"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "MIT"
 description = "RP2040 no_std hardware safety controller firmware for Open Universal Radio"
@@ -8,6 +8,9 @@ description = "RP2040 no_std hardware safety controller firmware for Open Univer
 [lib]
 name = "our_safety_controller"
 path = "src/lib.rs"
+
+[dependencies]
+our-safety = { path = "../../software/rust/crates/our-safety", default-features = false }
 
 [features]
 default = []

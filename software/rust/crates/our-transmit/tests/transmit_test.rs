@@ -209,3 +209,85 @@ fn receive_only_feature_disables_all_transmit_paths() {
     assert_eq!(v.blocked_by.as_deref(), Some("receive_only_build"));
     assert_eq!(v.compile_variant, "receive-only");
 }
+
+#[cfg(not(feature = "receive-only"))]
+#[test]
+fn strict_bandplan_containment_frs_murs_power_nan_and_runtime_variant() {
+    let bundle = load_bundle();
+    let mut svc = TransmitService::new(bundle.hardfloor.clone(), bundle.bandplan_us.clone());
+    let hl2 = bundle.profile_by_id("hermes_lite_2").unwrap();
+    let hackrf = bundle.profile_by_id("hackrf_pro").unwrap();
+    let lpf = bundle.profile_by_id("flt_hf_vhf_lpf_bank").unwrap();
+    let fm_notch = bundle.profile_by_id("flt_fm_notch").unwrap();
+    let armed = SafetyInputs {
+        arm_switch_on: true,
+        ..Default::default()
+    };
+
+    // 1. Partial edge overlap outside 2m (143.95 MHz +/- 100 kHz spans 143.85..144.05 MHz) blocked
+    let edge_req = TransmitRequest {
+        policy_mode: PolicyMode::Strict,
+        occupied_bw_hz: 200_000.0,
+        lpf_missing_confirmed: true,
+        ..base_tx_req(143_950_000.0, 0.01)
+    };
+    let v_edge = svc.evaluate_and_key(&edge_req, hackrf, None, Some(lpf), &armed);
+    assert!(!v_edge.allowed);
+    assert_eq!(v_edge.blocked_by.as_deref(), Some("policy_strict_bandplan"));
+
+    // 2. FRS/GMRS 462.5625 MHz is allowed in Strict mode cleanly now that UHF public safety is split
+    let frs_req = TransmitRequest {
+        policy_mode: PolicyMode::Strict,
+        occupied_bw_hz: 12_500.0,
+        lpf_missing_confirmed: true,
+        ..base_tx_req(462_562_500.0, 0.01)
+    };
+    let v_frs = svc.evaluate_and_key(&frs_req, hackrf, None, None, &armed);
+    assert!(v_frs.allowed && v_frs.tx_active);
+    let _ = svc.unkey(&armed);
+
+    // 3. Part 90 gap between MURS channels (152.500 MHz) must be blocked in Strict mode
+    let murs_gap = TransmitRequest {
+        policy_mode: PolicyMode::Strict,
+        occupied_bw_hz: 12_500.0,
+        lpf_missing_confirmed: true,
+        ..base_tx_req(152_500_000.0, 0.01)
+    };
+    let v_gap = svc.evaluate_and_key(&murs_gap, hackrf, None, Some(lpf), &armed);
+    assert!(!v_gap.allowed);
+    assert_eq!(v_gap.blocked_by.as_deref(), Some("policy_strict_bandplan"));
+
+    // 4. Out-of-range SDR frequency (Hermes Lite 2 @ 144.39 MHz) refused
+    let oob = svc.evaluate_and_key(&base_tx_req(144_390_000.0, 1.0), hl2, None, Some(lpf), &armed);
+    assert!(!oob.allowed);
+    assert_eq!(oob.blocked_by.as_deref(), Some("drive_ladder"));
+
+    // 5. RX-only filter in TX chain refused
+    let rx_flt = svc.evaluate_and_key(
+        &base_tx_req(144_390_000.0, 0.01),
+        hackrf,
+        None,
+        Some(fm_notch),
+        &armed,
+    );
+    assert!(!rx_flt.allowed);
+    assert_eq!(rx_flt.blocked_by.as_deref(), Some("drive_ladder"));
+
+    // 6. NaN / zero power / <500 Hz params fail closed
+    for bad in [
+        base_tx_req(f64::NAN, 1.0),
+        base_tx_req(14_060_000.0, f64::NAN),
+        base_tx_req(14_060_000.0, -1.0),
+        base_tx_req(100.0, 0.5),
+    ] {
+        let v_bad = svc.evaluate_and_key(&bad, hl2, None, Some(lpf), &armed);
+        assert!(!v_bad.allowed);
+        assert_eq!(v_bad.blocked_by.as_deref(), Some("invalid_parameters"));
+    }
+
+    // 7. Runtime --variant receive-only enforces receive-only even on full build
+    svc.set_runtime_variant("receive-only".to_string());
+    let v_ro = svc.evaluate_and_key(&base_tx_req(14_060_000.0, 1.0), hl2, None, Some(lpf), &armed);
+    assert!(!v_ro.allowed && !v_ro.tx_active);
+    assert_eq!(v_ro.blocked_by.as_deref(), Some("policy_receive_only"));
+}

@@ -43,8 +43,24 @@ export interface RadioConfigBlock {
   active_filter: string | null;
   dummy_load_engaged: boolean;
   squelch_db: number;
+  bandwidth_hz?: number;
   tx_power_limit_w: number | null;
   tot_seconds: number;
+}
+
+export interface BookmarkItem {
+  id: string;
+  label: string;
+  freq_hz: number;
+  mode: RadioMode | string;
+  bandwidth_hz: number;
+}
+
+export interface HalStatusResponse {
+  backend: string;
+  endpoint: string | null;
+  simulation_active: boolean;
+  last_error: string | null;
 }
 
 export interface SystemConfig {
@@ -132,6 +148,8 @@ export interface DaemonStatus {
   variant: string;
   build_class: string;
   sim_active: boolean;
+  hal_backend?: string;
+  hal_endpoint?: string | null;
   tx_active: boolean;
   center_hz: number;
   sample_rate_hz: number;
@@ -147,14 +165,17 @@ export interface DaemonStatus {
 export interface StreamFrame {
   center_hz: number;
   sample_rate_hz: number;
+  bandwidth_hz?: number;
   spectrum_dbfs: number[];
   s_meter_dbm: number;
   decoded_events: DecodedEvent[];
   safety_state: SafetyStateSnapshot;
   tx_active: boolean;
   sim_active: boolean;
+  hal_backend?: string;
   telemetry: TelemetrySnapshot;
   mode?: string;
+  audio_pcm_b64?: string | null;
 }
 
 export interface TaskRecipe {

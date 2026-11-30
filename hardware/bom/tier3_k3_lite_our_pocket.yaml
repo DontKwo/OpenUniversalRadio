@@ -10,7 +10,7 @@ budget_range_usd:
 description: Class 3 handheld microcontroller radio with Si4732 all-band RX, Si5351 clock TX + LPF, SX1262 LoRa, and 2.8-inch TFT.
 notes:
   - Si5351 square-wave output requires the mandatory per-band LPF inline before any TX port connection.
-  - Supports ESP32-S3 dual-partition WebSerial OTA rollback or RP2040 UF2 drag-and-drop firmware.
+  - Supports ESP32-S3 dual-partition WebSerial OTA rollback (USB-C) or RP2040 Pico UF2 drag-and-drop (bring a Micro-USB data cable for Pico).
 slots:
   - slot_id: lite_mcu_board
     role: Handheld host microcontroller (RP2040 Pico or ESP32-S3 dual-core with PSRAM)
@@ -108,7 +108,7 @@ slots:
         unit_usd: 23.50
         source_url_or_ref: https://www.waveshare.com/2.8inch-tft-touch-shield.htm
   - slot_id: pocket_lipo_power
-    role: 3.7V 2500-3000 mAh LiPo cell, USB-C BMS charger, 3.3V LDO, and TX kill slide switch
+    role: 3.7V 2500-3000 mAh LiPo cell, USB-C BMS charger, 1.5A 3.3V buck-boost regulator, and TX kill slide switch
     quantity: 1
     mass_g: 64.0
     power_w: 0.05
@@ -116,12 +116,12 @@ slots:
     thermal_limit_c: 60.0
     connector: JST-PH-2
     alternatives:
-      - part: EEMB 3.7V 3000mAh 103450 LiPo + TP4056 USB-C + ME6211 LDO + Slide Switch
+      - part: EEMB 3.7V 3000mAh 103450 LiPo + TP4056 USB-C + TPS63020 1.5A Buck-Boost + Slide SW
         vendor: EEMB / DigiKey
-        sku: EEMB-103450-TP4056
+        sku: EEMB-103450-TPS63020
         unit_usd: 13.50
         source_url_or_ref: https://www.eemb.com/
-      - part: Adafruit 3.7V 2500mAh LiPo + BQ24074 USB-C Charger + Slide Kill Switch
+      - part: Adafruit 3.7V 2500mAh LiPo + BQ24074 Charger + AP63203 1.5A Reg + Slide Kill SW
         vendor: Adafruit
         sku: ADA-328-4755
         unit_usd: 21.90

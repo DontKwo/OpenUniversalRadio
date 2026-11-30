@@ -1,4 +1,5 @@
 use crate::fft::Complex32;
+use our_contracts::RadioMode;
 use std::f32::consts::PI;
 
 pub struct FmModulator {
@@ -283,33 +284,129 @@ impl CwModulator {
 }
 
 pub struct CwDemodulator {
-    coeff: f32,
+    omega: f32,
 }
 
 impl CwDemodulator {
     pub fn new(sample_rate_hz: f32, target_tone_hz: f32, block_len: usize) -> Self {
         let k = ((block_len as f32) * target_tone_hz / sample_rate_hz.max(1.0)).round();
         let omega = 2.0 * PI * k / (block_len.max(1) as f32);
-        Self {
-            coeff: 2.0 * omega.cos(),
-        }
+        Self { omega }
     }
 
     pub fn detect_block_power(&self, iq: &[[f32; 2]]) -> f32 {
         if iq.is_empty() {
             return 0.0;
         }
-        let mut s_prev = 0.0_f32;
-        let mut s_prev2 = 0.0_f32;
-        for &[re, _] in iq {
-            let s = re + self.coeff * s_prev - s_prev2;
-            s_prev2 = s_prev;
-            s_prev = s;
+        let cos_w = self.omega.cos();
+        let sin_w = self.omega.sin();
+        let mut p_re = 1.0_f32;
+        let mut p_im = 0.0_f32;
+        let mut acc_re = 0.0_f32;
+        let mut acc_im = 0.0_f32;
+        for &[re, im] in iq {
+            // Multiply (re + j*im) by conj(p_re + j*p_im)
+            acc_re += re * p_re + im * p_im;
+            acc_im += im * p_re - re * p_im;
+            let next_re = p_re * cos_w - p_im * sin_w;
+            let next_im = p_re * sin_w + p_im * cos_w;
+            p_re = next_re;
+            p_im = next_im;
         }
-        let p = s_prev2 * s_prev2 + s_prev * s_prev - self.coeff * s_prev * s_prev2;
         let n = iq.len() as f32;
-        (p.max(0.0)) / (n * n)
+        (acc_re * acc_re + acc_im * acc_im) / (n * n)
     }
+}
+
+pub fn demodulate_audio_pcm16(
+    iq: &[[f32; 2]],
+    sample_rate_hz: f64,
+    mode: RadioMode,
+    squelch_db: f32,
+    peak_dbfs: f32,
+    out_len: usize,
+) -> Vec<i16> {
+    if out_len == 0 || iq.is_empty() || !sample_rate_hz.is_finite() || peak_dbfs < squelch_db {
+        return vec![0_i16; out_len];
+    }
+
+    // Channel low-pass decimate to audio working rate (~16-48 kS/s depending on mode)
+    let block_n = iq.len().max(out_len);
+    let stride = (block_n / out_len).max(1);
+    let decimated: Vec<[f32; 2]> = iq
+        .chunks(stride)
+        .take(out_len)
+        .map(|chunk| {
+            let inv = 1.0 / (chunk.len() as f32);
+            let mut sum_re = 0.0_f32;
+            let mut sum_im = 0.0_f32;
+            for &[r, i] in chunk {
+                sum_re += r;
+                sum_im += i;
+            }
+            [sum_re * inv, sum_im * inv]
+        })
+        .collect();
+
+    let eff_fs = (sample_rate_hz as f32 / stride as f32).max(8_000.0);
+    let raw_audio = match mode {
+        RadioMode::FM => {
+            let mut fm = FmDemodulator::new(eff_fs, 75_000.0);
+            fm.demodulate(&decimated)
+        }
+        RadioMode::NFM | RadioMode::APRS => {
+            let mut nfm = FmDemodulator::new(eff_fs, 5_000.0);
+            nfm.demodulate(&decimated)
+        }
+        RadioMode::AM => {
+            let mut am = AmDemodulator::new();
+            am.demodulate(&decimated)
+        }
+        RadioMode::USB | RadioMode::FT8 => {
+            let mut usb = SsbDemodulator::new(SsbSideband::Usb);
+            usb.demodulate(&decimated)
+        }
+        RadioMode::LSB => {
+            let mut lsb = SsbDemodulator::new(SsbSideband::Lsb);
+            lsb.demodulate(&decimated)
+        }
+        RadioMode::CW => decimated
+            .iter()
+            .enumerate()
+            .map(|(i, s)| {
+                let env = (s[0] * s[0] + s[1] * s[1]).sqrt();
+                let tone = (2.0 * PI * 700.0 * (i as f32) / eff_fs).sin();
+                env * tone * 2.0
+            })
+            .collect(),
+    };
+
+    // Simple 1-pole de-emphasis/smoothing + RMS normalization to comfortable [-0.65, 0.65] range
+    let mut lp = 0.0_f32;
+    let alpha = 0.35_f32;
+    let smoothed: Vec<f32> = raw_audio
+        .iter()
+        .map(|&s| {
+            let clean = if s.is_finite() { s } else { 0.0 };
+            lp += alpha * (clean - lp);
+            lp
+        })
+        .collect();
+
+    let peak = smoothed
+        .iter()
+        .map(|x| x.abs())
+        .fold(0.0_f32, f32::max)
+        .max(1e-4);
+    let scale = (0.55_f32 / peak).min(12.0);
+
+    let mut out = Vec::with_capacity(out_len);
+    for idx in 0..out_len {
+        let src = (idx * smoothed.len()) / out_len.max(1);
+        let sample = (smoothed[src] * scale).clamp(-0.95, 0.95);
+        out.push((sample * 32767.0) as i16);
+    }
+    out
 }
 
 fn morse_pattern(ch: char) -> &'static str {

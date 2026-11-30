@@ -104,22 +104,49 @@ def _write_radio_scad(scad_dir: Path, slug: str, title: str, spec_key: str) -> P
         param_map["rack_u_height_mm"] = 132.5
         param_map["center_bezel_w_mm"] = specs.RADIO_PRINTABLE_PARTS["our_apex_center_bezel"].width_mm
         param_map["rack_ear_w_mm"] = specs.RADIO_PRINTABLE_PARTS["our_apex_rack_ear_left"].width_mm
+    param_map["sma_bore_mm"] = specs.SMA_BULKHEAD_BORE_MM
+    param_map["de9_w_mm"] = specs.DE9_CUTOUT_W_MM
+    param_map["de9_h_mm"] = specs.DE9_CUTOUT_H_MM
+    param_map["de9_pitch_mm"] = specs.DE9_MOUNT_PITCH_MM
 
     params = format_scad_params(param_map)
+    feature_block = """
+        // Corner M3 fastener bores and ventilation relief
+        for (mx = [wall_mm + 5.5, w_mm - wall_mm - 5.5]) {
+            for (my = [wall_mm + 5.5, d_mm - wall_mm - 5.5]) {
+                translate([mx, my, -0.1])
+                    cylinder(d = m3_insert_bore_mm, h = h_mm + 0.2);
+            }
+        }
+        // Standard SMA panel mount bore (6.7 mm)
+        translate([-0.1, d_mm * 0.35, h_mm * 0.5])
+            rotate([0, 90, 0])
+                cylinder(d = sma_bore_mm, h = t_mm + 0.4);"""
+    if slug in ("our_field", "our_pro", "our_apex"):
+        feature_block += """
+        // Panel-mount DE-9 cutout (20.0 x 11.4 mm) + 25.0 mm flanking jackscrew bores
+        translate([w_mm - t_mm - 0.1, d_mm * 0.5 - de9_w_mm * 0.5, h_mm * 0.5 - de9_h_mm * 0.5])
+            cube([t_mm + 0.4, de9_w_mm, de9_h_mm]);
+        for (dy = [-de9_pitch_mm * 0.5, de9_pitch_mm * 0.5]) {
+            translate([w_mm - t_mm - 0.1, d_mm * 0.5 + dy, h_mm * 0.5])
+                rotate([0, 90, 0])
+                    cylinder(d = 3.2, h = t_mm + 0.4);
+        }"""
+
     body = f"""use <our_common.scad>;
 
 module {slug}_shell(w_mm, d_mm, h_mm, t_mm) {{
     difference() {{
         cube([w_mm, d_mm, h_mm]);
         translate([t_mm, t_mm, t_mm])
-            cube([w_mm - 2 * t_mm, d_mm - 2 * t_mm, h_mm]);
+            cube([w_mm - 2 * t_mm, d_mm - 2 * t_mm, h_mm]);{feature_block}
     }}
 }}
 
 module {slug}_assembly() {{
     union() {{
         {slug}_shell(width_mm, depth_mm, height_mm * 0.55, wall_mm);
-        translate([0, 0, height_mm * 0.55])
+        translate([0, 0, height_mm * 0.55 + clearance_mm * 0.08])
             {slug}_shell(width_mm, depth_mm, height_mm * 0.45, wall_mm);
     }}
 }}
@@ -155,17 +182,49 @@ def _write_accessory_scad(scad_dir: Path, slug: str, env: specs.EnvelopeSpec) ->
     elif slug == "acc_safety_controller_box":
         param_map["estop_bore_dia_mm"] = 22.2
         param_map["arm_switch_dia_mm"] = 12.2
-        param_map["de9_cutout_w_mm"] = 25.0
-        param_map["de9_cutout_h_mm"] = 13.0
+        param_map["de9_cutout_w_mm"] = specs.DE9_CUTOUT_W_MM
+        param_map["de9_cutout_h_mm"] = specs.DE9_CUTOUT_H_MM
+        param_map["de9_pitch_mm"] = specs.DE9_MOUNT_PITCH_MM
+    param_map["tripod_insert_bore_mm"] = specs.TRIPOD_INSERT_BORE_MM
 
     params = format_scad_params(param_map)
+    acc_cutouts = """
+        for (mx = [wall_mm + 5.0, width_mm - wall_mm - 5.0]) {
+            for (my = [wall_mm + 5.0, depth_mm - wall_mm - 5.0]) {
+                translate([mx, my, height_mm - 6.0])
+                    cylinder(d = m3_insert_bore_mm, h = 6.2);
+            }
+        }
+        // Standard 1/4-20 tripod insert bore
+        translate([width_mm * 0.5, depth_mm * 0.5, -0.1])
+            cylinder(d = tripod_insert_bore_mm, h = wall_mm + 0.4);"""
+    if slug == "acc_safety_controller_box":
+        acc_cutouts += """
+        translate([width_mm * 0.35, depth_mm * 0.5, height_mm - wall_mm - 0.1])
+            cylinder(d = estop_bore_dia_mm, h = wall_mm + 0.4);
+        translate([width_mm * 0.65, depth_mm * 0.35, height_mm - wall_mm - 0.1])
+            cylinder(d = arm_switch_dia_mm, h = wall_mm + 0.4);
+        translate([width_mm * 0.5 - de9_cutout_w_mm * 0.5, -0.1, height_mm * 0.5 - de9_cutout_h_mm * 0.5])
+            cube([de9_cutout_w_mm, wall_mm + 0.4, de9_cutout_h_mm]);"""
+    elif slug == "acc_usb_pd_battery_sled":
+        acc_cutouts += """
+        translate([width_mm * 0.5, dovetail_stop_mm * 0.5, -0.05])
+            cube([dovetail_open_mm, dovetail_stop_mm, dovetail_depth_mm], center = true);"""
+    elif slug == "acc_vdipole_mast_hub":
+        acc_cutouts += """
+        for (sgn = [-1, 1]) {
+            translate([width_mm * 0.5, depth_mm * 0.5, height_mm * 0.5])
+                rotate([0, 90, sgn * (included_angle_deg * 0.5)])
+                    cylinder(d = element_socket_dia_mm, h = width_mm * 0.5);
+        }"""
+
     body = f"""use <our_common.scad>;
 
 module {slug}_body() {{
     difference() {{
         cube([width_mm, depth_mm, height_mm]);
         translate([wall_mm, wall_mm, wall_mm])
-            cube([width_mm - 2 * wall_mm, depth_mm - 2 * wall_mm, height_mm]);
+            cube([width_mm - 2 * wall_mm, depth_mm - 2 * wall_mm, height_mm]);{acc_cutouts}
     }}
 }}
 

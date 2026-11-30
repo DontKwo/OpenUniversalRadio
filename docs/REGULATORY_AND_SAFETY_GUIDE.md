@@ -36,7 +36,7 @@ In simulator mode or into a verified dummy load, `our-transmit` allows testing w
 2. **RF Burns & Arcing (`OUR-Pro` 100 W / `OUR-Apex` 1.5 kW)**: Peak RF voltage across a `50 Ohm` feeder at `1500 W` reaches `387 V_rms` (`548 V_peak`), rising far higher at mismatched high-SWR points. Never touch uninsulated antenna wires, feedpoints, or coupler internals while armed or keyed.
 3. **High-Current DC & Mains Isolation**:
    - `12.8 V` LiFePO4 batteries deliver hundreds of amps into a dead short cleanly; always fit the primary fuse within `15 cm` of the battery positive terminal.
-   - `OUR-Apex` `50 V / 50 A` (`2.4-3.0 kW`) power supplies require a dedicated `230 V / 16 A` or `120 V / 20 A` mains circuit, closed conductive chassis interlocked to the Safety Controller loop, and a single-point `6 AWG` copper earth bond.
+   - `OUR-Apex` `50 V / 50 A` (`2.4-3.0 kW`) power supplies require a dedicated `208-240 VAC / 16-20 A` mains circuit, closed conductive chassis interlocked to the Safety Controller loop, and a single-point `6 AWG` copper earth bond.
 
 ---
 

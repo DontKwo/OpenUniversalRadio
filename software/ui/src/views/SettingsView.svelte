@@ -2,8 +2,10 @@
   import { apiClient } from '../lib/api';
   import { pushToast, toFriendlyError } from '../lib/errors';
   import {
+    activeComplexity,
     activeTheme,
     applyThemeToDocument,
+    daemonStatus,
     firmwareActiveSlot,
     firmwareCatalog,
     hasConfigBackup,
@@ -13,10 +15,11 @@
     systemConfig,
   } from '../lib/stores';
   import { formatBytes } from '../lib/strings';
-  import { THEME_LIST } from '../lib/theme';
+  import { normalizeThemeId, THEME_LIST } from '../lib/theme';
   import type {
     FirmwareDryRunResult,
     FirmwareManifest,
+    InterfacePack,
     PolicyMode,
     ThemeId,
     WorkbenchGenerateResult,
@@ -26,37 +29,42 @@
   let policyMode: PolicyMode = 'open';
   let regionCode = 'US';
   let stationIdent = '';
+  let configSynced = false;
   let savingConfig = false;
   let confirmRevertPending = false;
+
+  let halBackendInput: 'sim' | 'rtl_tcp' | 'rig_hamlib' | 'file' = 'sim';
+  let halEndpointInput = '127.0.0.1:1234';
+  let halStemInput = '';
+  let halBusy = false;
 
   let fwDryRunResult: FirmwareDryRunResult | null = null;
   let runningFwDryRun = false;
 
   let wbPrompt = 'Decode NOAA APT weather imagery with automatic gain check';
-  let wbKind: 'decoder' | 'task' | 'theme' | 'profile' | 'modulator' = 'task';
+  let wbKind: 'decoder' | 'pack' | 'theme' | 'profile' | 'modulator' = 'pack';
   let wbResult: WorkbenchGenerateResult | null = null;
   let generatingWb = false;
   let wbApproved = false;
+  let activePackId = '';
 
   $: if ($rawConfigYaml && !yamlText) {
     yamlText = $rawConfigYaml;
   }
-  $: if ($systemConfig) {
+  $: if ($systemConfig && !configSynced) {
     policyMode = $systemConfig.policy_mode;
     regionCode = $systemConfig.region;
     stationIdent = $systemConfig.station_identifier ?? '';
+    configSynced = true;
   }
 
   function themeTestId(themeId: ThemeId): string {
     return `settings.theme_${themeId.replace(/-/g, '_')}`;
   }
 
-  async function selectTheme(themeId: ThemeId): Promise<void> {
+  function selectTheme(themeId: ThemeId): void {
     applyThemeToDocument(themeId);
-    if ($systemConfig) {
-      const updatedCfg = { ...$systemConfig, theme_id: themeId };
-      systemConfig.set(updatedCfg);
-    }
+    pushToast('info', `Activated ${themeId} theme.`);
   }
 
   async function saveConfiguration(): Promise<void> {
@@ -65,30 +73,133 @@
     }
     savingConfig = true;
     try {
-      const nextCfg = $systemConfig
-        ? {
-            ...$systemConfig,
-            policy_mode: policyMode,
-            region: regionCode,
-            station_identifier: stationIdent,
-            theme_id: $activeTheme,
-          }
-        : undefined;
-      const saved = await apiClient.putConfig({
-        config: nextCfg,
-        raw_yaml: yamlText.trim().length > 0 ? yamlText : undefined,
-      });
+      const baseCfg = $systemConfig ?? {
+        version: '0.2.0',
+        build_class: 'class1_portable' as const,
+        firmware_variant: 'full',
+        policy_mode: policyMode,
+        region: regionCode,
+        complexity: $activeComplexity,
+        station_identifier: stationIdent,
+        theme_id: $activeTheme,
+        radio: {
+          center_hz: $daemonStatus.center_hz,
+          sample_rate_hz: $daemonStatus.sample_rate_hz,
+          bandwidth_hz: $daemonStatus.bandwidth_hz,
+          mode: 'FM' as const,
+          active_sdr: 'sdr_our_sim',
+          active_antenna: $daemonStatus.telemetry.active_antenna,
+          active_amplifier: null,
+          active_filter: null,
+          dummy_load_engaged: $daemonStatus.telemetry.dummy_load_engaged,
+          squelch_db: -85,
+          tx_power_limit_w: null,
+          tot_seconds: 180,
+        },
+      };
+      const nextCfg = {
+        ...baseCfg,
+        policy_mode: policyMode,
+        region: regionCode.trim() || 'US',
+        station_identifier: stationIdent.trim(),
+        theme_id: $activeTheme,
+      };
+      const saved = await apiClient.putConfig({ config: nextCfg });
       systemConfig.set(saved.config);
       rawConfigYaml.set(saved.raw_yaml);
       yamlText = saved.raw_yaml;
+      policyMode = saved.config.policy_mode;
+      regionCode = saved.config.region;
+      stationIdent = saved.config.station_identifier ?? '';
       hasConfigBackup.set(Boolean(saved.has_backup ?? true));
       await refreshAllDaemonData();
-      pushToast('info', 'Configuration saved with last-good backup.');
+      pushToast('info', 'Configuration form saved with last-good backup.');
     } catch (err: unknown) {
       pushToast('error', toFriendlyError(err));
     } finally {
       savingConfig = false;
     }
+  }
+
+  async function applyRawYaml(): Promise<void> {
+    if (savingConfig || yamlText.trim().length === 0) {
+      return;
+    }
+    savingConfig = true;
+    try {
+      const saved = await apiClient.putConfig({ raw_yaml: yamlText });
+      systemConfig.set(saved.config);
+      rawConfigYaml.set(saved.raw_yaml);
+      yamlText = saved.raw_yaml;
+      policyMode = saved.config.policy_mode;
+      regionCode = saved.config.region;
+      stationIdent = saved.config.station_identifier ?? '';
+      if (saved.config?.theme_id) {
+        applyThemeToDocument(saved.config.theme_id);
+      }
+      hasConfigBackup.set(Boolean(saved.has_backup ?? true));
+      await refreshAllDaemonData();
+      pushToast('info', 'Raw YAML configuration applied with backup.');
+    } catch (err: unknown) {
+      pushToast('error', toFriendlyError(err));
+    } finally {
+      savingConfig = false;
+    }
+  }
+
+  async function connectHalBackend(): Promise<void> {
+    if (halBusy) {
+      return;
+    }
+    halBusy = true;
+    try {
+      const res = await apiClient.connectHal({
+        backend: halBackendInput,
+        endpoint: halBackendInput === 'rtl_tcp' || halBackendInput === 'rig_hamlib' ? halEndpointInput.trim() : undefined,
+        stem: halBackendInput === 'file' ? halStemInput.trim() : undefined,
+      });
+      daemonStatus.update((prev) => ({
+        ...prev,
+        hal_backend: res.backend,
+        hal_endpoint: res.endpoint ?? null,
+        sim_active: res.simulation_active,
+      }));
+      await refreshAllDaemonData();
+      pushToast('info', `Radio source switched to ${res.backend}`);
+    } catch (err: unknown) {
+      pushToast('error', toFriendlyError(err));
+    } finally {
+      halBusy = false;
+    }
+  }
+
+  async function disconnectHalBackend(): Promise<void> {
+    if (halBusy) {
+      return;
+    }
+    halBusy = true;
+    try {
+      const res = await apiClient.disconnectHal();
+      halBackendInput = 'sim';
+      daemonStatus.update((prev) => ({
+        ...prev,
+        hal_backend: res.backend,
+        hal_endpoint: null,
+        sim_active: res.simulation_active,
+      }));
+      await refreshAllDaemonData();
+      pushToast('info', 'Returned radio source to OUR-Sim.');
+    } catch (err: unknown) {
+      pushToast('error', toFriendlyError(err));
+    } finally {
+      halBusy = false;
+    }
+  }
+
+  function activatePack(pack: InterfacePack): void {
+    activePackId = pack.id;
+    applyThemeToDocument(normalizeThemeId(pack.id));
+    pushToast('info', `Activated interface pack: ${pack.name}`);
   }
 
   async function executeRevertConfig(): Promise<void> {
@@ -102,6 +213,9 @@
       systemConfig.set(reverted.config);
       rawConfigYaml.set(reverted.raw_yaml);
       yamlText = reverted.raw_yaml;
+      policyMode = reverted.config.policy_mode;
+      regionCode = reverted.config.region;
+      stationIdent = reverted.config.station_identifier ?? '';
       if (reverted.config?.theme_id) {
         applyThemeToDocument(reverted.config.theme_id);
       }
@@ -152,9 +266,114 @@
       generatingWb = false;
     }
   }
+
+  function approveWorkbenchArtifact(): void {
+    if (!wbResult) {
+      return;
+    }
+    wbApproved = true;
+    if (wbKind === 'pack' || wbKind === 'theme') {
+      interfacePacks.update((prev) => [
+        {
+          id: `wb_${Date.now()}`,
+          name: wbResult?.artifact_name ?? 'Workbench Pack',
+          version: '0.2.0',
+          author: 'AI Workbench (Approved)',
+          license: 'MIT',
+          screen_sizes: ['desktop', 'mobile'],
+          permissions: wbResult?.requested_permissions ?? [],
+          tokens: {},
+        },
+        ...prev,
+      ]);
+    }
+    pushToast('info', `Approved and staged ${wbResult.artifact_name}.`);
+  }
 </script>
 
-<section class="stack" aria-label="Settings, Themes, Firmware, and AI Workbench">
+<section class="stack" aria-label="Settings, Radio Source, Themes, Firmware, and AI Workbench">
+  <div class="card stack" data-testid="settings.hal_card">
+    <div class="row-wrap" style="justify-content: space-between;">
+      <strong>Hardware Radio Source (HAL)</strong>
+      <span class="badge badge-neutral mono" data-testid="settings.hal_status">
+        Active: {$daemonStatus.hal_backend}{$daemonStatus.hal_endpoint ? ` (${$daemonStatus.hal_endpoint})` : ''}
+      </span>
+    </div>
+    <div class="row-wrap">
+      <div class="field-group">
+        <label class="field-label" for="hal-backend">Backend Driver</label>
+        <select
+          id="hal-backend"
+          data-testid="settings.hal_select"
+          aria-label="Select live hardware or simulator HAL backend"
+          title="Select Radio Hardware Backend"
+          bind:value={halBackendInput}
+          on:change={() => {
+            if (halBackendInput === 'rtl_tcp') halEndpointInput = '127.0.0.1:1234';
+            if (halBackendInput === 'rig_hamlib') halEndpointInput = '127.0.0.1:4532';
+          }}
+        >
+          <option value="sim">OUR-Sim (Built-In Digital Twin)</option>
+          <option value="rtl_tcp">RTL-SDR (rtl_tcp TCP/IP)</option>
+          <option value="rig_hamlib">Rig Control (Hamlib rigctld)</option>
+          <option value="file">SigMF IQ Recording Replay</option>
+        </select>
+      </div>
+
+      {#if halBackendInput === 'rtl_tcp' || halBackendInput === 'rig_hamlib'}
+        <div class="field-group" style="flex: 1;">
+          <label class="field-label" for="hal-endpoint">Host : Port Endpoint</label>
+          <input
+            id="hal-endpoint"
+            type="text"
+            class="mono"
+            data-testid="settings.hal_endpoint"
+            aria-label="Network host and port for radio hardware server"
+            title="TCP Endpoint (host:port)"
+            bind:value={halEndpointInput}
+          />
+        </div>
+      {:else if halBackendInput === 'file'}
+        <div class="field-group" style="flex: 1;">
+          <label class="field-label" for="hal-stem">Recording Stem</label>
+          <input
+            id="hal-stem"
+            type="text"
+            class="mono"
+            data-testid="settings.hal_stem"
+            aria-label="Saved SigMF recording stem name"
+            title="SigMF Recording Stem"
+            placeholder="rewind_2026..."
+            bind:value={halStemInput}
+          />
+        </div>
+      {/if}
+
+      <button
+        type="button"
+        class="btn-primary"
+        disabled={halBusy}
+        data-testid="settings.hal_connect"
+        aria-label="Connect selected hardware radio backend"
+        title="Connect Radio Source"
+        on:click={connectHalBackend}
+      >
+        {halBusy ? 'Connecting...' : 'Switch Radio Source'}
+      </button>
+
+      <button
+        type="button"
+        disabled={halBusy || $daemonStatus.hal_backend === 'our_sim'}
+        data-testid="settings.hal_disconnect"
+        aria-label="Disconnect live radio hardware and return to OUR-Sim"
+        title="Return to OUR-Sim"
+        on:click={disconnectHalBackend}
+      >
+        Return to OUR-Sim
+      </button>
+    </div>
+  </div>
+
   <div class="card stack">
     <strong>Interface Pack Theme Switcher (WCAG AA/AAA)</strong>
     <div class="grid-cards" data-testid="settings.theme_grid">
@@ -163,6 +382,7 @@
           type="button"
           class={$activeTheme === pack.id ? 'btn-active stack' : 'stack'}
           style="align-items: flex-start; text-align: left;"
+          aria-pressed={$activeTheme === pack.id}
           data-testid={themeTestId(pack.id)}
           aria-label={`Activate ${pack.name} interface theme`}
           title={pack.description}
@@ -239,11 +459,22 @@
           class="btn-primary"
           disabled={savingConfig}
           data-testid="settings.save_config"
-          aria-label="Save configuration and store last-good backup"
-          title="Save Configuration"
+          aria-label="Save policy, region, station ID, and active theme"
+          title="Save Form Settings"
           on:click={saveConfiguration}
         >
           {savingConfig ? 'Saving...' : 'Save Configuration'}
+        </button>
+
+        <button
+          type="button"
+          disabled={savingConfig || yamlText.trim().length === 0}
+          data-testid="settings.apply_yaml"
+          aria-label="Validate and apply raw YAML configuration editor contents"
+          title="Apply Raw YAML"
+          on:click={applyRawYaml}
+        >
+          Apply Raw YAML
         </button>
 
         {#if !confirmRevertPending}
@@ -352,7 +583,7 @@
             id="wb-prompt"
             type="text"
             data-testid="settings.wb_prompt"
-            aria-label="Describe radio decoder, task, theme, or profile to generate"
+            aria-label="Describe radio decoder, pack, theme, or profile to generate"
             title="Enter AI Workbench Generation Prompt"
             bind:value={wbPrompt}
           />
@@ -366,9 +597,9 @@
             title="Artifact Type"
             bind:value={wbKind}
           >
-            <option value="task">Task Recipe</option>
+            <option value="pack">Task / Interface Pack</option>
             <option value="decoder">Decoder</option>
-            <option value="theme">Interface Pack</option>
+            <option value="theme">Theme Pack</option>
             <option value="profile">Hardware Profile</option>
             <option value="modulator">Modulator (TX Review)</option>
           </select>
@@ -420,10 +651,7 @@
               data-testid="settings.wb_approve"
               aria-label="Approve permissions diff and stage artifact"
               title="Approve Permissions and Stage"
-              on:click={() => {
-                wbApproved = true;
-                pushToast('info', `Approved permissions for ${wbResult?.artifact_name ?? 'artifact'}.`);
-              }}
+              on:click={approveWorkbenchArtifact}
             >
               {wbApproved ? 'Permissions Approved' : 'Approve Permissions Diff'}
             </button>
@@ -455,8 +683,21 @@
           {#each $interfacePacks as pack (pack.id)}
             <div class="card-elevated stack">
               <div class="row-wrap" style="justify-content: space-between;">
-                <strong>{pack.name} v{pack.version}</strong>
-                <span class="muted-text">by {pack.author}</span>
+                <div>
+                  <strong>{pack.name} v{pack.version}</strong>
+                  <span class="muted-text"> by {pack.author}</span>
+                </div>
+                <button
+                  type="button"
+                  class={activePackId === pack.id ? 'btn-active' : ''}
+                  aria-pressed={activePackId === pack.id}
+                  data-testid={`settings.pack_activate_${pack.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                  aria-label={`Activate interface pack ${pack.name}`}
+                  title={`Activate ${pack.name}`}
+                  on:click={() => activatePack(pack)}
+                >
+                  {activePackId === pack.id ? 'Active' : 'Activate'}
+                </button>
               </div>
               <div class="row-wrap">
                 {#each pack.permissions as perm (`${pack.id}_${perm}`)}

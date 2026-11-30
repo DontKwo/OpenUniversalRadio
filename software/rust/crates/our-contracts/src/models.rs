@@ -83,6 +83,8 @@ pub struct RadioConfig {
     pub dummy_load_engaged: bool,
     #[serde(default = "default_squelch")]
     pub squelch_db: f64,
+    #[serde(default = "default_bandwidth")]
+    pub bandwidth_hz: f64,
     pub tx_power_limit_w: Option<f64>,
     #[serde(default = "default_tot")]
     pub tot_seconds: u32,
@@ -90,6 +92,10 @@ pub struct RadioConfig {
 
 fn default_squelch() -> f64 {
     -90.0
+}
+
+fn default_bandwidth() -> f64 {
+    200_000.0
 }
 
 fn default_tot() -> u32 {
@@ -127,6 +133,12 @@ fn default_units() -> UnitSystem {
 impl OurSystemConfig {
     pub fn validate(&self) -> Result<(), ContractError> {
         let entity = "OurSystemConfig".to_string();
+        if self.version.trim().is_empty() || self.theme_id.trim().is_empty() {
+            return Err(ContractError::Validation {
+                entity,
+                message: "version and theme_id must be non-empty".to_string(),
+            });
+        }
         if self.region.len() < 2 {
             return Err(ContractError::Validation {
                 entity,
@@ -143,6 +155,21 @@ impl OurSystemConfig {
             return Err(ContractError::Validation {
                 entity,
                 message: "radio.sample_rate_hz must be >= 8000 Hz".to_string(),
+            });
+        }
+        if !self.radio.bandwidth_hz.is_finite()
+            || self.radio.bandwidth_hz < 10.0
+            || !self.radio.squelch_db.is_finite()
+        {
+            return Err(ContractError::Validation {
+                entity,
+                message: "radio bandwidth_hz and squelch_db must be finite (bandwidth >= 10 Hz)".to_string(),
+            });
+        }
+        if self.radio.active_sdr.trim().is_empty() || self.radio.active_antenna.trim().is_empty() {
+            return Err(ContractError::Validation {
+                entity,
+                message: "radio.active_sdr and radio.active_antenna must be non-empty".to_string(),
             });
         }
         if let Some(p) = self.radio.tx_power_limit_w {
@@ -315,7 +342,17 @@ pub struct HardwareProfile {
 impl HardwareProfile {
     pub fn validate(&self) -> Result<(), ContractError> {
         let entity = self.id.clone();
-        if self.min_hz < 0.0 || self.max_hz <= self.min_hz {
+        if self.id.trim().is_empty() || self.name.trim().is_empty() {
+            return Err(ContractError::Validation {
+                entity,
+                message: "profile id and name must be non-empty".to_string(),
+            });
+        }
+        if !self.min_hz.is_finite()
+            || !self.max_hz.is_finite()
+            || self.min_hz < 0.0
+            || self.max_hz <= self.min_hz
+        {
             return Err(ContractError::Validation {
                 entity,
                 message: "min_hz must be >= 0 and < max_hz".to_string(),
@@ -413,6 +450,8 @@ pub struct SimScenario {
     pub sample_rate_hz: f64,
     pub center_hz: f64,
     pub noise_floor_dbfs: f64,
+    #[serde(default)]
+    pub multi_band_world: Option<bool>,
     pub emitters: Vec<SimEmitter>,
 }
 

@@ -28,15 +28,17 @@ Wire the MCU carrier header to peripherals strictly per schematic `OUR-SCH-006` 
 | :--- | :--- | :--- | :--- | :--- |
 | `I2C_SDA` | `Si4732-A10` (`0x11`) + `Si5351A` (`0x60`) | `GPIO 8` | `GP4` | Add `4.7 kohm` pull-up resistor to `+3.3 V` |
 | `I2C_SCL` | `Si4732-A10` + `Si5351A` | `GPIO 9` | `GP5` | Shared `400 kHz` I2C bus (`4.7 kohm` pull-up) |
-| `SPI1_MOSI / SCK / MISO` | `SX1262` `+22 dBm` LoRa | `GPIO 11 / 12 / 13` | `GP19 / GP18 / GP16` | Keep RF LoRa trace away from audio amp |
-| `SX1262_CS / DIO1` | `SX1262` LoRa Chip Select & IRQ | `GPIO 10 / 14` | `GP17 / GP20` | Connect `BUSY` & `RST` to free carrier GPIOs |
-| `SPI2_TFT` | `2.8-in ILI9341` TFT Display | `GPIO 35 - 39` | Secondary SPI0/PIO | Backlight PWM via FET if drawing `> 20 mA` |
+| `SPI2_MOSI / SCK / MISO` | `SX1262` `+22 dBm` LoRa | `GPIO 11 / 10 / 12` | `GP19 / GP18 / GP16` | Keep RF LoRa trace away from audio amp (`SPI2` bus) |
+| `SX1262_CS / DIO1 / BUSY / RST` | `SX1262` LoRa Control & IRQ | `GPIO 13 / 14 / 46 / 47` | `GP17 / GP20 / GP21 / GP22` | Dedicated handshake lines clear of USB and PSRAM |
+| `SPI3_TFT` | `2.8-in ILI9341` TFT Display | `GPIO 38 - 42`, `BL GPIO 48` | Secondary SPI0/PIO | Keeps ESP32-S3 Octal PSRAM `GPIO 35 - 37` untouched; FET backlight |
 | `EC11_A / B / SW` | `EC11` Rotary VFO Encoder | `GPIO 1 / 2 / 3` | `GP9 / GP10 / GP11` | Add `100 nF` RC debounce caps on `A` and `B` |
 | `PTT_IN` | Push-to-Talk Tactile Switch | `GPIO 17` | `GP8` | Active low to `GND` with `10 kohm` pull-up |
 | `TX_KILL_SNS` | Hardware TX Kill Slide Switch | `GPIO 18` | `GP12` | Slide switch also cuts RF output / `Si5351` LPF gate |
-| `LPF_SEL_0 / 1` | Band 7-Pole LPF Mux / Relay | `GPIO 19 / 20` | `GP6 / GP7` | Mandatory 7-pole LPF inline on `Si5351A` square wave |
+| `LPF_SEL_0 / 1` | Band 7-Pole LPF Mux / Relay | `GPIO 6 / 7` | `GP6 / GP7` | Avoids native USB `GPIO 19 / 20`; mandatory 7-pole LPF inline |
+| `Si4732_RST` | `Si4732-A10` Hardware Reset | `GPIO 45` | `GP14` | Active-low reset pulse on radio bus init |
 | `VBAT_ADC` | Battery Voltage Divider | `GPIO 4` | `GP26` (`ADC0`) | `100 kohm / 100 kohm` divider across `3.7 V` LiPo |
 | `DAC_AUDIO` | `PAM8302` Mono Amp -> `8 Ohm` Speaker | `GPIO 21` | `GP13` | Feed through `10 uF` DC-blocking cap |
+| `3V3_RAIL` | `1.5 A` Buck-Boost Regulator | `TPS63020` / `AP63203` | `TPS63020` / `AP63203` | Powers LoRa TX + TFT + Si4732; Pico USB host data requires Micro-USB OTG adapter |
 
 ---
 
@@ -48,10 +50,10 @@ Build the Safety Controller on stripboard or custom PCB following [03_safety_con
 
 | Subcircuit / IC | Connections & RP2040 Pins | Critical Verification Check |
 | :--- | :--- | :--- |
-| **`U1` RP2040 (`3.3 V`)** | `GP0/GP1` UART0 USB-CDC (`HB <= 500 ms`); `GP2` `WDI_HB`; `GP3` `FW_TX_EN`; `GP4` `SWR_FLT_IN`; `GP5` `RST_CMD`; `GP6` `RELAY_SNS` (`GP16` `RELAY_ANT_SNS`, `GP14/15` relays); `GP7-10` `BAND_BCD`; `GP11/12` `ARM`/`ILK`; `GP17/18` Fault/TX LEDs; `GP26-29` ADCs | Boots with `GP3 = LOW` (TX disabled); `RP2040` must never bypass `U5` hardware gate |
+| **`U1` RP2040 (`3.3 V`)** | `GP0/GP1` UART0 USB-CDC (`HB <= 500 ms`); `GP2` `WDI_HB`; `GP3` `FW_TX_EN`; `GP4` `SWR_FLT_IN`; `GP5` `RST_CMD`; `GP6` `RELAY_SNS` (`GP16` `RELAY_ANT_SNS`, `GP14/15` relays); `GP7-10` `BAND_BCD`; `GP11` `ARM`; `GP12` `PC817` opto `+12V` interlock; `GP13` LED; `GP17/18` Fault/TX LEDs; `GP26-28` ADCs; `GP29` internal `VSYS/3` | Boots with `GP3 = LOW` (TX disabled); `RP2040` must never bypass `U5` hardware gate |
 | **`U2` TPS3823-33DBVR** | `Pin 5 (WDI)` <- `GP2` (`50 ms` pulse); `Pin 1 (/RESET)` -> `U1 RUN` AND `U5 Pin B1`; `Pin 4` `+3.3 V`, `Pin 2` `GND` | Stalling `WDI` drops `/RESET` within `1.6 s` |
-| **`U3` LM393 + `U4` CD4013BE** | `U3 Pin 3` <- `REV_SWR` (`DE-9 Pin 4`, clamped by `1 kohm` + `5.1 V` Zener); `U3 Pin 2` <- `2.0:1`/`2.5:1` VREF trimpot; `U3 Pin 1/7` (with `4.7 kohm` pull-up) -> `U4 Pin 3 (CLK1)`. `U4 Pin 1` -> `GP4`; `U4 Pin 2 (/Q1)` -> `U5 Pin A2`; `U4 Pin 4 (CLR1)` <- `SW2`/GP5 | Reflected SWR trip clocks `CD4013BE` in `< 1 ms` and stays latched LOW at `U5 A2` until manual reset |
-| **`U5` 74HC08 + `U6` PC817** | `U5` ANDs `FW_TX_EN`, `/WDT_RST`, and `/LATCH_OK` -> `330 ohm` -> `U6 PC817 Pin 1`; `Pin 2` -> `GND`. `U6` transistor `Pin 4/3` feeds `DE-9 Pin 1/2` in series with physical NC switches | No keying current flows unless MCU, WDT, analog latch, AND every physical NC switch agree |
+| **`U3` LM393 + `U4` CD4013BE** | `U3 Pin 3` <- `REV_SWR` (`DE-9 Pin 4`, clamped by `1 kohm` + `BAT54S` 3.3 V Schottky clamp); `U3 Pin 2` <- `2.0:1`/`2.5:1` VREF trimpot; `U3 Pin 1/7` active-LOW wired-AND (`10 kohm` pull-up -> inverting buffer) -> `U4 Pin 3 (CLK1)`. `U4 Pin 1` -> `GP4`; `U4 Pin 2 (/Q1)` -> `U5 Pin A2`; `U4 Pin 4 (CLR1)` <- `100k/1uF` POR + `SW2` via `10k + 1N4148` | Reflected SWR trip clocks `CD4013BE` in `< 1 ms` and stays latched LOW at `U5 A2` until manual reset |
+| **`U5` 74HC08 + `U6` PC817** | `U5` gate 1 (`Y1 -> B2`) ANDs `FW_TX_EN`, `/WDT_RST`, and `/LATCH_OK` -> `330 ohm` -> `U6 PC817 Pin 1`; `Pin 2` -> `GND`. `U6` transistor `Pin 4/3` feeds `DE-9 Pin 1/2` in series with physical NC switches | No keying current flows unless MCU, WDT, analog latch, AND every physical NC switch agree |
 
 ### Calibrating the Analog SWR Trip Trimpot (`U3` LM393)
 
@@ -72,8 +74,8 @@ Wire one shielded 9-conductor foil+braid cable per amplifier, place **Fair-Rite 
 | :--- | :--- | :--- | :--- | :--- |
 | `1` | `KEY_OUT+` | `22 AWG` Red | Controller -> PA | Isolated `PC817` collector (`<= 30 V`, `50 mA` sink) |
 | `2` | `KEY_RET-` | `22 AWG` Black | Return | Isolated PTT ground return via interlock loop |
-| `3` | `FWD_PWR_IN` | `24 AWG` Purple | Coupler -> Ctrl | `0-3.3 V` forward sense (`1 kohm` + `5.1 V` Zener) |
-| `4` | `REV_SWR_IN` | `24 AWG` Violet | Coupler -> Ctrl | `0-3.3 V` reflected sense -> ADC + `LM393` `< 1 ms` trip |
+| `3` | `FWD_PWR_IN` | `24 AWG` Purple | Coupler -> Ctrl | `0-3.3 V` forward sense (`1 kohm` + `BAT54S` 3.3 V Schottky clamp) |
+| `4` | `REV_SWR_IN` | `24 AWG` Violet | Coupler -> Ctrl | `0-3.3 V` reflected sense -> ADC (`BAT54S` clamp) + `LM393` `< 1 ms` trip |
 | `5` | `INTERLOCK_SEND` | `20 AWG` Orange | Controller -> Loop | `+12 V / 10 mA` current-limited loop feed |
 | `6` | `INTERLOCK_RTN` | `20 AWG` Amber | Loop -> Controller | Wired physically in series with Arm Key -> Door NC -> PA Thermal NC |
 | `7` | `BAND_DATA / RS485+` | `24 AWG` Green | Bidir | Band BCD data or `RS-485 A+` for racks `> 3 m` |
@@ -90,10 +92,10 @@ Never power any amplifier from a laptop, Pi, or compute PCB rail:
 
 | Tier / Rail | Current Draw | Recommended Wire (`<= 2.0 m`) | Connector Standard | Inline Fuse (Within `15 cm` of Battery) |
 | :--- | :--- | :--- | :--- | :--- |
-| `OUR-Field` `12 V` USB-PD Compute | `2.5 A` (`4.0 A` peak) | `18 AWG` | `USB-C` PD trigger + DC `5525` | `5 A` Mini Blade |
+| `OUR-Field` `12 V` USB-PD Compute | `2.5 A` (`4.0 A` peak) | `18 AWG` | `15/20 V USB-C` PD trigger + `12 V 10 A` buck + `DC 5525` | `5 A` Mini Blade |
 | `OUR-Pro` Rig + Safety Ctrl (`13.8 V`) | `3.0 A` - `12.0 A` | `14 AWG` | Anderson `PP45` | `15 A` (`3 A` branch for Safety Ctrl) |
-| `OUR-Pro` P2 `100 W` PA (`13.8 V`) | `22.0 A` key-down | `10 AWG` (`0.221 V` drop @ `1.5 m`) | Anderson `PP45` | `30 A` ATO (`40 A` Master on battery) |
-| `OUR-Apex` P3 `1.5 kW` LDMOS (`50 V`) | `40.0 A` key-down | `6 AWG` (`0.211 V` drop @ `2.0 m`) | Anderson `PP75` / `SB50` | `60 A` ANL / Mega (`230 V/16 A` or `120 V/20 A` mains PSU) |
+| `OUR-Pro` P2 `100 W` PA (`13.8 V`) | `22.0 A` PA (`25-27 A` combined peak) | `10 AWG` (`0.221 V` drop @ `1.5 m`) | Anderson `PP45` | `30 A` ATO (`40 A` Master on battery) |
+| `OUR-Apex` P3 `1.5 kW` LDMOS (`50 V`) | `40.0 A` key-down | `6 AWG` (`0.211 V` drop @ `2.0 m`) | Anderson `PP75` / `SB50` | `60 A` ANL / Mega (`208-240 VAC / 16-20 A` mains PSU) |
 
 Bond all metal chassis (`OUR-Pro` / `OUR-Apex`, PA, PSU, coupler) via `6 AWG` green/yellow copper strap to one shared station earth ground bus. Always verify Anderson Powerpole housing polarity (Red right, Black left with tongue facing away and hood down) before plugging in.
 

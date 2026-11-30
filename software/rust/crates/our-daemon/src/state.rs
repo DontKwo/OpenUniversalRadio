@@ -1,19 +1,21 @@
+use base64::engine::general_purpose::STANDARD as BASE64;
+use base64::Engine;
 use our_contracts::{
     from_yaml_str, to_yaml, unix_now_ms, utc_now_iso, DataBundle, FirmwareManifest, FlashMethod,
-    HardwareKind, OurSystemConfig, PolicyMode, RadioMode, TargetArch, TaskDirection,
+    HardwareKind, OurSystemConfig, RadioMode, TargetArch, TaskDirection,
 };
 use our_dsp::{
-    classify_iq, compute_psd_dbfs, read_sigmf, write_sigmf, ClassificationResult,
-    RewindableIqBuffer, SigMfCapture, SigMfGlobal, SigMfMeta, SignalClass,
+    classify_iq, compute_psd_dbfs, demodulate_audio_pcm16, read_sigmf, write_sigmf,
+    ClassificationResult, RewindableIqBuffer, SigMfCapture, SigMfGlobal, SigMfMeta,
 };
-use our_hal::{RadioHal, SimHal};
+use our_hal::{FileHal, HalTelemetry, NetworkHal, RadioHal, RigHamlibHal, SimHal};
 use our_hardfloor::{evaluate_hardfloor, HardFloorQuery};
 use our_planner::{plan_signal_chain, SignalChainRequest};
 use our_safety::{
     DefaultSafetyHook, FaultReason, SafetyController, SafetyInputs, SafetyState,
     SafetyThresholds,
 };
-use our_sim::{OurSimEngine, SimTelemetry};
+use our_sim::{DecodedEvent, OurSimEngine, SimTelemetry};
 use our_transmit::{compile_time_variant, TransmitService};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -45,15 +47,36 @@ pub struct StreamFrame {
     pub timestamp_ms: u64,
     pub center_hz: f64,
     pub sample_rate_hz: f64,
+    pub bandwidth_hz: f64,
     pub mode: RadioMode,
     pub tx_active: bool,
     pub active_power_w: f64,
+    pub hal_backend: String,
+    pub simulation_banner: bool,
     pub safety_state: SafetyState,
     pub sim_telemetry: SimTelemetry,
     pub bins_dbfs: Vec<f32>,
     pub peak_dbfs: f32,
     pub noise_floor_dbfs: f32,
     pub classified: ClassificationResult,
+    pub audio_pcm_b64: Option<String>,
+    pub decoded_events: Vec<DecodedEvent>,
+}
+
+pub enum ActiveHal {
+    Sim,
+    RtlTcp {
+        hal: NetworkHal,
+        endpoint: String,
+    },
+    File {
+        hal: FileHal,
+        stem: String,
+    },
+    RigHamlib {
+        hal: RigHamlibHal,
+        endpoint: String,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -71,6 +94,8 @@ pub struct AppInner {
     pub last_good_config: OurSystemConfig,
     pub last_good_config_yaml: String,
     pub sim_hal: SimHal,
+    pub active_hal: ActiveHal,
+    pub hal_last_error: Option<String>,
     pub iq_buffer: RewindableIqBuffer,
     pub transmit: TransmitService,
     pub arm_switch_on: bool,
@@ -79,7 +104,103 @@ pub struct AppInner {
     pub recordings_dir: PathBuf,
     pub ui_dir: PathBuf,
     pub variant: String,
+    pub last_safety_tick: Instant,
     pub latest_frame: StreamFrame,
+}
+
+impl AppInner {
+    pub fn is_simulator_active(&self) -> bool {
+        matches!(self.active_hal, ActiveHal::Sim)
+    }
+
+    pub fn active_hal_backend(&self) -> &'static str {
+        match &self.active_hal {
+            ActiveHal::Sim => "our_sim",
+            ActiveHal::RtlTcp { .. } => "rtl_tcp",
+            ActiveHal::File { .. } => "file",
+            ActiveHal::RigHamlib { .. } => "rig_hamlib",
+        }
+    }
+
+    pub fn active_hal_endpoint(&self) -> Option<&str> {
+        match &self.active_hal {
+            ActiveHal::Sim => None,
+            ActiveHal::RtlTcp { endpoint, .. } => Some(endpoint.as_str()),
+            ActiveHal::File { stem, .. } => Some(stem.as_str()),
+            ActiveHal::RigHamlib { endpoint, .. } => Some(endpoint.as_str()),
+        }
+    }
+
+    pub fn active_hal_telemetry(&self) -> HalTelemetry {
+        match &self.active_hal {
+            ActiveHal::Sim => self.sim_hal.telemetry(),
+            ActiveHal::RtlTcp { hal, .. } => hal.telemetry(),
+            ActiveHal::File { hal, .. } => hal.telemetry(),
+            ActiveHal::RigHamlib { hal, .. } => hal.telemetry(),
+        }
+    }
+
+    pub fn tune_active_hal(&mut self, center_hz: f64) -> Result<(), String> {
+        let _ = self.sim_hal.tune(center_hz);
+        let res = match &mut self.active_hal {
+            ActiveHal::Sim => Ok(()),
+            ActiveHal::RtlTcp { hal, .. } => hal.tune(center_hz).map_err(|e| e.to_string()),
+            ActiveHal::File { hal, .. } => hal.tune(center_hz).map_err(|e| e.to_string()),
+            ActiveHal::RigHamlib { hal, .. } => hal.tune(center_hz).map_err(|e| e.to_string()),
+        };
+        if let Err(ref e) = res {
+            self.hal_last_error = Some(e.clone());
+        }
+        res
+    }
+
+    pub fn set_sample_rate_active_hal(&mut self, rate_hz: f64) -> Result<(), String> {
+        let _ = self.sim_hal.set_sample_rate(rate_hz);
+        let res = match &mut self.active_hal {
+            ActiveHal::Sim => Ok(()),
+            ActiveHal::RtlTcp { hal, .. } => {
+                hal.set_sample_rate(rate_hz).map_err(|e| e.to_string())
+            }
+            ActiveHal::File { hal, .. } => hal.set_sample_rate(rate_hz).map_err(|e| e.to_string()),
+            ActiveHal::RigHamlib { hal, .. } => {
+                hal.set_sample_rate(rate_hz).map_err(|e| e.to_string())
+            }
+        };
+        if let Err(ref e) = res {
+            self.hal_last_error = Some(e.clone());
+        }
+        res
+    }
+
+    pub fn read_iq_active_hal(&mut self, count: usize) -> Vec<[f32; 2]> {
+        match &mut self.active_hal {
+            ActiveHal::Sim | ActiveHal::RigHamlib { .. } => self
+                .sim_hal
+                .read_iq(count)
+                .unwrap_or_else(|_| vec![[0.0, 0.0]; count]),
+            ActiveHal::File { hal, .. } => hal
+                .read_iq(count)
+                .unwrap_or_else(|_| vec![[0.0, 0.0]; count]),
+            ActiveHal::RtlTcp { hal, .. } => match hal.read_iq(count) {
+                Ok(samples) => {
+                    self.hal_last_error = None;
+                    samples
+                }
+                Err(err) => {
+                    self.hal_last_error = Some(err.to_string());
+                    vec![[0.0, 0.0]; count]
+                }
+            },
+        }
+    }
+
+    pub fn unkey_active_hal(&mut self) {
+        let _ = self.sim_hal.set_tx_active(false);
+        self.sim_hal.engine_mut().set_virtual_tx(None);
+        if let ActiveHal::RigHamlib { ref mut hal, .. } = self.active_hal {
+            let _ = hal.set_tx_active(false);
+        }
+    }
 }
 
 #[derive(Clone)]
@@ -116,22 +237,28 @@ impl DaemonState {
         }
 
         let mut sim_hal = SimHal::new("sim_primary".to_string(), engine);
+        let tick_capture_rate_hz = 1024.0 / 0.066;
         let iq_buffer = RewindableIqBuffer::new(
-            (config.radio.sample_rate_hz as usize).min(262_144),
-            config.radio.sample_rate_hz,
+            524_288,
+            tick_capture_rate_hz,
             config.radio.center_hz,
         );
-        let transmit = TransmitService::new(data.hardfloor.clone(), data.bandplan_us.clone());
+        let mut transmit = TransmitService::new(data.hardfloor.clone(), data.bandplan_us.clone());
         let variant = variant_override.unwrap_or_else(|| compile_time_variant().to_string());
+        transmit.set_runtime_variant(variant.clone());
         let initial_iq = sim_hal.read_iq(1024)?;
         let initial_psd = compute_psd_dbfs(&initial_iq, 1024)?;
         let initial_cls = classify_iq(&initial_iq, config.radio.sample_rate_hz);
         let initial_frame = build_stream_frame(
             &config,
             &sim_hal,
+            "our_sim",
+            true,
             &transmit,
             initial_psd,
             initial_cls,
+            None,
+            sim_hal.engine().decoded_events(),
         );
 
         let inner = AppInner {
@@ -141,6 +268,8 @@ impl DaemonState {
             last_good_config: config,
             last_good_config_yaml: config_yaml,
             sim_hal,
+            active_hal: ActiveHal::Sim,
+            hal_last_error: None,
             iq_buffer,
             transmit,
             arm_switch_on: false,
@@ -149,6 +278,7 @@ impl DaemonState {
             recordings_dir,
             ui_dir,
             variant,
+            last_safety_tick: Instant::now(),
             latest_frame: initial_frame,
         };
         let (stream_tx, _) = broadcast::channel(32);
@@ -161,23 +291,55 @@ impl DaemonState {
     pub async fn step_dsp_tick(&self) {
         let frame = {
             let mut guard = self.inner.write().await;
-            let iq = guard
-                .sim_hal
-                .read_iq(1024)
-                .unwrap_or_else(|_| vec![[0.0, 0.0]; 1024]);
+            let now = Instant::now();
+            let dt_ms = now
+                .saturating_duration_since(guard.last_safety_tick)
+                .as_millis()
+                .clamp(1, 500) as u32;
+            guard.last_safety_tick = now;
+
+            let iq = guard.read_iq_active_hal(1024);
             guard.iq_buffer.push_samples(&iq);
-            let safety_in = build_safety_inputs(&guard);
+            let safety_in = build_safety_inputs_with_dt(&guard, dt_ms);
             guard.transmit.step_safety(&safety_in);
+            if !guard.transmit.is_tx_active() {
+                guard.unkey_active_hal();
+            }
 
             let psd = compute_psd_dbfs(&iq, 1024).unwrap_or_else(|_| vec![-100.0; 1024]);
+            let peak_dbfs = psd.iter().copied().fold(-140.0_f32, f32::max);
             let sr = guard.config.radio.sample_rate_hz;
             let cls = classify_iq(&iq, sr);
+            let pcm = demodulate_audio_pcm16(
+                &iq,
+                sr,
+                guard.config.radio.mode,
+                guard.config.radio.squelch_db as f32,
+                peak_dbfs,
+                1024,
+            );
+            let mut pcm_bytes = Vec::with_capacity(pcm.len() * 2);
+            for s in pcm {
+                pcm_bytes.extend_from_slice(&s.to_le_bytes());
+            }
+            let audio_pcm_b64 = Some(BASE64.encode(&pcm_bytes));
+            let events = if guard.is_simulator_active() {
+                guard.sim_hal.engine().decoded_events()
+            } else {
+                Vec::new()
+            };
+            let hal_backend = guard.active_hal_backend().to_string();
+            let sim_active = guard.is_simulator_active();
             let frame = build_stream_frame(
                 &guard.config,
                 &guard.sim_hal,
+                &hal_backend,
+                sim_active,
                 &guard.transmit,
                 psd,
                 cls,
+                audio_pcm_b64,
+                events,
             );
             guard.latest_frame = frame.clone();
             frame
@@ -381,6 +543,10 @@ impl DaemonState {
 }
 
 pub fn build_safety_inputs(inner: &AppInner) -> SafetyInputs {
+    build_safety_inputs_with_dt(inner, 0)
+}
+
+pub fn build_safety_inputs_with_dt(inner: &AppInner, dt_ms: u32) -> SafetyInputs {
     let sim_t = inner.sim_hal.engine().telemetry();
     let faults = inner.sim_hal.engine().faults();
     SafetyInputs {
@@ -394,17 +560,22 @@ pub fn build_safety_inputs(inner: &AppInner) -> SafetyInputs {
         pa_temp_c: sim_t.pa_temp_c,
         supply_mv: (sim_t.battery_v * 1000.0) as u32,
         tx_request: inner.transmit.is_tx_active(),
-        dt_ms: 66,
+        dt_ms,
         manual_reset_pressed: false,
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn build_stream_frame(
     config: &OurSystemConfig,
     sim_hal: &SimHal,
+    hal_backend: &str,
+    simulation_banner: bool,
     transmit: &TransmitService,
     bins_dbfs: Vec<f32>,
     classified: ClassificationResult,
+    audio_pcm_b64: Option<String>,
+    decoded_events: Vec<DecodedEvent>,
 ) -> StreamFrame {
     let mut peak = -140.0_f32;
     let mut sorted = bins_dbfs.clone();
@@ -420,15 +591,20 @@ pub fn build_stream_frame(
         timestamp_ms: unix_now_ms(),
         center_hz: config.radio.center_hz,
         sample_rate_hz: config.radio.sample_rate_hz,
+        bandwidth_hz: config.radio.bandwidth_hz,
         mode: config.radio.mode,
         tx_active: transmit.is_tx_active(),
         active_power_w: transmit.active_power_w(),
+        hal_backend: hal_backend.to_string(),
+        simulation_banner,
         safety_state: transmit.safety_state(),
         sim_telemetry: sim_hal.engine().telemetry(),
         bins_dbfs,
         peak_dbfs: peak,
         noise_floor_dbfs: noise_floor,
         classified,
+        audio_pcm_b64,
+        decoded_events,
     }
 }
 
@@ -438,6 +614,40 @@ pub fn apply_config_update(
     raw_yaml: Option<String>,
 ) -> Result<(), String> {
     new_cfg.validate().map_err(|e| e.to_string())?;
+    let sdr = inner
+        .data
+        .profile_by_id(&new_cfg.radio.active_sdr)
+        .ok_or_else(|| format!("unknown SDR profile '{}'", new_cfg.radio.active_sdr))?;
+    if sdr.kind != HardwareKind::Sdr {
+        return Err(format!("profile '{}' is not an SDR", new_cfg.radio.active_sdr));
+    }
+    let ant = inner
+        .data
+        .profile_by_id(&new_cfg.radio.active_antenna)
+        .ok_or_else(|| format!("unknown antenna profile '{}'", new_cfg.radio.active_antenna))?;
+    if ant.kind != HardwareKind::Antenna {
+        return Err(format!("profile '{}' is not an antenna", new_cfg.radio.active_antenna));
+    }
+    if let Some(ref amp_id) = new_cfg.radio.active_amplifier {
+        let amp = inner
+            .data
+            .profile_by_id(amp_id)
+            .ok_or_else(|| format!("unknown amplifier profile '{}'", amp_id))?;
+        if amp.kind != HardwareKind::Amplifier {
+            return Err(format!("profile '{}' is not an amplifier", amp_id));
+        }
+    }
+    if let Some(ref flt_id) = new_cfg.radio.active_filter {
+        let flt = inner
+            .data
+            .profile_by_id(flt_id)
+            .ok_or_else(|| format!("unknown filter/LNA profile '{}'", flt_id))?;
+        if !matches!(flt.kind, HardwareKind::Filter | HardwareKind::Lna) {
+            return Err(format!("profile '{}' is not a filter or LNA", flt_id));
+        }
+    }
+    let swr = ant.expected_swr.unwrap_or(1.4) as f32;
+
     let yaml_str = match raw_yaml {
         Some(y) => y,
         None => to_yaml(&new_cfg).map_err(|e| e.to_string())?,
@@ -445,16 +655,12 @@ pub fn apply_config_update(
     inner.last_good_config = inner.config.clone();
     inner.last_good_config_yaml = inner.config_yaml.clone();
 
-    inner.sim_hal.tune(new_cfg.radio.center_hz).ok();
-    inner.sim_hal.set_sample_rate(new_cfg.radio.sample_rate_hz).ok();
+    let _ = inner.tune_active_hal(new_cfg.radio.center_hz);
+    let _ = inner.set_sample_rate_active_hal(new_cfg.radio.sample_rate_hz);
+    let capture_rate_hz = inner.iq_buffer.sample_rate_hz();
     inner
         .iq_buffer
-        .reconfigure(new_cfg.radio.sample_rate_hz, new_cfg.radio.center_hz);
-    let swr = inner
-        .data
-        .profile_by_id(&new_cfg.radio.active_antenna)
-        .and_then(|p| p.expected_swr)
-        .unwrap_or(1.4) as f32;
+        .reconfigure(capture_rate_hz, new_cfg.radio.center_hz);
     inner.sim_hal.engine_mut().set_antenna(
         new_cfg.radio.active_antenna.clone(),
         swr,
@@ -516,10 +722,11 @@ pub fn save_rewind_sigmf(
     if iq.is_empty() {
         iq = vec![[0.0, 0.0]; 1024];
     }
+    let cap_rate_hz = inner.iq_buffer.sample_rate_hz();
     let meta = SigMfMeta {
         global: SigMfGlobal {
             datatype: "cf32_le".to_string(),
-            sample_rate: inner.config.radio.sample_rate_hz,
+            sample_rate: cap_rate_hz,
             version: "1.0.0".to_string(),
             description: description.to_string(),
             author: inner.config.station_identifier.clone(),
@@ -537,7 +744,7 @@ pub fn save_rewind_sigmf(
         stem: stem.to_string(),
         meta_path: meta_path.display().to_string(),
         data_path: data_path.display().to_string(),
-        sample_rate_hz: inner.config.radio.sample_rate_hz,
+        sample_rate_hz: cap_rate_hz,
         center_hz: inner.config.radio.center_hz,
         sample_count: iq.len(),
         datetime: meta.captures[0].datetime.clone(),
@@ -550,11 +757,10 @@ pub fn synthesize_workbench_preview(
     artifact_kind: &str,
 ) -> serde_json::Value {
     let lower = prompt.to_ascii_lowercase();
-    let touches_tx = lower.contains("transmit")
-        || lower.contains("tx")
-        || lower.contains("beacon")
-        || lower.contains("modulat")
-        || lower.contains("repeater");
+    let has_tx_word = lower
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .any(|w| matches!(w, "tx" | "transmit" | "transmitting" | "beacon" | "key" | "ptt" | "repeater"));
+    let touches_tx = has_tx_word || lower.contains("modulat");
 
     let mut requested_perms = vec!["receive", "audio"];
     if lower.contains("save") || lower.contains("record") || lower.contains("log") {
@@ -568,7 +774,7 @@ pub fn synthesize_workbench_preview(
     }
 
     let (kind, yaml_preview) = match artifact_kind {
-        "pack" => (
+        "pack" | "theme" => (
             "interface_pack",
             "id: \"custom_workbench_pack\"\nname: \"Workbench Custom Theme\"\nversion: \"0.1.0\"\nauthor: \"AI Workbench\"\nlicense: \"MIT\"\nscreen_sizes: [\"desktop\", \"bezel_800x480\", \"mobile_360\"]\npermissions: [\"receive\", \"audio\"]\ntokens:\n  bg: \"#0E141B\"\n  surface: \"#18222E\"\n  text: \"#F1F5F9\"\n  accent: \"#2DD4BF\"\n  danger: \"#EF4444\"\n  font_scale: 1.05\n",
         ),
@@ -583,9 +789,6 @@ pub fn synthesize_workbench_preview(
     };
 
     let sim_passed = from_yaml_str::<serde_json::Value>(yaml_preview).is_ok();
-    let _unused_signal = SignalClass::NarrowFm;
-    let _unused_kind = HardwareKind::Antenna;
-    let _unused_policy = PolicyMode::Open;
 
     serde_json::json!({
         "ok": true,

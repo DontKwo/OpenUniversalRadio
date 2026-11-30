@@ -30,7 +30,12 @@ def scaffold_template(kind: str, slug_name: str, output_dir: Path) -> Path:
     output_dir.mkdir(parents=True, exist_ok=True)
     if kind == "wasm-dsp":
         dest_dir = output_dir / slug_name
-        shutil.copytree(TEMPLATES_DIR / "wasm-dsp-plugin", dest_dir, dirs_exist_ok=True)
+        shutil.copytree(
+            TEMPLATES_DIR / "wasm-dsp-plugin",
+            dest_dir,
+            dirs_exist_ok=True,
+            ignore=shutil.ignore_patterns("target", "Cargo.lock", "__pycache__"),
+        )
         cargo_path = dest_dir / "Cargo.toml"
         cargo_text = cargo_path.read_text(encoding="ascii").replace("our-wasm-dsp-plugin", f"our-dsp-{slug_name.replace('_', '-')}")
         cargo_path.write_text(cargo_text, encoding="ascii")

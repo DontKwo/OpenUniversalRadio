@@ -9,6 +9,33 @@
   let showAis = true;
   let showAprs = true;
 
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      const savedLat = Number(window.localStorage.getItem('our.station_lat'));
+      const savedLon = Number(window.localStorage.getItem('our.station_lon'));
+      if (Number.isFinite(savedLat) && savedLat >= -90 && savedLat <= 90 && window.localStorage.getItem('our.station_lat') !== null) {
+        stationLat = savedLat;
+      }
+      if (Number.isFinite(savedLon) && savedLon >= -180 && savedLon <= 180 && window.localStorage.getItem('our.station_lon') !== null) {
+        stationLon = savedLon;
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }
+
+  function persistCoordinates(): void {
+    if (typeof window === 'undefined' || !window.localStorage) {
+      return;
+    }
+    try {
+      window.localStorage.setItem('our.station_lat', String(stationLat));
+      window.localStorage.setItem('our.station_lon', String(stationLon));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
   const mapSize = 520;
   const mapCenter = mapSize / 2;
   const maxRadiusPx = 220;
@@ -105,6 +132,7 @@
           aria-label="Station center latitude"
           title="Reference Station Latitude"
           bind:value={stationLat}
+          on:change={persistCoordinates}
         />
       </div>
 
@@ -118,12 +146,13 @@
           aria-label="Station center longitude"
           title="Reference Station Longitude"
           bind:value={stationLon}
+          on:change={persistCoordinates}
         />
       </div>
     </div>
 
     <div class="row-wrap">
-      <label class="row-wrap" for="maps-adsb">
+      <label class="check-label" for="maps-adsb">
         <input
           id="maps-adsb"
           type="checkbox"
@@ -134,7 +163,7 @@
         />
         <span>ADS-B</span>
       </label>
-      <label class="row-wrap" for="maps-ais">
+      <label class="check-label" for="maps-ais">
         <input
           id="maps-ais"
           type="checkbox"
@@ -145,7 +174,7 @@
         />
         <span>AIS</span>
       </label>
-      <label class="row-wrap" for="maps-aprs">
+      <label class="check-label" for="maps-aprs">
         <input
           id="maps-aprs"
           type="checkbox"

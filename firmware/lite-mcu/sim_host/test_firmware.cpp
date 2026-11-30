@@ -55,7 +55,15 @@ bool test_si5351_lpf_guard() {
         return false;
     }
 
+    // Must fail 2nd-harmonic check: 14 MHz LPF cannot safely transmit 7.03 MHz.
+    si5351.set_lpf_engaged(14U);
+    if (si5351.enable_tx_output(7030000ULL)) {
+        std::fprintf(stderr, "FAIL: Si5351 permitted 7 MHz TX on 14 MHz LPF (2nd harmonic risk)\n");
+        return false;
+    }
+
     // Must succeed when matching LPF is engaged.
+    si5351.set_lpf_engaged(7U);
     if (!si5351.enable_tx_output(7030000ULL) || !si5351.is_tx_enabled()) {
         std::fprintf(stderr, "FAIL: Si5351 refused TX even with matching 7 MHz LPF\n");
         return false;
@@ -161,6 +169,8 @@ bool test_board_pin_maps() {
     }
     const bool sch006_ok = (ESP32S3_PINS.i2c_sda_gpio == 8U) &&
         (ESP32S3_PINS.i2c_scl_gpio == 9U) &&
+        (ESP32S3_PINS.lpf_sel_0_gpio == 6U) &&
+        (ESP32S3_PINS.lpf_sel_1_gpio == 7U) &&
         (ESP32S3_PINS.ptt_in_gpio == 17U) &&
         (ESP32S3_PINS.tx_kill_sense_gpio == 18U) &&
         (ESP32S3_PINS.vbat_adc_gpio == 4U) &&
@@ -168,6 +178,12 @@ bool test_board_pin_maps() {
     if (!sch006_ok) {
         std::fprintf(stderr, "FAIL: ESP32-S3 pin map diverged from schematic OUR-SCH-006\n");
         return false;
+    }
+    for (uint8_t pin : ESP32S3_PINS.all_pins()) {
+        if ((pin >= 35U && pin <= 37U) || pin == 19U || pin == 20U) {
+            std::fprintf(stderr, "FAIL: ESP32-S3 pin %u conflicts with Octal PSRAM or USB D-/D+\n", pin);
+            return false;
+        }
     }
     return true;
 }

@@ -91,11 +91,42 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut stdout = std::io::stdout().lock();
     writeln!(stdout, "cargo:rerun-if-changed=../../../../data")?;
     writeln!(stdout, "cargo:rerun-if-changed=../../../ui/dist")?;
+    writeln!(stdout, "cargo:rerun-if-changed=../../../../assets/icon.ico")?;
     for (rel, _) in &data_files {
         writeln!(stdout, "cargo:rerun-if-changed=../../../../data/{}", rel)?;
     }
     for (rel, _) in &ui_files {
         writeln!(stdout, "cargo:rerun-if-changed=../../../ui/dist/{}", rel)?;
+    }
+
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        let icon_path = manifest_dir.join("../../../../assets/icon.ico");
+        if icon_path.is_file() {
+            let icon_norm = icon_path
+                .canonicalize()
+                .unwrap_or(icon_path)
+                .to_string_lossy()
+                .replace('\\', "/");
+            let rc_path = out_dir.join("our_icon.rc");
+            let res_path = out_dir.join("our_icon.res");
+            let rc_body = format!("1 ICON \"{}\"\n", icon_norm.trim_start_matches("//?/"));
+            if fs::write(&rc_path, rc_body).is_ok() {
+                if let Ok(st) = std::process::Command::new("rc")
+                    .args(["/nologo", "/fo"])
+                    .arg(&res_path)
+                    .arg(&rc_path)
+                    .status()
+                {
+                    if st.success() && res_path.is_file() {
+                        writeln!(
+                            stdout,
+                            "cargo:rustc-link-arg-bin=our-daemon={}",
+                            res_path.display()
+                        )?;
+                    }
+                }
+            }
+        }
     }
 
     Ok(())

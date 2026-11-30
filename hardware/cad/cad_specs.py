@@ -19,6 +19,12 @@ M3_INSERT_DEPTH_MM: Final[float] = 5.0
 M3_BOSS_OUTER_MM: Final[float] = 8.4
 M3_CLEARANCE_HOLE_MM: Final[float] = 3.4
 TRIPOD_BOSS_HOLE_MM: Final[float] = 6.35
+TRIPOD_INSERT_BORE_MM: Final[float] = 8.2
+SMA_BULKHEAD_BORE_MM: Final[float] = 6.7
+DE9_CUTOUT_W_MM: Final[float] = 20.0
+DE9_CUTOUT_H_MM: Final[float] = 11.4
+DE9_MOUNT_PITCH_MM: Final[float] = 25.0
+DE9_SCREW_BORE_MM: Final[float] = 3.2
 
 DOVETAIL_MALE_ROOT_MM: Final[float] = 34.0
 DOVETAIL_HEIGHT_MM: Final[float] = 5.0
@@ -48,8 +54,8 @@ class EnvelopeSpec:
 
 RADIO_ASSEMBLIES: Final[dict[str, EnvelopeSpec]] = {
     "our_nano_assembly": EnvelopeSpec("our_nano_assembly", 128.0, 78.0, 34.0, DEFAULT_WALL_MM, True),
-    "our_pocket_assembly": EnvelopeSpec("our_pocket_assembly", 118.0, 68.0, 29.0, POCKET_WALL_MM, True),
-    "our_field_assembly": EnvelopeSpec("our_field_assembly", 216.0, 146.0, 58.0, DEFAULT_WALL_MM, True),
+    "our_pocket_assembly": EnvelopeSpec("our_pocket_assembly", 118.0, 68.0, 33.0, POCKET_WALL_MM, True),
+    "our_field_assembly": EnvelopeSpec("our_field_assembly", 216.0, 146.0, 62.0, DEFAULT_WALL_MM, True),
     "our_pro_assembly": EnvelopeSpec("our_pro_assembly", 340.0, 250.0, 135.0, DEFAULT_WALL_MM, True),
     "our_apex_assembly": EnvelopeSpec("our_apex_assembly", 482.6, 320.0, 132.5, DEFAULT_WALL_MM, True),
 }
@@ -58,10 +64,10 @@ RADIO_PRINTABLE_PARTS: Final[dict[str, EnvelopeSpec]] = {
     "our_nano_base_sled": EnvelopeSpec("our_nano_base_sled", 128.0, 78.0, 20.0, DEFAULT_WALL_MM, False),
     "our_nano_top_guard": EnvelopeSpec("our_nano_top_guard", 128.0, 78.0, 18.0, DEFAULT_WALL_MM, False),
     "our_pocket_front_shell": EnvelopeSpec("our_pocket_front_shell", 118.0, 68.0, 15.0, POCKET_WALL_MM, False),
-    "our_pocket_rear_shell": EnvelopeSpec("our_pocket_rear_shell", 118.0, 68.0, 17.0, POCKET_WALL_MM, False),
+    "our_pocket_rear_shell": EnvelopeSpec("our_pocket_rear_shell", 118.0, 68.0, 21.0, POCKET_WALL_MM, False),
     "our_pocket_vfo_knob": EnvelopeSpec("our_pocket_vfo_knob", 24.0, 24.0, 12.0, POCKET_WALL_MM, False),
     "our_field_front_bezel": EnvelopeSpec("our_field_front_bezel", 216.0, 146.0, 22.0, DEFAULT_WALL_MM, False),
-    "our_field_rear_chassis": EnvelopeSpec("our_field_rear_chassis", 216.0, 146.0, 36.0, DEFAULT_WALL_MM, False),
+    "our_field_rear_chassis": EnvelopeSpec("our_field_rear_chassis", 216.0, 146.0, 40.0, DEFAULT_WALL_MM, False),
     "our_field_kickstand": EnvelopeSpec("our_field_kickstand", 154.0, 96.0, 12.0, DEFAULT_WALL_MM, False),
     "our_field_vfo_knob": EnvelopeSpec("our_field_vfo_knob", 38.0, 38.0, 16.0, DEFAULT_WALL_MM, False),
     "our_pro_front_panel": EnvelopeSpec("our_pro_front_panel", 208.0, 126.0, 26.0, DEFAULT_WALL_MM, False, SPLIT_PANEL_MAX_MM),
@@ -82,4 +88,8 @@ ACCESSORY_PARTS: Final[dict[str, EnvelopeSpec]] = {
     "acc_phone_tablet_gimbal": EnvelopeSpec("acc_phone_tablet_gimbal", 125.0, 72.0, 44.0, DEFAULT_WALL_MM, False),
     "acc_usb_pd_battery_sled": EnvelopeSpec("acc_usb_pd_battery_sled", 152.0, 76.0, 36.0, DEFAULT_WALL_MM, False),
     "acc_dummy_load_shroud": EnvelopeSpec("acc_dummy_load_shroud", 138.0, 82.0, 82.0, DEFAULT_WALL_MM, False),
+}
+
+EXTRA_PRINTABLE_PARTS: Final[dict[str, EnvelopeSpec]] = {
+    "acc_safety_controller_lid": EnvelopeSpec("acc_safety_controller_lid", 95.0, 78.0, 3.0, DEFAULT_WALL_MM, False),
 }

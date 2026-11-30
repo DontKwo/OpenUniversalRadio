@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
   import { apiClient } from '../lib/api';
   import { toFriendlyError } from '../lib/errors';
   import { selfTestReport, showSelfTestModal } from '../lib/stores';
 
   let loading = false;
   let errorText = '';
+  let prevOpen = false;
 
   async function executeSelfTest(): Promise<void> {
     if (loading) {
@@ -23,6 +23,13 @@
     }
   }
 
+  $: if ($showSelfTestModal && !prevOpen) {
+    prevOpen = true;
+    void executeSelfTest();
+  } else if (!$showSelfTestModal && prevOpen) {
+    prevOpen = false;
+  }
+
   function closeModal(): void {
     showSelfTestModal.set(false);
   }
@@ -32,10 +39,6 @@
       closeModal();
     }
   }
-
-  onMount(() => {
-    void executeSelfTest();
-  });
 </script>
 
 <svelte:window on:keydown={handleWindowKey} />
@@ -43,12 +46,16 @@
 {#if $showSelfTestModal}
   <div
     class="modal-backdrop"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="selftest-title"
-    data-testid="selftest.modal"
+    role="presentation"
+    on:click|self={closeModal}
   >
-    <div class="modal-panel stack">
+    <div
+      class="modal-panel stack"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="selftest-title"
+      data-testid="selftest.modal"
+    >
       <div class="row-wrap" style="justify-content: space-between;">
         <h2 id="selftest-title">One-Tap System Self-Test</h2>
         <button

@@ -19,7 +19,7 @@ fn load_and_validate_entire_data_bundle() {
     let bundle = DataBundle::load_from_dir(&dir).expect("data bundle must load and validate");
     assert_eq!(bundle.hardfloor.entries.len(), 55);
     assert_eq!(bundle.hardfloor.open_exclusions.len(), 2);
-    assert_eq!(bundle.bandplan_us.entries.len(), 22);
+    assert_eq!(bundle.bandplan_us.entries.len(), 31);
     assert_eq!(bundle.profiles.len(), 21);
     assert_eq!(bundle.tasks.len(), 12);
     assert_eq!(bundle.scenarios.len(), 6);
@@ -159,4 +159,23 @@ fn firmware_manifest_validation_checks_sha256_and_size() {
 fn utc_iso_formatter_epoch_and_known_date() {
     assert_eq!(format_utc_iso(0), "1970-01-01T00:00:00Z");
     assert_eq!(format_utc_iso(1_700_000_000), "2023-11-14T22:13:20Z");
+}
+
+#[test]
+fn yaml_enforces_depth_limit_and_roundtrips_cr_and_special_keys() {
+    let mut deeply_nested = String::new();
+    for depth in 0..80 {
+        deeply_nested.push_str(&"  ".repeat(depth));
+        deeply_nested.push_str("k:\n");
+    }
+    assert!(parse_yaml_to_json(&deeply_nested).is_err());
+
+    let mut special = serde_json::Map::new();
+    special.insert(
+        "key: with # special".to_string(),
+        serde_json::Value::String("line1\r\nline2".to_string()),
+    );
+    let encoded = to_yaml(&serde_json::Value::Object(special)).expect("encode special yaml");
+    let decoded = parse_yaml_to_json(&encoded).expect("decode special yaml");
+    assert_eq!(decoded["key: with # special"], "line1\r\nline2");
 }

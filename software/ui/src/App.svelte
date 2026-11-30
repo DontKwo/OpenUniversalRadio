@@ -56,17 +56,28 @@
     { id: 'settings', label: 'Settings', testId: 'nav.settings', icon: 'settings' },
   ];
 
-  const MOBILE_NAV_ITEMS: NavItem[] = [
+  const MOBILE_PRIMARY_TABS: NavItem[] = [
     { id: 'home', label: 'Home', testId: 'mobile.nav_home', icon: 'home' },
     { id: 'listen', label: 'Listen', testId: 'mobile.nav_listen', icon: 'radio' },
     { id: 'explore', label: 'Scope', testId: 'mobile.nav_explore', icon: 'spectrum' },
     { id: 'transmit', label: 'TX', testId: 'mobile.nav_transmit', icon: 'transmit' },
-    { id: 'settings', label: 'More', testId: 'mobile.nav_settings', icon: 'settings' },
   ];
+
+  const MOBILE_EXTRA_VIEWS: NavItem[] = NAV_ITEMS.filter(
+    (item) => !MOBILE_PRIMARY_TABS.some((primary) => primary.id === item.id),
+  );
+
+  let showMobileMore = false;
 
   $: visibleNav = NAV_ITEMS.filter(
     (item) => $activeComplexity !== 'beginner' || item.id !== 'engineering',
   );
+  $: isExtraViewActive = MOBILE_EXTRA_VIEWS.some((item) => item.id === $activeView);
+
+  function selectMobileView(viewId: ViewId): void {
+    activeView.set(viewId);
+    showMobileMore = false;
+  }
 
   onMount(() => {
     applyThemeToDocument($activeTheme);
@@ -80,6 +91,14 @@
 </script>
 
 <div class="app-shell">
+  <a
+    class="skip-link"
+    href="#main-content"
+    data-testid="app.skip_link"
+    aria-label="Skip to main content"
+  >
+    Skip to main content
+  </a>
   <SafetyStrip />
   <TopBar />
 
@@ -114,7 +133,12 @@
           role={toast.severity === 'error' ? 'alert' : 'status'}
           data-testid={`toast.${toast.id}`}
         >
-          <span>{toast.message}</span>
+          <div class="stack" style="gap: 0.15rem;">
+            <span>{toast.message}</span>
+            {#if toast.detail}
+              <span class="muted-text">{toast.detail}</span>
+            {/if}
+          </div>
           <button
             type="button"
             data-testid={`toast.dismiss_${toast.id}`}
@@ -136,6 +160,7 @@
           <button
             type="button"
             class={$activeView === item.id ? 'nav-item btn-active' : 'nav-item'}
+            aria-current={$activeView === item.id ? 'page' : undefined}
             data-testid={item.testId}
             aria-label={`Open ${item.label} view`}
             title={`Switch to ${item.label}`}
@@ -147,12 +172,12 @@
         {/each}
       </aside>
 
-      <main class="main-pane" data-testid="app.main_pane">
+      <main id="main-content" class="main-pane" data-testid="app.main_pane">
         <ViewRouter />
       </main>
     </div>
   {:else if $activeSkin === 'portable'}
-    <main data-testid="layout.portable">
+    <main id="main-content" data-testid="layout.portable">
       <PortableBezelFrame>
         <ViewRouter />
       </PortableBezelFrame>
@@ -160,24 +185,70 @@
   {:else}
     <div class="mobile-outer" data-testid="layout.mobile">
       <div class="mobile-frame">
-        <main class="mobile-content">
+        <main id="main-content" class="mobile-content">
           <ViewRouter />
         </main>
 
+        {#if showMobileMore}
+          <div class="mobile-more-sheet stack" role="dialog" aria-label="More workspaces" data-testid="mobile.more_sheet">
+            <div class="row-wrap" style="justify-content: space-between;">
+              <strong>More Workspaces</strong>
+              <button
+                type="button"
+                data-testid="mobile.more_close"
+                aria-label="Close workspace menu"
+                title="Close Menu"
+                on:click={() => (showMobileMore = false)}
+              >
+                Close
+              </button>
+            </div>
+            <div class="grid-cards">
+              {#each MOBILE_EXTRA_VIEWS as extra (extra.id)}
+                <button
+                  type="button"
+                  class={$activeView === extra.id ? 'btn-active' : ''}
+                  style="justify-content: flex-start;"
+                  data-testid={`mobile.more_${extra.id}`}
+                  aria-label={`Open ${extra.label}`}
+                  title={`Open ${extra.label}`}
+                  on:click={() => selectMobileView(extra.id)}
+                >
+                  <SvgIcon name={extra.icon} sizePx={16} />
+                  <span>{extra.label}</span>
+                </button>
+              {/each}
+            </div>
+          </div>
+        {/if}
+
         <nav class="mobile-bottom-nav" aria-label="Mobile single-handed navigation">
-          {#each MOBILE_NAV_ITEMS as item (item.id)}
+          {#each MOBILE_PRIMARY_TABS as item (item.id)}
             <button
               type="button"
               class={$activeView === item.id ? 'mobile-nav-btn btn-active' : 'mobile-nav-btn'}
+              aria-current={$activeView === item.id ? 'page' : undefined}
               data-testid={item.testId}
               aria-label={`Open ${item.label}`}
               title={`Open ${item.label}`}
-              on:click={() => activeView.set(item.id)}
+              on:click={() => selectMobileView(item.id)}
             >
               <SvgIcon name={item.icon} sizePx={16} />
               <span>{item.label}</span>
             </button>
           {/each}
+          <button
+            type="button"
+            class={showMobileMore || isExtraViewActive ? 'mobile-nav-btn btn-active' : 'mobile-nav-btn'}
+            aria-expanded={showMobileMore}
+            data-testid="mobile.nav_more"
+            aria-label="Open more radio workspaces menu"
+            title="More Workspaces"
+            on:click={() => (showMobileMore = !showMobileMore)}
+          >
+            <SvgIcon name="settings" sizePx={16} />
+            <span>More</span>
+          </button>
         </nav>
       </div>
     </div>

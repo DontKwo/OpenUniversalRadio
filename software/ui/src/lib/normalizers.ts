@@ -115,15 +115,41 @@ export function normalizeStreamFrame(raw: unknown): StreamFrame | null {
   return {
     center_hz: asNumber(rec.center_hz, 98_500_000),
     sample_rate_hz: asNumber(rec.sample_rate_hz, 2_400_000),
+    bandwidth_hz: asNumber(rec.bandwidth_hz, 200_000),
     spectrum_dbfs: spectrumRaw.map((bin) => asNumber(bin, -110)),
     s_meter_dbm: asNumber(rec.s_meter_dbm ?? rec.peak_dbfs, -85),
-    decoded_events: Array.isArray(rec.decoded_events) ? (rec.decoded_events as StreamFrame['decoded_events']) : [],
+    decoded_events: normalizeDecodedEvents(rec.decoded_events),
     safety_state: safety,
     tx_active: asBool(rec.tx_active, false),
-    sim_active: asBool(rec.sim_active, true),
+    sim_active: asBool(rec.simulation_banner ?? rec.sim_active, true),
+    hal_backend: typeof rec.hal_backend === 'string' ? rec.hal_backend : undefined,
     telemetry,
     mode: typeof rec.mode === 'string' ? rec.mode : undefined,
+    audio_pcm_b64: typeof rec.audio_pcm_b64 === 'string' ? rec.audio_pcm_b64 : null,
   };
+}
+
+export function normalizeDecodedEvents(raw: unknown): StreamFrame['decoded_events'] {
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  return raw.map((entry, idx) => {
+    const rec = asRecord(entry);
+    const proto = asString(rec.kind ?? rec.protocol, 'sig').toLowerCase();
+    const mappedKind = proto === 'hi-21cm' ? 'weather_sat' : proto;
+    return {
+      id: asString(rec.id, `ev_${idx}`),
+      kind: mappedKind,
+      timestamp: asString(rec.timestamp, ''),
+      freq_hz: asNumber(rec.freq_hz, 0),
+      callsign_or_id: asString(rec.callsign_or_id, 'STATION'),
+      summary: asString(rec.summary, ''),
+      lat: typeof rec.lat === 'number' ? rec.lat : null,
+      lon: typeof rec.lon === 'number' ? rec.lon : null,
+      altitude_m: typeof rec.altitude_m === 'number' ? rec.altitude_m : null,
+      snr_db: typeof rec.snr_db === 'number' ? rec.snr_db : null,
+    };
+  });
 }
 
 export function normalizeTasks(raw: unknown): TaskRecipe[] {
@@ -231,10 +257,12 @@ export function normalizeDaemonStatus(raw: unknown): DaemonStatus {
     variant: asString(rec.variant ?? rec.compile_variant, asString(cfg.firmware_variant, 'full')),
     build_class: asString(rec.build_class, asString(cfg.build_class, 'class1_portable')) as DaemonStatus['build_class'],
     sim_active: asBool(rec.sim_active ?? rec.simulation_banner, true),
+    hal_backend: asString(rec.hal_backend, 'our_sim'),
+    hal_endpoint: typeof rec.hal_endpoint === 'string' ? rec.hal_endpoint : null,
     tx_active: asBool(rec.tx_active, false),
     center_hz: asNumber(rec.center_hz ?? radio.center_hz, 100_100_000),
     sample_rate_hz: asNumber(rec.sample_rate_hz ?? radio.sample_rate_hz, 2_400_000),
-    bandwidth_hz: asNumber(rec.bandwidth_hz, 200_000),
+    bandwidth_hz: asNumber(rec.bandwidth_hz ?? radio.bandwidth_hz, 200_000),
     mode: asString(rec.mode ?? radio.mode, 'FM'),
     s_meter_dbm: asNumber(rec.s_meter_dbm, -72),
     policy_mode: asString(rec.policy_mode ?? cfg.policy_mode, 'open') as DaemonStatus['policy_mode'],
@@ -307,6 +335,20 @@ export function normalizeRecording(raw: unknown): RecordingItem {
   };
 }
 
+const BLOCK_REASON_LABELS: Record<string, string> = {
+  hard_floor: 'Blocked by ITU RR 2024 Hard Floor (safety-of-life, radionavigation, or passive science).',
+  drive_ladder: 'Hardware drive ladder or filter rating check refused transmission.',
+  policy_strict_bandplan: 'Strict Policy blocked transmit outside allowed regional allocation.',
+  policy_strict_power_limit: 'Strict Policy blocked transmit exceeding regional allocation power limit.',
+  policy_receive_only: 'Policy Mode or firmware variant is Receive-Only.',
+  policy_classroom_sim_only: 'Classroom Policy restricts transmit to OUR-Sim closed simulator.',
+  missing_lpf_confirm: 'Confirm per-band Low-Pass Filter state before keying on live hardware.',
+  typed_confirmation_required: 'Sensitive band or sweep requires typing CONFIRM before keying.',
+  safety_controller_disarmed: 'Safety Controller must be ARMED before transmitting above 50 mW.',
+  safety_controller_fault: 'Safety Controller latched a hardware fault; resolve and Reset Fault.',
+  invalid_parameters: 'Frequency, bandwidth, or requested power parameters are out of range.',
+};
+
 export function normalizePreflight(raw: unknown): TransmitPreflightResult {
   const rec = asRecord(raw);
   const hf = asRecord(rec.hardfloor);
@@ -315,17 +357,21 @@ export function normalizePreflight(raw: unknown): TransmitPreflightResult {
   const citations = Array.isArray(hf.citations)
     ? (hf.citations as string[])
     : hits.map((hit) => asString(hit.citation)).filter((cite) => cite.length > 0);
-  const reasons = Array.isArray(rec.reasons)
+  const rawReasons = Array.isArray(rec.reasons)
     ? (rec.reasons as string[])
     : Array.isArray(rec.warnings)
       ? (rec.warnings as string[])
       : [];
+  const blockedBy = typeof rec.blocked_by === 'string' ? rec.blocked_by : null;
   const hardfloorBlocked = typeof rec.hardfloor_blocked === 'boolean'
     ? rec.hardfloor_blocked
-    : Boolean(hf.blocked_by_hardfloor) || (hf.allowed === false && !asBool(hf.would_block, false));
-  const blockedBy = typeof rec.blocked_by === 'string' ? rec.blocked_by : null;
-  if (blockedBy && !reasons.includes(blockedBy)) {
-    reasons.unshift(blockedBy);
+    : Boolean(hf.blocked_by_hardfloor)
+      || blockedBy === 'hard_floor'
+      || (hf.allowed === false && !asBool(hf.would_block, false));
+  const reasons = [...rawReasons];
+  const blockedLabel = blockedBy ? (BLOCK_REASON_LABELS[blockedBy] ?? blockedBy) : null;
+  if (blockedLabel && !reasons.some((r) => r.includes(blockedLabel))) {
+    reasons.unshift(blockedLabel);
   }
   let driveLadder: TransmitPreflightResult['drive_ladder'] = [];
   if (Array.isArray(rec.drive_ladder)) {
@@ -346,14 +392,19 @@ export function normalizePreflight(raw: unknown): TransmitPreflightResult {
     }
   }
 
+  const fallbackAdvisory =
+    rawReasons[0] ??
+    blockedLabel ??
+    'Evaluated against ITU RR 2024 Hard Floor and regional band plan.';
+
   return {
     allowed: asBool(rec.allowed, false),
     hardfloor_blocked: hardfloorBlocked,
     would_block: asBool(rec.would_block ?? hf.would_block, false),
     citation: (typeof rec.citation === 'string' ? rec.citation : citations[0]) ?? null,
-    band_advisory: asString(rec.band_advisory, reasons[0] ?? 'Evaluated against Hard Floor and regional band plan.'),
+    band_advisory: asString(rec.band_advisory, fallbackAdvisory),
     requires_typed_confirm: asBool(rec.requires_typed_confirm, false),
-    requires_lpf_confirm: asBool(rec.requires_lpf_confirm, false),
+    requires_lpf_confirm: asBool(rec.requires_lpf_confirm, false) || blockedBy === 'missing_lpf_confirm',
     drive_ladder: driveLadder,
     rf_exposure_safe_m: asNumber(
       rec.rf_exposure_safe_m ?? exposure.uncontrolled_safe_distance_m,

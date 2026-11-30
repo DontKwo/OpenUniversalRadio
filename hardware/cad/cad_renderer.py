@@ -644,7 +644,7 @@ def render_cad_09_safety_controller_detail(out_path: Path) -> Path:
         extra_notes=[
             "Box Body: 115.0 x 78.0 x 38.0 mm (wall >= 3.0 mm)",
             "E-STOP Cutout: 22.2 mm | ARM Toggle: 12.2 mm | Reset: 8.0 mm",
-            "Ports: 2x DE-9 (25 x 13 mm) + 2x BNC Sense + Anderson Powerpole",
+            "Ports: 2x DE-9 (20.0x11.4 + 25mm M3) + 2x SMA (6.7mm) + USB-C + PP45",
         ],
         body_height_frac=box_frac,
         safety_annotations=True,

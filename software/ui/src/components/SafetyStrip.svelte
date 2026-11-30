@@ -3,6 +3,8 @@
   import { formatFrequencyHz, UI_STRINGS } from '../lib/strings';
   import SvgIcon from './SvgIcon.svelte';
 
+  let showExtraMobile = false;
+
   $: safety = $daemonStatus.safety_state;
   $: telemetry = $daemonStatus.telemetry;
   $: hasFault = safety.state === 'FAULT' || !safety.interlock_closed || !safety.heartbeat_ok || Boolean(safety.fault_reason);
@@ -10,6 +12,9 @@
   $: stateBadgeClass = hasFault ? 'badge badge-fault' : $daemonStatus.tx_active ? 'badge badge-tx' : 'badge badge-rx';
   $: interlockText = safety.interlock_closed ? 'Interlock CLOSED' : 'Interlock OPEN';
   $: armText = safety.armed ? 'ARMED' : 'SAFE';
+  $: halBadgeText = $daemonStatus.sim_active
+    ? UI_STRINGS.simActiveLabel
+    : ($daemonStatus.hal_backend ?? 'hw').toUpperCase();
 </script>
 
 <header
@@ -18,27 +23,25 @@
   aria-label="Persistent radio safety and telemetry status strip"
 >
   <div class="safety-group">
-    <span class={stateBadgeClass} data-testid="safety.state_badge">
+    <span
+      class={stateBadgeClass}
+      role={hasFault ? 'alert' : undefined}
+      aria-live={hasFault ? 'assertive' : 'polite'}
+      data-testid="safety.state_badge"
+    >
       <SvgIcon name="shield" sizePx={16} />
       {stateLabel}
     </span>
 
-    {#if $daemonStatus.sim_active}
-      <span class="badge badge-sim" data-testid="safety.sim_badge">
-        {UI_STRINGS.simActiveLabel}
-      </span>
-    {/if}
+    <span
+      class={$daemonStatus.sim_active ? 'badge badge-sim' : 'badge badge-accent'}
+      data-testid="safety.sim_badge"
+    >
+      {halBadgeText}
+    </span>
 
     <span class="mono badge badge-neutral" data-testid="safety.frequency">
       {formatFrequencyHz($daemonStatus.center_hz)}
-    </span>
-
-    <span class="badge badge-neutral" data-testid="safety.mode">
-      {$daemonStatus.mode}
-    </span>
-
-    <span class="badge badge-neutral mono" data-testid="safety.tx_power">
-      TX {telemetry.forward_power_w.toFixed(1)} W
     </span>
 
     <span
@@ -47,9 +50,29 @@
     >
       SWR {telemetry.swr.toFixed(2)}:1
     </span>
+
+    <button
+      type="button"
+      class="safety-details-toggle"
+      aria-expanded={showExtraMobile}
+      data-testid="safety.details_toggle"
+      aria-label="Toggle extra telemetry details on narrow screens"
+      title="Expand or Collapse Safety Telemetry Badges"
+      on:click={() => (showExtraMobile = !showExtraMobile)}
+    >
+      {showExtraMobile ? 'Hide' : 'More'}
+    </button>
   </div>
 
-  <div class="safety-group">
+  <div class={showExtraMobile ? 'safety-group' : 'safety-group safety-extra-collapsed'}>
+    <span class="badge badge-neutral" data-testid="safety.mode">
+      {$daemonStatus.mode}
+    </span>
+
+    <span class="badge badge-neutral mono" data-testid="safety.tx_power">
+      TX {telemetry.forward_power_w.toFixed(1)} W
+    </span>
+
     <span
       class={safety.interlock_closed ? 'badge badge-neutral' : 'badge badge-fault'}
       data-testid="safety.interlock"

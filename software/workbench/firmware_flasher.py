@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import argparse
 import base64
 from dataclasses import dataclass, field
 import hashlib
 import logging
+from pathlib import Path
 import struct
 from typing import Any
 
@@ -25,6 +27,7 @@ UF2_HEADER_SIZE_BYTES: int = 32
 UF2_DATA_FIELD_BYTES: int = 476
 UF2_DEFAULT_CHUNK_BYTES: int = 256
 RP2040_FLASH_BASE_ADDR: int = 0x10000000
+RP2040_FLASH_END_ADDR: int = 0x11000000
 MAX_UNCONFIRMED_OTA_BOOTS: int = 3
 DEFAULT_WEBSERIAL_BAUD_BPS: int = 921600
 
@@ -119,7 +122,7 @@ def verify_uf2_image(uf2_bytes: bytes, expected_family_id: int | None = None) ->
         block_offset = block_idx * UF2_BLOCK_SIZE_BYTES
         block_slice = uf2_bytes[block_offset : block_offset + UF2_BLOCK_SIZE_BYTES]
         header = struct.unpack("<IIIIIIII", block_slice[:UF2_HEADER_SIZE_BYTES])
-        magic0, magic1, flags, _target_addr, payload_len, block_no, num_blocks, family_id = header
+        magic0, magic1, flags, target_addr, payload_len, block_no, num_blocks, family_id = header
         magic_end = struct.unpack("<I", block_slice[UF2_BLOCK_SIZE_BYTES - 4 :])[0]
 
         if magic0 != UF2_MAGIC_START0 or magic1 != UF2_MAGIC_START1:
@@ -128,8 +131,14 @@ def verify_uf2_image(uf2_bytes: bytes, expected_family_id: int | None = None) ->
             errors.append(f"Block {block_idx}: invalid UF2 end magic")
         if block_no != block_idx or num_blocks != total_blocks:
             errors.append(f"Block {block_idx}: sequence mismatch ({block_no}/{num_blocks} != {block_idx}/{total_blocks})")
-        if payload_len > UF2_DATA_FIELD_BYTES:
+        if payload_len == 0:
+            errors.append(f"Block {block_idx}: payload_len must be > 0")
+        elif payload_len > UF2_DATA_FIELD_BYTES:
             errors.append(f"Block {block_idx}: payload_len {payload_len} exceeds 476 bytes")
+        if expected_family_id == RP2040_FAMILY_ID and not (
+            RP2040_FLASH_BASE_ADDR <= target_addr < RP2040_FLASH_END_ADDR
+        ):
+            errors.append(f"Block {block_idx}: RP2040 target_addr {hex(target_addr)} outside XIP flash range")
         if flags & UF2_FLAG_FAMILY_ID_PRESENT:
             if detected_family_id is None:
                 detected_family_id = family_id
@@ -263,17 +272,20 @@ def build_webserial_flash_package(
     version: str = "0.1.0",
     variant: str = "lite-mcu",
     baud_rate_bps: int = DEFAULT_WEBSERIAL_BAUD_BPS,
+    bootloader_bytes: bytes | None = None,
+    partition_table_bytes: bytes | None = None,
 ) -> dict[str, Any]:
     """Packages ESP32-S3 WebSerial segments and a schema-validated firmware manifest."""
     if not app_binary_bytes:
         raise ValueError("Application binary cannot be empty")
-    bootloader_bytes = b"OUR-ESP32S3-BOOTLOADER-V1"
-    partition_table_bytes = b"nvs,0x9000,0x5000;otadata,0xe000,0x2000;ota_0,0x10000,0x300000;ota_1,0x310000,0x300000"
-    ota_data_bytes = b"\x00" * 32
+    flash_ready = bootloader_bytes is not None and partition_table_bytes is not None
+    effective_bootloader = bootloader_bytes if bootloader_bytes is not None else b"\xff" * 32
+    effective_partitions = partition_table_bytes if partition_table_bytes is not None else b"\xff" * 64
+    ota_data_bytes = b"\xff" * 32
 
     segments = [
-        {"name": "bootloader", "offset_hex": "0x0000", "bytes": bootloader_bytes},
-        {"name": "partitions", "offset_hex": "0x8000", "bytes": partition_table_bytes},
+        {"name": "bootloader", "offset_hex": "0x0000", "bytes": effective_bootloader},
+        {"name": "partitions", "offset_hex": "0x8000", "bytes": effective_partitions},
         {"name": "ota_data", "offset_hex": "0xe000", "bytes": ota_data_bytes},
         {"name": "app0", "offset_hex": "0x10000", "bytes": app_binary_bytes},
     ]
@@ -304,6 +316,39 @@ def build_webserial_flash_package(
     return {
         "chip_family": "esp32s3",
         "baud_rate_bps": baud_rate_bps,
+        "flash_ready": flash_ready,
         "manifest": manifest,
         "segments": encoded_segments,
     }
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI entrypoint to build or verify UF2 firmware images."""
+    parser = argparse.ArgumentParser(description="Verify or package OUR RP2040/ESP32-S3 firmware images.")
+    parser.add_argument("--verify-uf2", type=Path, help="Verify a UF2 file integrity and family ID.")
+    parser.add_argument("--build-uf2", type=Path, help="Build a UF2 image from a compiled .bin file.")
+    parser.add_argument("--out", type=Path, help="Destination .uf2 output path when using --build-uf2.")
+    args = parser.parse_args(argv)
+
+    if args.verify_uf2 is not None:
+        result = verify_uf2_image(args.verify_uf2.read_bytes(), expected_family_id=RP2040_FAMILY_ID)
+        if not result.valid:
+            print(f"UF2 INVALID: {result.errors}")
+            return 1
+        print(f"UF2 VALID: {result.block_count} blocks, family={hex(result.family_id or 0)}")
+        return 0
+
+    if args.build_uf2 is not None:
+        if args.out is None:
+            parser.error("--out is required with --build-uf2")
+        uf2_blob = build_uf2_image(args.build_uf2.read_bytes())
+        args.out.write_bytes(uf2_blob)
+        print(f"Wrote {len(uf2_blob)} bytes to {args.out}")
+        return 0
+
+    parser.print_help()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

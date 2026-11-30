@@ -1,8 +1,8 @@
 diagram_id: 06_lite_mcu_pocket_wiring
 doc_number: OUR-SCH-006
-revision: "1.0"
+revision: "1.1"
 title: OUR-POCKET (CLASS 3 LITE-MCU) HANDHELD SCHEMATIC & GPIO WIRING
-subtitle: ESP32-S3 / RP2040 Pinout, I2C Si4732/Si5351 + Mandatory LPF, SPI SX1262 LoRa, TFT UI, and Kill Switch
+subtitle: PSRAM/USB-Safe ESP32-S3 Pinout, 1.5A Buck-Boost 3.3V Rail, I2C Si4732/Si5351 + LPF, SX1262 LoRa, TFT UI
 standards: OurAppFramework C++20 | OTA A/B & UF2 | CERN-OHL-S-2.0
 png_filename: 06_lite_mcu_pocket_wiring.png
 svg_filename: 06_lite_mcu_pocket_wiring.svg
@@ -16,12 +16,12 @@ legend_classes:
 components:
   - id: pwr_lipo
     refdes: PWR-1
-    name: "3.7V 3Ah LiPo + Charger + 3.3V LDO"
+    name: "3.7V 3Ah LiPo + Charger + 1.5A Reg"
     category: power
     box: [5, 68, 41, 27]
-    specs: ["2A Polyfuse + TP4056 USB-C", "Master Slide SW + ME6211 3.3V LDO", "100k/100k VBAT Divider -> GPIO4"]
+    specs: ["2A Polyfuse + TP4056 USB-C", "TPS63020 / AP63203 1.5A 3.3V Rail", "100k/100k VBAT Divider -> GPIO4"]
     pins:
-      - {pin: "3V3", name: "+3.3V_Bus", side: "right", norm: 0.72}
+      - {pin: "3V3", name: "+3.3V_1A5", side: "right", norm: 0.72}
       - {pin: "VBAT", name: "ADC_Div", side: "right", norm: 0.28}
   - id: ui_controls
     refdes: HMI-1
@@ -36,10 +36,10 @@ components:
       - {pin: "SPK", name: "Audio", side: "right", norm: 0.14}
   - id: u1_mcu
     refdes: U1
-    name: "ESP32-S3-WROOM-1 / RP2040"
+    name: "ESP32-S3-N16R8 / RP2040"
     category: compute
     box: [63, 21, 43, 74]
-    specs: ["Dual-Core MCU | A/B OTA / UF2", "4.7k I2C Pullups on SDA/SCL"]
+    specs: ["Zero PSRAM (35-37) / USB (19-20) Clash", "4.7k I2C Pullups | LPF GP6/7"]
     pins:
       - {pin: "3V3", name: "VDD_3V3", side: "left", norm: 0.90}
       - {pin: "GPIO4", name: "VBAT_ADC", side: "left", norm: 0.78}
@@ -47,16 +47,16 @@ components:
       - {pin: "GPIO17", name: "PTT_IN", side: "left", norm: 0.38}
       - {pin: "GPIO18", name: "KILL_SNS", side: "left", norm: 0.24}
       - {pin: "GPIO21", name: "DAC_AUD", side: "left", norm: 0.10}
-      - {pin: "GPIO8/9", name: "I2C_Bus", side: "right", norm: 0.88}
-      - {pin: "CLK_EN", name: "Si5351_En", side: "right", norm: 0.66}
-      - {pin: "GPIO10-16", name: "SPI1_LoRa", side: "right", norm: 0.44}
-      - {pin: "GPIO35-39", name: "SPI2_TFT", side: "right", norm: 0.16}
+      - {pin: "GPIO8/9", name: "I2C_RST45", side: "right", norm: 0.88}
+      - {pin: "GPIO6-7", name: "LPF_SW_EN", side: "right", norm: 0.66}
+      - {pin: "GPIO10-14", name: "SPI2_LoRa", side: "right", norm: 0.44}
+      - {pin: "GPIO38-42", name: "SPI3_TFT", side: "right", norm: 0.16}
   - id: u2_si4732
     refdes: U2
     name: "Si4732-A10 Broadcast RX"
     category: rf_rx
     box: [124, 78, 50, 17]
-    specs: ["I2C Addr 0x11 | 32.768kHz XTAL", "AM/FM/SW/LW Whip Antenna"]
+    specs: ["I2C 0x11 | RST=GP45 | 32.768k XTAL", "AM/FM/SW/LW Whip Antenna"]
     pins:
       - {pin: "I2C", name: "SDA/SCL", side: "left", norm: 0.5}
   - id: u3_si5351
@@ -73,19 +73,19 @@ components:
     name: "SX1262 +22dBm LoRa / FSK"
     category: rf_tx
     box: [124, 38, 50, 15]
-    specs: ["CS/MOSI/SCK/MISO/BUSY/DIO1/RST", "Band LPF -> SMA Sub-GHz Port"]
+    specs: ["SPI2 GP10-14 + BUSY46 + RST47", "Band LPF -> SMA Sub-GHz Port"]
     pins:
-      - {pin: "SPI1", name: "LoRa_Bus", side: "left", norm: 0.5}
+      - {pin: "SPI2", name: "LoRa_Bus", side: "left", norm: 0.5}
   - id: u5_tft
     refdes: U5
     name: "2.8in 320x240 ILI9341 TFT"
     category: passive
     box: [124, 21, 50, 13]
-    specs: ["SPI2 (40MHz) + Backlight PWM"]
+    specs: ["SPI3 GP38-42 + BL GP48 (40MHz)"]
     pins:
-      - {pin: "SPI2", name: "TFT_Bus", side: "left", norm: 0.5}
+      - {pin: "SPI3", name: "TFT_Bus", side: "left", norm: 0.5}
 nets:
-  - {net_id: p_3v3, net_class: power_3v3, from_comp: pwr_lipo, from_pin: 3V3, to_comp: u1_mcu, to_pin: 3V3, label: "+3.3V Rail", arrow: to, route: straight}
+  - {net_id: p_3v3, net_class: power_3v3, from_comp: pwr_lipo, from_pin: 3V3, to_comp: u1_mcu, to_pin: 3V3, label: "+3.3V 1.5A", arrow: to, route: straight}
   - {net_id: s_vbat, net_class: analog_sense, from_comp: pwr_lipo, from_pin: VBAT, to_comp: u1_mcu, to_pin: GPIO4, label: "VBAT/2", arrow: to, route: straight}
   - {net_id: d_enc, net_class: logic_digital, from_comp: ui_controls, from_pin: ENC, to_comp: u1_mcu, to_pin: GPIO1-3, label: "EC11", arrow: to, route: straight}
   - {net_id: d_ptt, net_class: safety_interlock, from_comp: ui_controls, from_pin: PTT, to_comp: u1_mcu, to_pin: GPIO17, label: "PTT", arrow: to, route: straight}
@@ -93,8 +93,8 @@ nets:
   - {net_id: a_spk, net_class: analog_sense, from_comp: u1_mcu, from_pin: GPIO21, to_comp: ui_controls, to_pin: SPK, label: "Audio", arrow: to, route: straight}
   - {net_id: i2c_rx, net_class: rf_rx, from_comp: u1_mcu, from_pin: GPIO8/9, to_comp: u2_si4732, to_pin: I2C, label: "I2C 400kHz", arrow: both, route: straight}
   - {net_id: i2c_clk, net_class: rf_tx, from_comp: u1_mcu, from_pin: GPIO8/9, to_comp: u3_si5351, to_pin: I2C, label: "I2C + LPF", label_pos: [118.0, 71.0], label_ha: center, arrow: both, route: mid_x, mid_x: 114}
-  - {net_id: hw_cut, net_class: safety_interlock, from_comp: u1_mcu, from_pin: CLK_EN, to_comp: u3_si5351, to_pin: KILL, label: "TX Gate", arrow: to, route: straight}
-  - {net_id: spi_lora, net_class: rf_tx, from_comp: u1_mcu, from_pin: GPIO10-16, to_comp: u4_sx1262, to_pin: SPI1, label: "SPI1 + IRQ", label_pos: [115.0, 52.0], label_ha: center, arrow: both, route: straight}
-  - {net_id: spi_tft, net_class: logic_digital, from_comp: u1_mcu, from_pin: GPIO35-39, to_comp: u5_tft, to_pin: SPI2, label: "SPI2 40MHz", label_pos: [115.0, 29.0], label_ha: center, arrow: to, route: straight}
+  - {net_id: hw_cut, net_class: safety_interlock, from_comp: u1_mcu, from_pin: GPIO6-7, to_comp: u3_si5351, to_pin: KILL, label: "LPF Gate", label_pos: [115.0, 62.5], label_ha: center, arrow: to, route: straight}
+  - {net_id: spi_lora, net_class: rf_tx, from_comp: u1_mcu, from_pin: GPIO10-14, to_comp: u4_sx1262, to_pin: SPI2, label: "SPI2+46/47", label_pos: [115.0, 52.0], label_ha: center, arrow: both, route: straight}
+  - {net_id: spi_tft, net_class: logic_digital, from_comp: u1_mcu, from_pin: GPIO38-42, to_comp: u5_tft, to_pin: SPI3, label: "SPI3+BL48", label_pos: [115.0, 29.0], label_ha: center, arrow: to, route: straight}
 callouts: []
 tables: []

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <array>
+#include <array> // noqa: 17
 #include <cstddef>
 #include <cstdint>
 
@@ -48,10 +48,19 @@ struct BoardPinMap {
     }
 };
 
-// Matches schematic OUR-SCH-006 (06_lite_mcu_pocket_wiring.yaml).
+// Matches schematic OUR-SCH-006 (06_lite_mcu_pocket_wiring.yaml): avoids PSRAM (35-37) and USB (19-20).
 constexpr BoardPinMap ESP32S3_PINS{
-    8, 9, 12, 11, 13, 10, 14, 19, 20, 17, 18, 4, 21, 1, 2, 3,
+    8, 9, 10, 11, 12, 13, 14, 6, 7, 17, 18, 4, 21, 1, 2, 3,
 };
+constexpr uint8_t ESP32S3_SI4732_RST_GPIO = 45;
+constexpr uint8_t ESP32S3_SX1262_BUSY_GPIO = 46;
+constexpr uint8_t ESP32S3_SX1262_RST_GPIO = 47;
+constexpr uint8_t ESP32S3_TFT_SCK_GPIO = 38;
+constexpr uint8_t ESP32S3_TFT_MOSI_GPIO = 39;
+constexpr uint8_t ESP32S3_TFT_CS_GPIO = 40;
+constexpr uint8_t ESP32S3_TFT_DC_GPIO = 41;
+constexpr uint8_t ESP32S3_TFT_RST_GPIO = 42;
+constexpr uint8_t ESP32S3_TFT_BL_GPIO = 48;
 
 // Unique RP2040 GPIOs (<= 28) matching non-conflicting Pico peripherals.
 constexpr BoardPinMap RP2040_PINS{

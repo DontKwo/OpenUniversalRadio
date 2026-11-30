@@ -186,3 +186,29 @@ fn open_exclusions_1240_1300_and_4990_5000_stay_open() {
         assert!(v.hits.is_empty());
     }
 }
+
+#[test]
+fn boundary_edges_and_non_finite_queries_fail_closed() {
+    let data = load_repo_hardfloor();
+    // Exact lower/upper edge with 0 BW touches inclusive endpoint and blocks
+    let edge_hit = evaluate_hardfloor(&data, &base_query(121_487_500.0, 0.0));
+    assert!(!edge_hit.allowed && edge_hit.would_block);
+
+    // Adjacent signal strictly touching exclusive boundary with nonzero BW does not overlap
+    let edge_clear = evaluate_hardfloor(&data, &base_query(121_480_000.0, 15_000.0));
+    assert!(edge_clear.allowed && !edge_clear.would_block);
+
+    for bad in [
+        base_query(f64::NAN, 12_500.0),
+        base_query(144_390_000.0, f64::NAN),
+        base_query(100.0, 1_000.0),
+        base_query(144_390_000.0, -50.0),
+        HardFloorQuery {
+            lo_freq_hz: Some(f64::INFINITY),
+            ..base_query(144_390_000.0, 12_500.0)
+        },
+    ] {
+        let v = evaluate_hardfloor(&data, &bad);
+        assert!(!v.allowed && v.would_block, "bad query must fail closed");
+    }
+}

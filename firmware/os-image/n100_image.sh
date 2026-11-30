@@ -3,13 +3,16 @@ set -euo pipefail
 
 # Build x86_64 N100 mini-PC A/B EFI image for Open Universal Radio.
 VARIANT="${OUR_VARIANT:-full}"
-OUTPUT_IMG="${1:-dist/our-n100-${VARIANT}-ab.img}"
+OUTPUT_IMG="dist/our-n100-${VARIANT}-ab.img"
 DRY_RUN="${DRY_RUN:-0}"
 
-if [[ "${1:-}" == "--dry-run" ]]; then
-  DRY_RUN=1
-  OUTPUT_IMG="${2:-dist/our-n100-${VARIANT}-ab.img}"
-fi
+for arg in "$@"; do
+  if [[ "${arg}" == "--dry-run" ]]; then
+    DRY_RUN=1
+  elif [[ -n "${arg}" && "${arg}" != -* ]]; then
+    OUTPUT_IMG="${arg}"
+  fi
+done
 
 WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "${WORK_DIR}"' EXIT

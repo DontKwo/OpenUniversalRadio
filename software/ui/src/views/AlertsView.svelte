@@ -9,6 +9,8 @@
   let newToleranceKhz = 15;
   let newThresholdDbfs = -70;
   let ruleSeq = 1;
+  let confirmRemoveRuleId = '';
+  let confirmClearLogPending = false;
 
   function addWatchRule(): void {
     const parsedMhz = Number(newFreqMhz);
@@ -36,11 +38,15 @@
   }
 
   function removeRule(ruleId: string): void {
+    confirmRemoveRuleId = '';
     alertRules.update((prev) => prev.filter((rule) => rule.id !== ruleId));
+    pushToast('info', 'Removed watch rule.');
   }
 
   function clearHistory(): void {
+    confirmClearLogPending = false;
     alertEvents.set([]);
+    pushToast('info', 'Cleared occupancy alert history.');
   }
 </script>
 
@@ -133,6 +139,7 @@
                 <button
                   type="button"
                   class={rule.enabled ? 'btn-active' : ''}
+                  aria-pressed={rule.enabled}
                   data-testid={`alerts.toggle_${rule.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
                   aria-label={`Toggle watch rule ${rule.label}`}
                   title="Enable or Pause Watch Rule"
@@ -149,16 +156,38 @@
                 >
                   Tune
                 </button>
-                <button
-                  type="button"
-                  class="btn-danger"
-                  data-testid={`alerts.delete_${rule.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
-                  aria-label={`Delete watch rule ${rule.label}`}
-                  title="Delete Rule"
-                  on:click={() => removeRule(rule.id)}
-                >
-                  Remove
-                </button>
+                {#if confirmRemoveRuleId === rule.id}
+                  <button
+                    type="button"
+                    class="btn-danger"
+                    data-testid={`alerts.delete_confirm_${rule.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                    aria-label={`Confirm delete rule ${rule.label}`}
+                    title="Confirm Remove Rule"
+                    on:click={() => removeRule(rule.id)}
+                  >
+                    Confirm
+                  </button>
+                  <button
+                    type="button"
+                    data-testid={`alerts.delete_cancel_${rule.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                    aria-label={`Cancel deleting rule ${rule.label}`}
+                    title="Keep Rule"
+                    on:click={() => (confirmRemoveRuleId = '')}
+                  >
+                    Cancel
+                  </button>
+                {:else}
+                  <button
+                    type="button"
+                    class="btn-danger"
+                    data-testid={`alerts.delete_${rule.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                    aria-label={`Delete watch rule ${rule.label}`}
+                    title="Delete Rule"
+                    on:click={() => (confirmRemoveRuleId = rule.id)}
+                  >
+                    Remove
+                  </button>
+                {/if}
               </div>
             </div>
           {/each}
@@ -169,15 +198,40 @@
     <div class="card stack">
       <div class="row-wrap" style="justify-content: space-between;">
         <strong>Trigger Event History</strong>
-        <button
-          type="button"
-          data-testid="alerts.clear_history"
-          aria-label="Clear occupancy alert history"
-          title="Clear Trigger Log"
-          on:click={clearHistory}
-        >
-          Clear Log
-        </button>
+        {#if !confirmClearLogPending}
+          <button
+            type="button"
+            disabled={$alertEvents.length === 0}
+            data-testid="alerts.clear_history"
+            aria-label="Clear occupancy alert history"
+            title="Clear Trigger Log"
+            on:click={() => (confirmClearLogPending = true)}
+          >
+            Clear Log
+          </button>
+        {:else}
+          <div class="row-wrap">
+            <button
+              type="button"
+              class="btn-danger"
+              data-testid="alerts.clear_confirm"
+              aria-label="Confirm clearing occupancy alert history"
+              title="Confirm Clear Log"
+              on:click={clearHistory}
+            >
+              Confirm Clear
+            </button>
+            <button
+              type="button"
+              data-testid="alerts.clear_cancel"
+              aria-label="Cancel clearing alert history"
+              title="Keep History"
+              on:click={() => (confirmClearLogPending = false)}
+            >
+              Cancel
+            </button>
+          </div>
+        {/if}
       </div>
 
       {#if $alertEvents.length === 0}

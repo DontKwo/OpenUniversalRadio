@@ -33,12 +33,16 @@
 {#if $showWhyDrawer}
   <div
     class="drawer-backdrop"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="why-title"
-    data-testid="why.drawer"
+    role="presentation"
+    on:click|self={closeDrawer}
   >
-    <div class="drawer-panel stack">
+    <div
+      class="drawer-panel stack"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="why-title"
+      data-testid="why.drawer"
+    >
       <div class="row-wrap" style="justify-content: space-between;">
         <h2 id="why-title">Why? Guide &amp; RF Glossary</h2>
         <button

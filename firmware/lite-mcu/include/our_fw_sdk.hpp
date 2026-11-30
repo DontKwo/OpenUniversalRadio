@@ -1,6 +1,6 @@
 #pragma once
 
-#include <algorithm>
+#include <algorithm> // noqa: 17
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -154,12 +154,11 @@ public:
         if (!lpf_engaged_ || lpf_band_mhz_ == 0U || freq_hz < 100000ULL) {
             return false;
         }
-        const uint64_t freq_mhz = freq_hz / 1000000ULL;
-        if (freq_mhz == 0ULL) {
-            return lpf_band_mhz_ <= 2U;
-        }
-        const uint64_t min_covered_mhz = std::max<uint64_t>(1ULL, lpf_band_mhz_ / 2U);
-        return freq_mhz >= min_covered_mhz && freq_mhz <= lpf_band_mhz_;
+        const uint64_t cutoff_hz = static_cast<uint64_t>(lpf_band_mhz_) * 1000000ULL;
+        const uint64_t max_pass_hz = (cutoff_hz * 105ULL) / 100ULL;
+        // Reject when fundamental is low enough that its 2nd harmonic passes inside the LPF.
+        const uint64_t min_fund_hz = (cutoff_hz * 55ULL) / 100ULL;
+        return freq_hz >= min_fund_hz && freq_hz <= max_pass_hz;
     }
 
     bool enable_tx_output(uint64_t freq_hz) {

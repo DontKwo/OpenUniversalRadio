@@ -2,6 +2,7 @@
   import { apiClient } from '../lib/api';
   import { pushToast, toFriendlyError } from '../lib/errors';
   import {
+    activeScenarioId,
     daemonStatus,
     profileList,
     refreshAllDaemonData,
@@ -11,12 +12,14 @@
 
   let busy = false;
   let selectedScenarioId = '';
-  let selectedAntennaId = 'telescopic_whip';
+  let selectedAntennaId = 'ant_telescopic_whip';
 
   $: if ($daemonStatus.telemetry.active_antenna) {
     selectedAntennaId = $daemonStatus.telemetry.active_antenna;
   }
-  $: if (!selectedScenarioId && $simScenarios.length > 0) {
+  $: if ($activeScenarioId) {
+    selectedScenarioId = $activeScenarioId;
+  } else if (!selectedScenarioId && $simScenarios.length > 0) {
     selectedScenarioId = $daemonStatus.telemetry.active_scenario ?? $simScenarios[0].id;
   }
   $: antennaProfiles = $profileList.filter((profile) => profile.kind === 'antenna');
@@ -91,12 +94,16 @@
 {#if $showGodModeDrawer}
   <div
     class="drawer-backdrop"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="godmode-title"
-    data-testid="godmode.drawer"
+    role="presentation"
+    on:click|self={closeDrawer}
   >
-    <div class="drawer-panel stack">
+    <div
+      class="drawer-panel stack"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="godmode-title"
+      data-testid="godmode.drawer"
+    >
       <div class="row-wrap" style="justify-content: space-between;">
         <h2 id="godmode-title">OUR-Sim God-Mode Panel</h2>
         <button
@@ -143,9 +150,9 @@
           on:change={handleAntennaSelect}
         >
           {#if antennaProfiles.length === 0}
-            <option value="telescopic_whip">Telescopic Whip</option>
-            <option value="adsb_collinear_1090">1090 MHz ADS-B Collinear</option>
-            <option value="hf_longwire_9_1">HF Longwire 9:1 Unun</option>
+            <option value="ant_telescopic_whip">Telescopic Whip</option>
+            <option value="ant_adsb_1090">1090 MHz ADS-B Collinear</option>
+            <option value="ant_efhw_wire">EFHW Multiband Wire</option>
           {:else}
             {#each antennaProfiles as ant (ant.id)}
               <option value={ant.id}>{ant.name}</option>

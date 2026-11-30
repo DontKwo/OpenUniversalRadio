@@ -3,9 +3,11 @@ import { apiClient, normalizeArrayPayload, RadioStreamClient } from './api';
 import { webAudioMonitor } from './audio';
 import { pushToast, toFriendlyError } from './errors';
 import { detectSpectrumPeaks } from './geometry';
+import { normalizeThemeId } from './theme';
 import type {
   AlertEvent,
   AlertRule,
+  BookmarkItem,
   ComplexityLevel,
   ConnectionState,
   DaemonStatus,
@@ -28,6 +30,32 @@ import type {
   ViewId,
 } from './types';
 
+function readStored<TVal>(key: string, fallback: TVal): TVal {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return fallback;
+  }
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) {
+      return fallback;
+    }
+    return JSON.parse(raw) as TVal;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeStored(key: string, value: unknown): void {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return;
+  }
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 const DEFAULT_SAFETY_STATE: SafetyStateSnapshot = {
   state: 'IDLE',
   fault_reason: null,
@@ -47,8 +75,10 @@ const DEFAULT_STATUS: DaemonStatus = {
   variant: 'full',
   build_class: 'class1_portable',
   sim_active: true,
+  hal_backend: 'our_sim',
+  hal_endpoint: null,
   tx_active: false,
-  center_hz: 98_500_000,
+  center_hz: 100_100_000,
   sample_rate_hz: 2_400_000,
   bandwidth_hz: 200_000,
   mode: 'FM',
@@ -64,24 +94,42 @@ const DEFAULT_STATUS: DaemonStatus = {
     supply_v: 13.8,
     supply_a: 0.9,
     rf_exposure_safe_m: 0.4,
-    active_antenna: 'telescopic_whip',
+    active_antenna: 'ant_telescopic_whip',
     dummy_load_engaged: true,
     noise_floor_dbfs: -96,
-    active_scenario: 'vhf_starter',
+    active_scenario: 'fm_city_broadcast',
     faults: [],
   },
 };
 
+export const BAND_PRESETS: BookmarkItem[] = [
+  { id: 'preset_fm', label: 'FM Broadcast', freq_hz: 100_100_000, mode: 'FM', bandwidth_hz: 200_000 },
+  { id: 'preset_noaa', label: 'NOAA WX', freq_hz: 162_550_000, mode: 'NFM', bandwidth_hz: 16_000 },
+  { id: 'preset_air', label: 'Airband', freq_hz: 124_850_000, mode: 'AM', bandwidth_hz: 12_500 },
+  { id: 'preset_2m', label: '2m Simplex', freq_hz: 146_520_000, mode: 'NFM', bandwidth_hz: 12_500 },
+  { id: 'preset_aprs', label: 'APRS 2m', freq_hz: 144_390_000, mode: 'APRS', bandwidth_hz: 16_000 },
+  { id: 'preset_70cm', label: '70cm Simplex', freq_hz: 446_000_000, mode: 'NFM', bandwidth_hz: 12_500 },
+  { id: 'preset_ism915', label: 'ISM 915', freq_hz: 915_000_000, mode: 'NFM', bandwidth_hz: 250_000 },
+  { id: 'preset_adsb', label: 'ADS-B 1090', freq_hz: 1_090_000_000, mode: 'AM', bandwidth_hz: 2_000_000 },
+  { id: 'preset_20m_ft8', label: '20m FT8', freq_hz: 14_074_000, mode: 'FT8', bandwidth_hz: 3_000 },
+];
+
+const initialSkin: DeviceSkin =
+  typeof window !== 'undefined' && window.innerWidth <= 600 ? 'mobile' : 'desktop';
+
 export const activeView = writable<ViewId>('home');
-export const activeSkin = writable<DeviceSkin>('desktop');
-export const activeTheme = writable<ThemeId>('modern-dark');
-export const activePalette = writable<PaletteId>('viridis');
-export const activeComplexity = writable<ComplexityLevel>('beginner');
-export const tuningStepHz = writable<number>(25_000);
+export const activeSkin = writable<DeviceSkin>(initialSkin);
+export const activeTheme = writable<ThemeId>(readStored<ThemeId>('our.theme', 'modern-dark'));
+export const activePalette = writable<PaletteId>(readStored<PaletteId>('our.palette', 'viridis'));
+export const activeComplexity = writable<ComplexityLevel>(
+  readStored<ComplexityLevel>('our.complexity', 'beginner'),
+);
+export const tuningStepHz = writable<number>(readStored<number>('our.step_hz', 25_000));
 export const connectionState = writable<ConnectionState>('connecting');
 export const offlineReason = writable<string>('');
 export const audioEnabled = writable<boolean>(false);
-export const squelchDb = writable<number>(-95);
+export const audioVolume = writable<number>(readStored<number>('our.audio_vol', 0.55));
+export const squelchDb = writable<number>(-85);
 
 export const showSelfTestModal = writable<boolean>(false);
 export const showGodModeDrawer = writable<boolean>(false);
@@ -91,6 +139,7 @@ export const daemonStatus = writable<DaemonStatus>(DEFAULT_STATUS);
 export const systemConfig = writable<SystemConfig | null>(null);
 export const rawConfigYaml = writable<string>('');
 export const hasConfigBackup = writable<boolean>(false);
+export const activeScenarioId = writable<string>('fm_city_broadcast');
 export const spectrumDbfs = writable<number[]>([]);
 export const waterfallHistory = writable<number[][]>([]);
 export const decodedEvents = writable<DecodedEvent[]>([]);
@@ -105,25 +154,34 @@ export const firmwareActiveSlot = writable<string>('A');
 export const recordingsList = writable<RecordingItem[]>([]);
 export const selfTestReport = writable<SelfTestReport | null>(null);
 
-export const alertRules = writable<AlertRule[]>([
-  {
-    id: 'rule_noaa_wx',
-    label: 'NOAA Weather Carrier Watch',
-    freq_hz: 162_550_000,
-    tolerance_hz: 25_000,
-    threshold_dbfs: -65,
-    enabled: true,
-  },
-  {
-    id: 'rule_aprs_2m',
-    label: 'APRS National Packet Burst',
-    freq_hz: 144_390_000,
-    tolerance_hz: 15_000,
-    threshold_dbfs: -70,
-    enabled: true,
-  },
-]);
+export const bookmarks = writable<BookmarkItem[]>(readStored<BookmarkItem[]>('our.bookmarks', []));
+
+export const alertRules = writable<AlertRule[]>(
+  readStored<AlertRule[]>('our.alert_rules', [
+    {
+      id: 'rule_noaa_wx',
+      label: 'NOAA Weather Carrier Watch',
+      freq_hz: 162_550_000,
+      tolerance_hz: 25_000,
+      threshold_dbfs: -65,
+      enabled: true,
+    },
+    {
+      id: 'rule_aprs_2m',
+      label: 'APRS National Packet Burst',
+      freq_hz: 144_390_000,
+      tolerance_hz: 15_000,
+      threshold_dbfs: -70,
+      enabled: true,
+    },
+  ]),
+);
 export const alertEvents = writable<AlertEvent[]>([]);
+
+activePalette.subscribe((val) => writeStored('our.palette', val));
+tuningStepHz.subscribe((val) => writeStored('our.step_hz', val));
+bookmarks.subscribe((val) => writeStored('our.bookmarks', val));
+alertRules.subscribe((val) => writeStored('our.alert_rules', val));
 
 export const spectrumPeaks = derived(
   [spectrumDbfs, daemonStatus],
@@ -134,22 +192,63 @@ export const spectrumPeaks = derived(
 let streamClient: RadioStreamClient | null = null;
 let alertEventSeq = 1;
 let lastAlertMs = 0;
+let squelchSaveTimer: ReturnType<typeof setTimeout> | null = null;
+let complexityLoadedFromStorage = readStored<string>('our.complexity_set', '') === '1';
 
-export function applyThemeToDocument(themeId: ThemeId): void {
-  activeTheme.set(themeId);
+export function setUserComplexity(nextLevel: ComplexityLevel): void {
+  complexityLoadedFromStorage = true;
+  writeStored('our.complexity_set', '1');
+  writeStored('our.complexity', nextLevel);
+  activeComplexity.set(nextLevel);
+}
+
+export function applyThemeToDocument(themeId: ThemeId | string): void {
+  const normalized = normalizeThemeId(String(themeId));
+  activeTheme.set(normalized);
+  writeStored('our.theme', normalized);
   if (typeof document !== 'undefined') {
-    document.documentElement.setAttribute('data-theme', themeId);
+    document.documentElement.setAttribute('data-theme', normalized);
   }
 }
 
 export function toggleAudioMonitor(nextState: boolean): void {
+  webAudioMonitor.setVolume(get(audioVolume));
   const actual = webAudioMonitor.toggle(nextState);
   audioEnabled.set(actual);
+}
+
+export function updateAudioVolume(nextVolume: number): void {
+  const clamped = Math.max(0, Math.min(1, nextVolume));
+  audioVolume.set(clamped);
+  writeStored('our.audio_vol', clamped);
+  webAudioMonitor.setVolume(clamped);
 }
 
 export function updateSquelch(nextDb: number): void {
   squelchDb.set(nextDb);
   webAudioMonitor.setSquelchDb(nextDb);
+  if (squelchSaveTimer !== null) {
+    clearTimeout(squelchSaveTimer);
+  }
+  squelchSaveTimer = setTimeout(() => {
+    void apiClient.tuneRadio({ squelch_db: nextDb }).catch(() => {});
+  }, 250);
+}
+
+export function addBookmark(label: string, freqHz: number, mode: string, bandwidthHz: number): void {
+  const created: BookmarkItem = {
+    id: `bm_${Date.now()}`,
+    label: label.trim() || `${(freqHz / 1_000_000).toFixed(3)} MHz`,
+    freq_hz: freqHz,
+    mode,
+    bandwidth_hz: bandwidthHz,
+  };
+  bookmarks.update((prev) => [created, ...prev].slice(0, 24));
+  pushToast('info', `Saved bookmark "${created.label}"`);
+}
+
+export function removeBookmark(id: string): void {
+  bookmarks.update((prev) => prev.filter((item) => item.id !== id));
 }
 
 function evaluateSpectrumAlerts(bins: number[], centerHz: number, sampleRateHz: number): void {
@@ -204,19 +303,23 @@ function handleStreamFrame(frame: StreamFrame): void {
     healthy: true,
     center_hz: frame.center_hz,
     sample_rate_hz: frame.sample_rate_hz,
+    bandwidth_hz: frame.bandwidth_hz ?? prev.bandwidth_hz,
     mode: frame.mode ?? prev.mode,
     s_meter_dbm: frame.s_meter_dbm,
     tx_active: frame.tx_active,
     sim_active: frame.sim_active,
+    hal_backend: frame.hal_backend ?? prev.hal_backend,
     safety_state: frame.safety_state ?? prev.safety_state,
     telemetry: frame.telemetry ?? prev.telemetry,
   }));
   spectrumDbfs.set(frame.spectrum_dbfs);
   waterfallHistory.update((rows) => [frame.spectrum_dbfs, ...rows].slice(0, 96));
-  if (Array.isArray(frame.decoded_events) && frame.decoded_events.length > 0) {
+  if (Array.isArray(frame.decoded_events)) {
     decodedEvents.set(frame.decoded_events);
   }
-  webAudioMonitor.updateFromSignal(frame.s_meter_dbm, frame.mode ?? 'FM');
+  if (frame.audio_pcm_b64) {
+    webAudioMonitor.pushPcm16Base64(frame.audio_pcm_b64, frame.s_meter_dbm);
+  }
   evaluateSpectrumAlerts(frame.spectrum_dbfs, frame.center_hz, frame.sample_rate_hz);
 }
 
@@ -249,14 +352,24 @@ export async function refreshAllDaemonData(): Promise<void> {
     ]);
 
     if (cfgRes.status === 'fulfilled') {
-      systemConfig.set(cfgRes.value.config);
+      const normalizedCfgTheme = cfgRes.value.config?.theme_id
+        ? normalizeThemeId(cfgRes.value.config.theme_id)
+        : undefined;
+      const cfgNormalized = cfgRes.value.config && normalizedCfgTheme
+        ? { ...cfgRes.value.config, theme_id: normalizedCfgTheme }
+        : cfgRes.value.config;
+      systemConfig.set(cfgNormalized);
       rawConfigYaml.set(cfgRes.value.raw_yaml ?? '');
       hasConfigBackup.set(Boolean(cfgRes.value.has_backup));
-      if (cfgRes.value.config?.theme_id) {
-        applyThemeToDocument(cfgRes.value.config.theme_id);
+      if (normalizedCfgTheme && readStored<string>('our.theme', '') === '') {
+        applyThemeToDocument(normalizedCfgTheme);
       }
-      if (cfgRes.value.config?.complexity) {
+      if (cfgRes.value.config?.complexity && !complexityLoadedFromStorage) {
         activeComplexity.set(cfgRes.value.config.complexity);
+      }
+      if (typeof cfgRes.value.config?.radio?.squelch_db === 'number') {
+        squelchDb.set(cfgRes.value.config.radio.squelch_db);
+        webAudioMonitor.setSquelchDb(cfgRes.value.config.radio.squelch_db);
       }
     }
     if (tasksRes.status === 'fulfilled') {
@@ -266,6 +379,10 @@ export async function refreshAllDaemonData(): Promise<void> {
       profileList.set(normalizeArrayPayload<HardwareProfile>(profilesRes.value, 'profiles'));
     }
     if (scenariosRes.status === 'fulfilled') {
+      const scenPayload = scenariosRes.value as { active_scenario_id?: string; scenarios?: SimScenario[] };
+      if (typeof scenPayload?.active_scenario_id === 'string') {
+        activeScenarioId.set(scenPayload.active_scenario_id);
+      }
       simScenarios.set(normalizeArrayPayload<SimScenario>(scenariosRes.value, 'scenarios'));
     }
     if (logRes.status === 'fulfilled') {
@@ -294,13 +411,19 @@ export function startLiveStream(): void {
   if (streamClient) {
     streamClient.disconnect();
   }
+  let wasOffline = get(connectionState) !== 'online';
   streamClient = new RadioStreamClient(
     handleStreamFrame,
     (connected: boolean, message?: string): void => {
       if (connected) {
         connectionState.set('online');
         offlineReason.set('');
+        if (wasOffline) {
+          wasOffline = false;
+          void refreshAllDaemonData();
+        }
       } else {
+        wasOffline = true;
         connectionState.set('offline');
         if (message) {
           offlineReason.set(message);
@@ -336,18 +459,22 @@ export async function tuneRadio(
   }));
 
   try {
-    const planRes = await apiClient.runPlan({
+    const res = await apiClient.tuneRadio({
       freq_hz: clampedFreq,
       mode: modeToUse,
       bandwidth_hz: bwToUse,
-      active_sdr: get(systemConfig)?.radio.active_sdr,
-      active_antenna: currentStatus.telemetry.active_antenna,
     });
     daemonStatus.update((prev) => ({
       ...prev,
-      center_hz: planRes.true_center_hz ?? clampedFreq,
-      sample_rate_hz: planRes.sample_rate_hz ?? prev.sample_rate_hz,
+      center_hz: res.radio.center_hz,
+      sample_rate_hz: res.radio.sample_rate_hz,
+      bandwidth_hz: res.radio.bandwidth_hz ?? bwToUse,
+      mode: res.radio.mode,
     }));
+    if (res.config) {
+      systemConfig.set(res.config);
+      rawConfigYaml.set(res.raw_yaml ?? '');
+    }
   } catch (err: unknown) {
     pushToast('warn', toFriendlyError(err));
   }

@@ -40,7 +40,7 @@ fn sim_hal_tunes_streams_and_reports_telemetry() {
 
 #[test]
 fn file_hal_replays_sigmf_with_loop() {
-    let tmp = tempfile::tempdir().expect("tempdir");
+    let temp_dir = tempfile::tempdir().expect("tempdir");
     let meta = SigMfMeta {
         global: SigMfGlobal {
             datatype: "cf32_le".into(),
@@ -57,7 +57,7 @@ fn file_hal_replays_sigmf_with_loop() {
         annotations: vec![],
     };
     let samples = vec![[0.1, 0.2], [0.3, 0.4]];
-    let (meta_path, _) = write_sigmf(tmp.path(), "clip", &meta, &samples).expect("write sigmf");
+    let (meta_path, _) = write_sigmf(temp_dir.path(), "clip", &meta, &samples).expect("write sigmf");
 
     let mut fhal = FileHal::from_sigmf(meta_path, true).expect("file hal");
     let iq = fhal.read_iq(5).expect("looping read");
@@ -70,24 +70,37 @@ fn file_hal_replays_sigmf_with_loop() {
 
 #[test]
 fn network_hal_and_hamlib_tcp_loopback() {
-    // Spawn mock rtl_tcp server
+    // Spawn mock rtl_tcp server verifying handshake and tune/gain/ppm/bias_tee commands
     let listener = TcpListener::bind("127.0.0.1:0").expect("bind rtl_tcp mock");
     let addr = listener.local_addr().expect("addr");
     let handle = thread::spawn(move || {
         let (mut stream, _) = listener.accept().expect("accept");
         let hdr = *b"RTL0\x00\x00\x00\x05\x00\x00\x00\x1d";
         stream.write_all(&hdr).expect("send hdr");
-        let mut cmd = [0u8; 5];
-        stream.read_exact(&mut cmd).expect("read tune cmd");
-        assert_eq!(cmd[0], 0x01);
+        let mut cmds = [[0u8; 5]; 6];
+        for slot in &mut cmds {
+            stream.read_exact(slot).expect("read rtl_tcp cmd");
+        }
+        assert_eq!(cmds[0][0], 0x09); // direct sampling
+        assert_eq!(cmds[1][0], 0x01); // tune freq
+        assert_eq!(cmds[2][0], 0x03); // manual gain mode
+        assert_eq!(cmds[3][0], 0x04); // gain tenths dB
+        assert_eq!(cmds[4][0], 0x05); // clock ppm
+        assert_eq!(cmds[5][0], 0x0E); // bias tee
         stream.write_all(&[255, 0, 127, 127]).expect("send iq");
     });
 
-    let mut nhal = NetworkHal::new(addr.to_string(), NetworkProtocol::RtlTcp);
-    nhal.connect().expect("connect rtl_tcp");
+    let localhost_ep = format!("localhost:{}", addr.port());
+    let mut nhal = NetworkHal::new(localhost_ep, NetworkProtocol::RtlTcp);
+    nhal.connect().expect("connect rtl_tcp via hostname");
+    assert!(nhal.tune(5_000_000_000.0).is_err());
     nhal.tune(144_390_000.0).expect("tune rtl_tcp");
+    nhal.set_gain(32.5).expect("gain");
+    nhal.set_clock_ppm(2.0).expect("ppm");
+    nhal.set_bias_tee(true).expect("bias tee");
     let iq = nhal.read_iq(2).expect("read rtl_tcp iq");
     assert_eq!(iq.len(), 2);
+    assert!(nhal.telemetry().bias_tee);
     handle.join().expect("join");
 
     // Hamlib command formatting & loopback

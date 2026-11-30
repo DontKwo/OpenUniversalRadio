@@ -96,8 +96,7 @@ def _slug_from_prompt(prompt_text: str, prefix: str = "ai") -> str:
 
 def _prompt_mentions_transmit(prompt_text: str) -> bool:
     lowered = prompt_text.lower()
-    tx_keywords = ("transmit", "beacon", "ptt", "tx", "keying", "amplifier", "aprs tx", "lora send")
-    return any(keyword in lowered for keyword in tx_keywords)
+    return re.search(r"\b(transmit|beacon|ptt|tx|key|keying|amplifier|aprs tx|lora send)\b", lowered) is not None
 
 
 def draft_contract(prompt_text: str, artifact_kind: str) -> ContractDraft:
@@ -224,13 +223,29 @@ def synthesize_artifact(
 
     class_suffix = "".join(part.capitalize() for part in re.findall(r"[a-z0-9]+", contract.artifact_id))
     app_class = f"{class_suffix}App"
-    tx_method = "bus.si5351.enable_tx_output(7030000ULL);" if contract.touches_transmit else "bus.si4732.tune_khz(98500U, our_fw::BroadcastMode::Fm);"
+    if contract.touches_transmit:
+        return (
+            '#pragma once\n#include "our_fw_sdk.hpp"\n'
+            f"class {app_class} final : public ::our_fw::OurApp {{\n"
+            f'public:\n  const char* id() const override {{ return "{contract.artifact_id}"; }}\n'
+            f'  const char* title() const override {{ return "{app_class}"; }}\n'
+            "  void on_enter(::our_fw::RadioBus& bus) override { bus.si5351.set_lpf_engaged(false); }\n"
+            "  void on_event(::our_fw::RadioBus& bus, const ::our_fw::RadioEvent& event) override {\n"
+            "    if (event.kind == ::our_fw::EventKind::PttPressed && bus.si5351.lpf_engaged()) {\n"
+            "      bus.si5351.enable_tx_output(7030000ULL);\n"
+            "    } else if (event.kind == ::our_fw::EventKind::PttReleased) {\n"
+            "      bus.si5351.disable_tx_output();\n"
+            "    }\n"
+            "  }\n"
+            "  void on_render(const ::our_fw::RadioBus& /*bus*/, ::our_fw::OurCanvas& canvas) override { canvas.clear(); canvas.draw_text(0, title()); }\n"
+            f"}};\nREGISTER_OUR_APP({app_class})\n"
+        )
     return (
         '#pragma once\n#include "our_fw_sdk.hpp"\n'
         f"class {app_class} final : public ::our_fw::OurApp {{\n"
         f'public:\n  const char* id() const override {{ return "{contract.artifact_id}"; }}\n'
         f'  const char* title() const override {{ return "{app_class}"; }}\n'
-        f"  void on_enter(::our_fw::RadioBus& bus) override {{ {tx_method} }}\n"
+        "  void on_enter(::our_fw::RadioBus& bus) override { bus.si4732.tune_khz(98500U, ::our_fw::BroadcastMode::Fm); }\n"
         "  void on_event(::our_fw::RadioBus& /*bus*/, const ::our_fw::RadioEvent& /*event*/) override {}\n"
         "  void on_render(const ::our_fw::RadioBus& /*bus*/, ::our_fw::OurCanvas& canvas) override { canvas.clear(); canvas.draw_text(0, title()); }\n"
         f"}};\nREGISTER_OUR_APP({app_class})\n"

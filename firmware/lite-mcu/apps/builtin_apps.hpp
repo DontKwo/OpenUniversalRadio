@@ -21,11 +21,12 @@ public:
     void on_event(RadioBus& bus, const RadioEvent& event) override {
         if (event.type == EventType::KnobTurn) {
             const int32_t step_khz = (mode_ == BroadcastMode::Fm) ? 100 : 5;
-            const int32_t next_khz = static_cast<int32_t>(freq_khz_) + event.delta * step_khz;
-            if (next_khz >= 150) {
-                freq_khz_ = static_cast<uint32_t>(next_khz);
-                bus.si4732.tune_khz(freq_khz_, mode_);
-            }
+            const int32_t min_khz = (mode_ == BroadcastMode::Fm) ? 64000 : 150;
+            const int32_t max_khz = (mode_ == BroadcastMode::Fm) ? 108000 : 30000;
+            const int32_t raw_khz = static_cast<int32_t>(freq_khz_) + event.delta * step_khz;
+            const int32_t clamped_khz = std::clamp(raw_khz, min_khz, max_khz);
+            freq_khz_ = static_cast<uint32_t>(clamped_khz);
+            bus.si4732.tune_khz(freq_khz_, mode_);
         } else if (event.type == EventType::ButtonBand) {
             mode_ = (mode_ == BroadcastMode::Fm) ? BroadcastMode::Sw : BroadcastMode::Fm;
             freq_khz_ = (mode_ == BroadcastMode::Fm) ? 98500U : 7200U;

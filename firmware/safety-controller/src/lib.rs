@@ -4,6 +4,7 @@
 pub mod pins;
 pub mod safety_core;
 
+pub use our_safety as canonical_safety;
 pub use pins::Rp2040SafetyPins;
 pub use safety_core::{
     ControllerState, FaultReason, KeyingOutputs, SafetyInputs, SafetyLimits, SafetyStateMachine,
@@ -12,7 +13,9 @@ pub use safety_core::{
 /// Customization trait allowing builders to add auxiliary sensor or sequencer checks.
 pub trait SafetyHook {
     /// Invoked once when the controller boots.
-    fn on_boot(&mut self) {}
+    fn on_boot(&mut self) {
+        let _ = self;
+    }
 
     /// Evaluates custom preconditions before keying is permitted.
     fn pre_key_check(&mut self, _inputs: &SafetyInputs, _state: ControllerState) -> Result<(), u16> {
@@ -20,10 +23,14 @@ pub trait SafetyHook {
     }
 
     /// Invoked immediately whenever a fault is latched.
-    fn on_fault(&mut self, _reason: FaultReason) {}
+    fn on_fault(&mut self, reason: FaultReason) {
+        let _ = reason;
+    }
 
     /// Invoked at the end of every tick with final hardware outputs.
-    fn on_tick(&mut self, _state: ControllerState, _outputs: &KeyingOutputs) {}
+    fn on_tick(&mut self, state: ControllerState, outputs: &KeyingOutputs) {
+        let _ = (state, outputs);
+    }
 }
 
 /// Default no-op safety hook for standard P1-P4 hardware installations.
@@ -76,7 +83,7 @@ impl<H: SafetyHook> SafetyController<H> {
         &self.hook
     }
 
-    /// Executes one control tick, enforcing core invariants before and after hook checks.
+    /// Executes one control tick, enforcing faults and custom hook checks before keying PA.
     pub fn tick(&mut self, inputs: &SafetyInputs) -> KeyingOutputs {
         if !self.booted {
             self.hook.on_boot();
@@ -84,20 +91,24 @@ impl<H: SafetyHook> SafetyController<H> {
         }
 
         let prev_state = self.core.state();
-        let mut outputs = self.core.step(inputs);
-
-        if let ControllerState::FaultLatched(reason) = self.core.state() {
-            if prev_state != ControllerState::FaultLatched(reason) {
+        if !matches!(prev_state, ControllerState::FaultLatched(_))
+            && self.core.is_boot_settled()
+            && self.core.detect_fault(inputs).is_none()
+            && inputs.tx_requested
+            && inputs.arm_switch_closed
+        {
+            if let Err(code) = self.hook.pre_key_check(inputs, prev_state) {
+                let reason = FaultReason::CustomHookFault(code);
+                let outputs = self.core.latch_fault(reason);
                 self.hook.on_fault(reason);
+                self.hook.on_tick(self.core.state(), &outputs);
+                return outputs;
             }
-            self.hook.on_tick(self.core.state(), &outputs);
-            return outputs;
         }
 
-        if inputs.tx_requested && inputs.arm_switch_closed {
-            if let Err(code) = self.hook.pre_key_check(inputs, self.core.state()) {
-                let reason = FaultReason::CustomHookFault(code);
-                outputs = self.core.latch_fault(reason);
+        let outputs = self.core.step(inputs);
+        if let ControllerState::FaultLatched(reason) = self.core.state() {
+            if prev_state != ControllerState::FaultLatched(reason) {
                 self.hook.on_fault(reason);
             }
         }

@@ -1,4 +1,5 @@
-//! RP2040 GPIO pin mapping for the Open Universal Radio Safety Controller.
+//! RP2040 GPIO pin mapping aligned with OUR-SCH-003 (GP12=PC817 interlock, GP13=heartbeat, GP29=VSYS/3).
+//! External analog FWD/REV ADC lines (GP26/GP27) and GP28 use 1 kohm + BAT54S 3.3V clamps.
 
 /// Complete hardware pin assignment matching the DE-9 amplifier interface and analog SWR latch.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -3,11 +3,13 @@
   import { pushToast, toFriendlyError } from '../lib/errors';
   import {
     audioEnabled,
+    audioVolume,
     daemonStatus,
     refreshAllDaemonData,
     squelchDb,
     taskList,
     toggleAudioMonitor,
+    updateAudioVolume,
     updateSquelch,
   } from '../lib/stores';
   import { formatFrequencyHz } from '../lib/strings';
@@ -41,6 +43,11 @@
       return 'Weak antenna';
     }
     return 'Good antenna, strong signal';
+  }
+
+  function handleVolumeInput(event: Event): void {
+    const inputEl = event.currentTarget as HTMLInputElement;
+    updateAudioVolume(Number(inputEl.value));
   }
 
   function handleSquelchInput(event: Event): void {
@@ -77,7 +84,14 @@
         Tuned: <strong class="mono">{formatFrequencyHz($daemonStatus.center_hz)}</strong> ({$daemonStatus.mode}) |
         S-Meter: <strong class="mono">{$daemonStatus.s_meter_dbm.toFixed(1)} dBm</strong>
       </span>
-      <div class="smeter-track" aria-label="Live S-Meter signal strength indicator">
+      <div
+        class="smeter-track"
+        role="meter"
+        aria-label="Live S-Meter signal strength indicator"
+        aria-valuemin={-125}
+        aria-valuemax={-40}
+        aria-valuenow={$daemonStatus.s_meter_dbm}
+      >
         <div class="smeter-fill" style={`width: ${smeterPercent}%;`}></div>
       </div>
     </div>
@@ -86,13 +100,30 @@
       <button
         type="button"
         class={$audioEnabled ? 'btn-primary' : ''}
+        aria-pressed={$audioEnabled}
         data-testid="listen.audio_toggle"
-        aria-label="Toggle Web Audio synthesized receiver monitor"
+        aria-label="Toggle live demodulated Web Audio monitor"
         title="Enable or Mute Web Audio Monitor"
         on:click={() => toggleAudioMonitor(!$audioEnabled)}
       >
         {$audioEnabled ? 'Audio Monitor: ON' : 'Audio Monitor: OFF'}
       </button>
+
+      <div class="field-group">
+        <label class="field-label" for="listen-volume">Volume ({Math.round($audioVolume * 100)}%)</label>
+        <input
+          id="listen-volume"
+          type="range"
+          min="0"
+          max="1"
+          step="0.05"
+          data-testid="listen.volume_slider"
+          aria-label="Receiver audio monitor volume"
+          title="Adjust Audio Volume"
+          value={$audioVolume}
+          on:input={handleVolumeInput}
+        />
+      </div>
 
       <div class="field-group">
         <label class="field-label" for="listen-squelch">Squelch ({$squelchDb} dB)</label>

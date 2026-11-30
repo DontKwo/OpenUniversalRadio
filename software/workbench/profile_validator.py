@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 from dataclasses import dataclass, field
 import json
 import logging
@@ -24,6 +25,12 @@ SCHEMA_FILENAME_MAP: dict[str, str] = {
     "interface_pack": "interface_pack.schema.json",
     "scenario": "scenario.schema.json",
     "task_recipe": "task_recipe.schema.json",
+}
+
+KIND_ALIASES: dict[str, str] = {
+    "task": "task_recipe",
+    "profile": "hardware_profile",
+    "pack": "interface_pack",
 }
 
 HEX_COLOR_PATTERN = re.compile(r"^#[0-9A-Fa-f]{6}$")
@@ -49,11 +56,18 @@ class ValidationResult:
     warnings: list[str] = field(default_factory=list)
 
 
+def normalize_kind(artifact_kind: str) -> str:
+    """Resolve short CLI kind aliases to canonical schema artifact kinds."""
+    cleaned = artifact_kind.strip().lower()
+    return KIND_ALIASES.get(cleaned, cleaned)
+
+
 def load_schema(artifact_kind: str) -> dict[str, Any]:
     """Loads the JSON Schema dictionary for the specified artifact kind."""
-    if artifact_kind not in SCHEMA_FILENAME_MAP:
+    resolved_kind = normalize_kind(artifact_kind)
+    if resolved_kind not in SCHEMA_FILENAME_MAP:
         raise ValueError(f"Unsupported artifact kind: {artifact_kind}")
-    schema_path = SCHEMAS_DIR / SCHEMA_FILENAME_MAP[artifact_kind]
+    schema_path = SCHEMAS_DIR / SCHEMA_FILENAME_MAP[resolved_kind]
     raw_text = schema_path.read_text(encoding="utf-8")
     return dict(json.loads(raw_text))
 
@@ -304,28 +318,93 @@ def _check_task_and_config_physics(kind: str, payload: dict[str, Any], errors: l
 
 def validate_artifact(artifact_kind: str, payload: dict[str, Any]) -> ValidationResult:
     """Validates a parsed artifact dictionary against its JSON Schema and physics laws."""
-    schema = load_schema(artifact_kind)
+    resolved_kind = normalize_kind(artifact_kind)
+    schema = load_schema(resolved_kind)
     errors = validate_against_schema(payload, schema)
     warnings: list[str] = []
 
-    if artifact_kind == "hardware_profile":
+    if resolved_kind == "hardware_profile":
         _check_hardware_profile_physics(payload, errors, warnings)
-    elif artifact_kind == "hardfloor":
+    elif resolved_kind == "hardfloor":
         _check_hardfloor_physics(payload, errors)
-    elif artifact_kind == "scenario":
+    elif resolved_kind == "scenario":
         _check_scenario_physics(payload, errors, warnings)
-    elif artifact_kind == "interface_pack":
+    elif resolved_kind == "interface_pack":
         _check_interface_pack_physics(payload, errors)
-    elif artifact_kind in ("task_recipe", "config"):
-        _check_task_and_config_physics(artifact_kind, payload, errors, warnings)
+    elif resolved_kind in ("task_recipe", "config"):
+        _check_task_and_config_physics(resolved_kind, payload, errors, warnings)
 
     is_valid = len(errors) == 0
     if not is_valid:
-        LOGGER.warning("Validation failed for %s: %s", artifact_kind, errors)
-    return ValidationResult(valid=is_valid, artifact_kind=artifact_kind, errors=errors, warnings=warnings)
+        LOGGER.warning("Validation failed for %s: %s", resolved_kind, errors)
+    return ValidationResult(valid=is_valid, artifact_kind=resolved_kind, errors=errors, warnings=warnings)
 
 
 def validate_file(artifact_kind: str, artifact_path: Path) -> ValidationResult:
     """Loads a YAML/JSON artifact file and validates schema and physics rules."""
     payload = load_artifact_file(artifact_path)
     return validate_artifact(artifact_kind, payload)
+
+
+def validate_data_directory(data_root: Path) -> tuple[int, list[str]]:
+    """Validate all config, hardfloor, packs, profiles, scenarios, and tasks under data_root."""
+    targets: list[tuple[str, Path]] = []
+    if (data_root / "hardfloor.yaml").is_file():
+        targets.append(("hardfloor", data_root / "hardfloor.yaml"))
+    subdir_kinds: tuple[tuple[str, str], ...] = (
+        ("config", "config"),
+        ("packs", "interface_pack"),
+        ("profiles", "hardware_profile"),
+        ("scenarios", "scenario"),
+        ("tasks", "task_recipe"),
+    )
+    for subdir_name, kind_name in subdir_kinds:
+        sub_path = data_root / subdir_name
+        if sub_path.is_dir():
+            for yaml_file in sorted(sub_path.glob("*.yaml")):
+                targets.append((kind_name, yaml_file))
+
+    failures: list[str] = []
+    for kind_name, yaml_path in targets:
+        try:
+            result = validate_file(kind_name, yaml_path)
+            if not result.valid:
+                failures.append(f"{yaml_path}: {'; '.join(result.errors)}")
+        except Exception as exc:  # noqa: BLE001
+            failures.append(f"{yaml_path}: {exc}")
+    return len(targets), failures
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI entrypoint supporting --kind/--file and --all data directory checks."""
+    parser = argparse.ArgumentParser(description="Validate Open Universal Radio profiles, packs, configs, and tasks.")
+    parser.add_argument("--kind", type=str, help="Artifact kind (config, hardfloor, hardware_profile/profile, interface_pack/pack, scenario, task_recipe/task).")
+    parser.add_argument("--file", type=Path, help="Path to a single YAML or JSON artifact file.")
+    parser.add_argument("--all", dest="all_dir", type=Path, help="Validate an entire data directory tree.")
+    args = parser.parse_args(argv)
+
+    logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
+    if args.all_dir is not None:
+        checked_count, failures = validate_data_directory(args.all_dir)
+        if failures:
+            for item in failures:
+                LOGGER.error("VALIDATION FAILED: %s", item)
+            return 1
+        sys_stdout = f"Validated {checked_count} files under {args.all_dir}: all valid."
+        print(sys_stdout)
+        return 0
+
+    if not args.kind or args.file is None:
+        parser.error("Specify either --all <dir> or both --kind <kind> and --file <path>.")
+
+    result = validate_file(args.kind, args.file)
+    if not result.valid:
+        for err_line in result.errors:
+            LOGGER.error("%s: %s", args.file, err_line)
+        return 1
+    print(f"Valid ({result.artifact_kind}): {args.file}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

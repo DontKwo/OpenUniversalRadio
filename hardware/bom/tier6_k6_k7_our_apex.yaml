@@ -10,7 +10,7 @@ budget_range_usd:
   max_usd: 10500.0
 description: Ultra high-end 1.5kW 3U rack station with LDMOS PA, 50V 50A PSU, KrakenSDR coherent array, GPSDO, and dual safety loops.
 notes:
-  - Requires dedicated 230V/16A or 120V/20A mains circuit; 50V DC feed uses 6 AWG Anderson PP75/SB50 with 60A ANL fuse.
+  - Requires dedicated 208-240 VAC / 16-20A mains circuit for the Mean Well RSP-2400-48 (DERATES on lower mains); 50V DC feed uses 6 AWG Anderson PP75/SB50 with 60A ANL fuse.
   - Mandatory ground bus, forced-air thermal interlocks, and FCC OET-65 RF exposure zone verification prior to keying.
 slots:
   - slot_id: ldmos_pa_1500w
@@ -117,11 +117,11 @@ slots:
     thermal_limit_c: 120.0
     connector: N-SO239
     alternatives:
-      - part: MFJ-264 1.5 kW Dry Air-Cooled RF Dummy Load
-        vendor: Ham Radio Outlet / GigaParts
-        sku: MFJ-264
-        unit_usd: 125.00
-        source_url_or_ref: https://www.hamradio.com/
+      - part: Palstar DL1500 / Ameritron ADL-1500 1.5 kW Dry Finned RF Dummy Load
+        vendor: Ham Radio Outlet / DX Engineering
+        sku: PAL-DL1500-ADL
+        unit_usd: 175.00
+        source_url_or_ref: https://www.palstar.com/en/dl1500/
       - part: Bird 8890-300 / Oil-Immersed Cantenna 1.5 kW Precision RF Load
         vendor: Bird RF / DX Engineering
         sku: BIRD-8890-300
@@ -147,7 +147,7 @@ slots:
         unit_usd: 780.00
         source_url_or_ref: https://www.kuhne-electronic.de/
 totals:
-  min_cost_usd: 5020.00
+  min_cost_usd: 5070.00
   max_cost_usd: 10290.00
   total_mass_g: 38600.0
   total_power_w: 165.0

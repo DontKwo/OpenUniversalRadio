@@ -10,7 +10,8 @@ budget_range_usd:
   max_usd: 2450.0
 description: High-end 100W P2 portable go-box with quality HF/VHF RX, Hermes Lite 2 or Hamlib rig, 100W PA, and 13.8V LiFePO4 supply.
 notes:
-  - Peak DC draw reaches 22 A at 13.8 V key-down; run 10 AWG Anderson Powerpole PP45 leads with 35A ATO inline fuse.
+  - Peak DC draw reaches 25-27 A at 13.8 V key-down (PA + rig + N100); run 10 AWG Anderson Powerpole PP45 leads with a 30A ATO PA branch fuse and 40A master battery fuse.
+  - Hermes Lite 2 (5W) pairs with the external 100W PA module; selecting the standalone 100W Yaesu FT-891 uses Hamlib CAT control directly without cascading a second 100W PA.
   - Mandatory DE-9 safety harness links Safety Controller, LPF bank, directional coupler, and 100W PA stage.
 slots:
   - slot_id: quality_rx_sdr

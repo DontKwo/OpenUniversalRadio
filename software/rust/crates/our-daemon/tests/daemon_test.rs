@@ -54,12 +54,12 @@ async fn http_req(
 
 #[tokio::test]
 async fn exercises_every_openapi_endpoint_and_websocket_stream() {
-    let tmp = tempfile::tempdir().expect("tempdir");
-    let ui_dir = tmp.path().join("ui");
+    let temp_dir = tempfile::tempdir().expect("tempdir");
+    let ui_dir = temp_dir.path().join("ui");
     std::fs::create_dir_all(&ui_dir).unwrap();
     std::fs::write(ui_dir.join("index.html"), "<html>OUR UI</html>").unwrap();
 
-    let rec_dir = tmp.path().join("recordings");
+    let rec_dir = temp_dir.path().join("recordings");
     let state = DaemonState::initialize(&repo_data_dir(), ui_dir, rec_dir, None)
         .expect("init daemon state");
     state.step_dsp_tick().await;
@@ -171,7 +171,27 @@ async fn exercises_every_openapi_endpoint_and_websocket_stream() {
         "desired_power_w": 0.01
     }))).await;
     assert_eq!(code, 200);
+    #[cfg(not(feature = "receive-only"))]
     assert_eq!(key["tx_active"], true);
+    #[cfg(feature = "receive-only")]
+    assert_eq!(key["tx_active"], false);
+
+    // SWR fault must unkey active HAL as well as TransmitService
+    let (code, _fault_trip) = http_req(addr, "POST", "/api/v1/sim/fault", Some(&json!({
+        "patch": { "swr_spike": true }
+    }))).await;
+    assert_eq!(code, 200);
+    let (code, post_fault_status) = http_req(addr, "GET", "/api/v1/status", None).await;
+    assert_eq!(code, 200);
+    assert_eq!(post_fault_status["tx_active"], false);
+    assert_eq!(post_fault_status["hal"]["tx_active"], false);
+
+    let _ = http_req(addr, "POST", "/api/v1/safety/reset", Some(&json!({ "clear_sim_faults": true }))).await;
+    let _ = http_req(addr, "POST", "/api/v1/safety/arm", Some(&json!({ "armed": true }))).await;
+    let _ = http_req(addr, "POST", "/api/v1/transmit/key", Some(&json!({
+        "freq_hz": 144_390_000.0,
+        "desired_power_w": 0.01
+    }))).await;
 
     let (code, unkey) = http_req(addr, "POST", "/api/v1/transmit/unkey", Some(&json!({}))).await;
     assert_eq!(code, 200);
@@ -283,6 +303,53 @@ async fn exercises_every_openapi_endpoint_and_websocket_stream() {
     assert_eq!(code, 200);
     assert_eq!(recs["recordings"].as_array().unwrap().len(), 1);
 
+    // 7b. Tune, Recording download/replay/delete, HAL status, and security checks
+    let (code, tune_resp) = http_req(addr, "POST", "/api/v1/radio/tune", Some(&json!({
+        "freq_hz": 146_520_000.0,
+        "mode": "NFM",
+        "bandwidth_hz": 12_500.0
+    }))).await;
+    assert_eq!(code, 200);
+    assert_eq!(tune_resp["radio"]["center_hz"], 146_520_000.0);
+    state.step_dsp_tick().await;
+    let (code, status_after_tune) = http_req(addr, "GET", "/api/v1/status", None).await;
+    assert_eq!(code, 200);
+    assert_eq!(status_after_tune["config"]["radio"]["center_hz"], 146_520_000.0);
+
+    let (code, meta_dl) = http_req(addr, "GET", "/api/v1/library/recordings/e2e_rewind/meta", None).await;
+    assert_eq!(code, 200);
+    assert!(meta_dl["global"]["core:sample_rate"].as_f64().unwrap() > 1000.0);
+
+    let (code, replay) = http_req(addr, "POST", "/api/v1/library/recordings/e2e_rewind/replay", Some(&json!({}))).await;
+    assert_eq!(code, 200);
+    assert_eq!(replay["backend"], "file");
+
+    let (code, hal_st) = http_req(addr, "GET", "/api/v1/hal", None).await;
+    assert_eq!(code, 200);
+    assert_eq!(hal_st["backend"], "file");
+
+    // In File (non-simulator) HAL mode, client cannot forge in_simulator=true or dummy_load_verified=true
+    let _ = http_req(addr, "POST", "/api/v1/sim/antenna", Some(&json!({ "dummy_load_engaged": false }))).await;
+    let (code, forge) = http_req(addr, "POST", "/api/v1/transmit/preflight", Some(&json!({
+        "freq_hz": 121_500_000.0,
+        "desired_power_w": 0.01,
+        "dummy_load_verified": true,
+        "in_simulator": true,
+        "enforce_hardfloor_in_simulator": false
+    }))).await;
+    assert_eq!(code, 200);
+    assert_eq!(forge["allowed"], false);
+
+    let (code, _disc) = http_req(addr, "POST", "/api/v1/hal/disconnect", Some(&json!({}))).await;
+    assert_eq!(code, 200);
+    let (code, del_rec) = http_req(addr, "DELETE", "/api/v1/library/recordings/e2e_rewind", None).await;
+    assert_eq!(code, 200);
+    assert_eq!(del_rec["deleted"], "e2e_rewind");
+
+    // Missing JS asset must return 404, not SPA index.html 200
+    let (code, _) = http_req(addr, "GET", "/assets/nonexistent.js", None).await;
+    assert_eq!(code, 404);
+
     // 8. Real RFC 6455 WebSocket handshake & FFT spectrum frame check on /ws/stream
     let mut ws = TcpStream::connect(addr).await.expect("ws connect");
     let key = BASE64.encode(b"0123456789abcdef");
@@ -333,5 +400,41 @@ async fn exercises_every_openapi_endpoint_and_websocket_stream() {
         }
     }
 
+    server.abort();
+}
+
+#[tokio::test]
+async fn runtime_receive_only_variant_blocks_transmit_even_on_full_build() {
+    let temp_dir = tempfile::tempdir().expect("tempdir");
+    let rec_dir = temp_dir.path().join("recordings");
+    let state = DaemonState::initialize(
+        &repo_data_dir(),
+        temp_dir.path().join("ui"),
+        rec_dir,
+        Some("receive-only".to_string()),
+    )
+    .expect("init daemon");
+
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.expect("bind");
+    let addr = listener.local_addr().expect("addr");
+    let app = build_router(state);
+    let server = tokio::spawn(async move {
+        axum::serve(listener, app).await.unwrap();
+    });
+
+    let _ = http_req(addr, "POST", "/api/v1/safety/arm", Some(&json!({ "armed": true }))).await;
+    let (code, key) = http_req(
+        addr,
+        "POST",
+        "/api/v1/transmit/key",
+        Some(&json!({
+            "freq_hz": 144_390_000.0,
+            "desired_power_w": 0.01
+        })),
+    )
+    .await;
+    assert_eq!(code, 200);
+    assert_eq!(key["allowed"], false);
+    assert_eq!(key["tx_active"], false);
     server.abort();
 }

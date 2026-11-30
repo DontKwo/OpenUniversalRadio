@@ -305,14 +305,15 @@ def calc_dc_voltage_drop_v(
     drop_percent = (voltage_drop_v / supply_voltage_v) * 100.0
     power_loss_w = (current_a ** 2) * resistance_ohm
 
-    ampacity_a = AWG_AMPACITY_A.get(awg_gauge, 1000.0 * (area_m2 * 1.0e6) * 1.5)
+    area_mm2 = area_m2 * 1.0e6
+    ampacity_a = AWG_AMPACITY_A.get(awg_gauge, area_mm2 * 8.0)
     return {
         "voltage_drop_v": voltage_drop_v,
         "delivered_voltage_v": delivered_voltage_v,
         "drop_percent": drop_percent,
         "resistance_ohm": resistance_ohm,
         "power_loss_w": power_loss_w,
-        "area_mm2": area_m2 * 1.0e6,
+        "area_mm2": area_mm2,
         "ampacity_a": ampacity_a,
         "ampacity_ok": current_a <= ampacity_a,
         "drop_ok": drop_percent <= 5.0,
@@ -385,6 +386,8 @@ def calc_full_tier_budget(bom_data_or_path: dict[str, Any] | Path | str) -> dict
     for slot in slots:
         qty = float(slot["quantity"])
         alts = slot["alternatives"]
+        if not alts:
+            raise ValueError(f"Slot {slot.get('slot_id', 'unknown')} has no alternatives")
         prices = [float(alt["unit_usd"]) for alt in alts]
         alternative_count += len(alts)
 

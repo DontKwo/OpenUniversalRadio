@@ -64,17 +64,29 @@ def build_safety_controller_box() -> SolidMesh:
     for led_idx in range(4):
         ly0 = 16.0 + led_idx * 13.0
         box_b.carve_box(88.0, 94.0, ly0, ly0 + 4.0, 34.5, height_mm)
-    # Front and rear DE-9 cutouts (25 x 13 mm) + Anderson Powerpole + BNC sense bores.
-    box_b.carve_box(22.0, 47.0, 0.0, wall_mm, 12.0, 25.0)
-    box_b.carve_box(64.0, 89.0, 0.0, wall_mm, 12.0, 25.0)
+    # Front DE-9 cutouts (20.0 x 11.4 mm + 25.0 mm flanking 3.2 mm bores) + PP45 + SMA sense + USB-C.
+    for de9_cx in (34.5, 76.5):
+        box_b.carve_box(de9_cx - 10.0, de9_cx + 10.0, 0.0, wall_mm, 12.8, 24.2)
+        box_b.add_y_bore(de9_cx - 12.5, 18.5, 0.5 * specs.DE9_SCREW_BORE_MM, 0.0, wall_mm, pad_half_mm=2.0)
+        box_b.add_y_bore(de9_cx + 12.5, 18.5, 0.5 * specs.DE9_SCREW_BORE_MM, 0.0, wall_mm, pad_half_mm=2.0)
     box_b.carve_box(22.0, 38.0, depth_mm - wall_mm, depth_mm, 12.0, 22.0)
-    box_b.add_y_bore(64.0, 18.0, 4.8, depth_mm - wall_mm, depth_mm, pad_half_mm=6.6)
-    box_b.add_y_bore(84.0, 18.0, 4.8, depth_mm - wall_mm, depth_mm, pad_half_mm=6.6)
+    box_b.add_y_bore(64.0, 18.0, 0.5 * specs.SMA_BULKHEAD_BORE_MM, depth_mm - wall_mm, depth_mm, pad_half_mm=5.5)
+    box_b.add_y_bore(84.0, 18.0, 0.5 * specs.SMA_BULKHEAD_BORE_MM, depth_mm - wall_mm, depth_mm, pad_half_mm=5.5)
+    box_b.carve_box(width_mm - ear_w - wall_mm, width_mm - ear_w, 33.0, 45.0, 14.0, 21.0)
     # 4 internal M3 brass heat-set bosses open at Z=0 for bottom cover plate.
     for cx_mm, cy_mm in ((18.0, 8.0), (97.0, 8.0), (18.0, 70.0), (97.0, 70.0)):
         box_b.fill_box(cx_mm - 4.2, cx_mm + 4.2, cy_mm - 4.2, cy_mm + 4.2, 0.0, 34.5)
         box_b.add_z_bore(cx_mm, cy_mm, 2.0, 0.0, 5.5, pad_half_mm=3.0)
     return box_b.build()
+
+
+def build_safety_controller_lid() -> SolidMesh:
+    """Build acc_safety_controller_lid (95 x 78 x 3 mm) bolted bottom plate."""
+    lid_b = RectilinearManifoldBuilder(theme.MAT_CHASSIS_SLATE, "acc_safety_controller_lid")
+    lid_b.fill_box(0.0, 95.0, 0.0, 78.0, 0.0, 3.0)
+    for cx_mm, cy_mm in ((8.0, 8.0), (87.0, 8.0), (8.0, 70.0), (87.0, 70.0)):
+        lid_b.add_z_bore(cx_mm, cy_mm, 0.5 * specs.M3_CLEARANCE_HOLE_MM, 0.0, 3.0, pad_half_mm=3.2)
+    return lid_b.build()
 
 
 def build_safety_controller_populated() -> SolidMesh:
@@ -99,18 +111,18 @@ def build_safety_controller_populated() -> SolidMesh:
         4.2, 6.0, origin=(70.0, 54.0, 38.02), material_id=theme.MAT_ACCENT_BLUE
     )
     de9_a = make_box(
-        24.6, 8.0, 12.6, origin=(22.2, -5.0, 12.2), material_id=theme.MAT_STEEL_HARDWARE
+        20.0, 8.0, 11.2, origin=(24.5, -5.0, 12.9), material_id=theme.MAT_STEEL_HARDWARE
     )
     de9_b = make_box(
-        24.6, 8.0, 12.6, origin=(64.2, -5.0, 12.2), material_id=theme.MAT_STEEL_HARDWARE
+        20.0, 8.0, 11.2, origin=(66.5, -5.0, 12.9), material_id=theme.MAT_STEEL_HARDWARE
     )
-    bnc_fwd = (
-        make_cylinder(4.6, 12.0, material_id=theme.MAT_BRASS_INSERT)
+    sma_fwd = (
+        make_cylinder(3.2, 12.0, material_id=theme.MAT_BRASS_INSERT)
         .rotated_x(-90.0)
         .translated(64.0, 74.0, 18.0)
     )
-    bnc_rev = (
-        make_cylinder(4.6, 12.0, material_id=theme.MAT_BRASS_INSERT)
+    sma_rev = (
+        make_cylinder(3.2, 12.0, material_id=theme.MAT_BRASS_INSERT)
         .rotated_x(-90.0)
         .translated(84.0, 74.0, 18.0)
     )
@@ -130,8 +142,8 @@ def build_safety_controller_populated() -> SolidMesh:
             reset_btn,
             de9_a,
             de9_b,
-            bnc_fwd,
-            bnc_rev,
+            sma_fwd,
+            sma_rev,
         ]
         + led_blocks,
         name="acc_safety_controller_populated",
@@ -152,10 +164,12 @@ def build_lpf_filter_bank() -> SolidMesh:
     for rib_idx in range(5):
         rx0 = 24.0 + rib_idx * 22.0
         lpf_b.fill_box(rx0, rx0 + 2.5, 10.0, depth_mm - 10.0, 3.0, 31.0)
-    # End N-type RF IN/OUT circular bores and DE-9 band-select cutout.
+    # End N-type RF IN/OUT circular bores and DE-9 band-select cutout (20x11.4 + 25mm M3).
     lpf_b.add_x_bore(47.5, 21.5, 8.1, 0.0, wall_mm, pad_half_mm=11.0)
     lpf_b.add_x_bore(47.5, 21.5, 8.1, width_mm - wall_mm, width_mm, pad_half_mm=11.0)
-    lpf_b.carve_box(60.0, 85.0, 0.0, wall_mm, 14.0, 27.0)
+    lpf_b.carve_box(62.5, 82.5, 0.0, wall_mm, 14.8, 26.2)
+    lpf_b.add_y_bore(60.0, 20.5, 0.5 * specs.DE9_SCREW_BORE_MM, 0.0, wall_mm, pad_half_mm=2.0)
+    lpf_b.add_y_bore(85.0, 20.5, 0.5 * specs.DE9_SCREW_BORE_MM, 0.0, wall_mm, pad_half_mm=2.0)
     for cx_mm, cy_mm in ((8.0, 8.0), (137.0, 8.0), (8.0, 87.0), (137.0, 87.0)):
         _add_m3_boss(lpf_b, cx_mm, cy_mm, 3.0, 35.0)
     return lpf_b.build()
@@ -349,9 +363,9 @@ def build_magloop_drive_bracket() -> SolidMesh:
     for my in (26.5, 57.5):
         for mz in (11.5, 42.5):
             mag_b.add_x_bore(my, mz, 1.7, 0.0, 6.0, pad_half_mm=2.2)
-    # 12.0 mm capacitor shaft bore on opposite flange + 1/4-20 tripod hole in deck.
+    # 12.0 mm capacitor shaft bore on opposite flange + 8.2 mm 1/4-20 tripod insert hole in deck.
     mag_b.add_x_bore(42.0, 27.0, 6.0, width_mm - 6.0, width_mm, pad_half_mm=8.5)
-    mag_b.add_z_bore(55.0, 42.0, 3.175, 0.0, 6.0, pad_half_mm=4.6)
+    mag_b.add_z_bore(55.0, 42.0, 0.5 * specs.TRIPOD_INSERT_BORE_MM, 0.0, 6.0, pad_half_mm=5.6)
     return mag_b.build()
 
 
@@ -367,8 +381,8 @@ def build_phone_tablet_gimbal() -> SolidMesh:
     gim_b.carve_box(0.0, width_mm, 8.0, depth_mm - 8.0, 10.0, height_mm)
     gim_b.carve_box(12.0, width_mm - 12.0, 0.0, 8.0, 16.0, height_mm)
     gim_b.carve_box(38.0, 87.0, depth_mm - 8.0, depth_mm, 14.0, 32.0)
-    # 1/4-20 tripod boss bore in center spine + M3 side clamp slots.
-    gim_b.add_z_bore(62.5, 36.0, 3.175, 0.0, 10.0, pad_half_mm=4.6)
+    # 8.2 mm 1/4-20 tripod brass insert bore in center spine.
+    gim_b.add_z_bore(62.5, 36.0, 0.5 * specs.TRIPOD_INSERT_BORE_MM, 0.0, 10.0, pad_half_mm=5.6)
     return gim_b.build()
 
 
@@ -398,7 +412,7 @@ def build_usb_pd_battery_sled() -> SolidMesh:
 
 
 def build_dummy_load_shroud() -> SolidMesh:
-    """Build acc_dummy_load_shroud (138 x 82 x 82 mm) touch-safe finned cage."""
+    """Build acc_dummy_load_shroud (138 x 82 x 82 mm) open-ended 40mm fan tunnel shroud."""
     width_mm = 138.0
     depth_mm = 82.0
     height_mm = 82.0
@@ -407,26 +421,34 @@ def build_dummy_load_shroud() -> SolidMesh:
     load_b = RectilinearManifoldBuilder(theme.MAT_BEZEL_DARK, "acc_dummy_load_shroud")
     load_b.fill_box(0.0, width_mm, 0.0, depth_mm, 0.0, height_mm)
     load_b.carve_box(wall_mm, width_mm - wall_mm, wall_mm, depth_mm - wall_mm, 4.0, height_mm - 4.0)
-    # Internal 50-ohm resistor heatsink fins integrated inside lower cage deck.
+    # Internal 50-ohm resistor heatsink fins aligned along X airflow axis (stop at 100 mm).
     for fin_idx in range(6):
         fy0 = 13.0 + fin_idx * 10.5
-        load_b.fill_box(18.0, 120.0, fy0, fy0 + 3.0, 4.0, 54.0)
-    # Top, bottom, and side convection louvers keeping fingers clear of hot core.
+        load_b.fill_box(18.0, 100.0, fy0, fy0 + 3.0, 4.0, 54.0)
+    # Top and side convection louvers + rear exhaust window.
     for slot_idx in range(5):
         sx0 = 16.0 + slot_idx * 23.0
         load_b.carve_box(sx0, sx0 + 11.0, 12.0, 70.0, height_mm - 4.0, height_mm)
         load_b.carve_box(sx0, sx0 + 11.0, 0.0, wall_mm, 14.0, 68.0)
         load_b.carve_box(sx0, sx0 + 11.0, depth_mm - wall_mm, depth_mm, 14.0, 68.0)
-    # Front N-type coax bulkhead bore and rear thermistor wire notch.
-    load_b.add_x_bore(41.0, 41.0, 8.1, 0.0, wall_mm, pad_half_mm=11.0)
-    load_b.carve_box(width_mm - wall_mm, width_mm, 34.0, 48.0, 12.0, 22.0)
+    # 40 mm fan intake aperture (36 mm cross-window) + 4x 32 mm pitch M3 fan mount bores at X=0.
+    load_b.carve_box(0.0, wall_mm, 29.0, 53.0, 23.0, 59.0)
+    load_b.carve_box(0.0, wall_mm, 23.0, 59.0, 29.0, 53.0)
+    for fy in (25.0, 57.0):
+        for fz in (25.0, 57.0):
+            load_b.add_x_bore(fy, fz, 0.5 * specs.M3_CLEARANCE_HOLE_MM, 0.0, wall_mm, pad_half_mm=2.1)
+    # Open rear exhaust port + N-type coax bulkhead bore in unobstructed termination bay.
+    load_b.carve_box(width_mm - wall_mm, width_mm, 12.0, 70.0, 20.0, 68.0)
+    load_b.add_z_bore(118.0, 41.0, 8.1, 0.0, 4.0, pad_half_mm=8.5)
+    load_b.carve_box(width_mm - wall_mm, width_mm, 34.0, 48.0, 6.0, 14.0)
     return load_b.build()
 
 
 def build_all_accessories() -> dict[str, SolidMesh]:
-    """Build all 8 Open Universal Radio modular accessory printable STLs."""
+    """Build all 8 Open Universal Radio modular accessory printable STLs plus controller lid."""
     return {
         "acc_safety_controller_box": build_safety_controller_box(),
+        "acc_safety_controller_lid": build_safety_controller_lid(),
         "acc_lpf_filter_bank": build_lpf_filter_bank(),
         "acc_swr_coupler_bridge": build_swr_coupler_bridge(),
         "acc_vdipole_mast_hub": build_vdipole_mast_hub(),

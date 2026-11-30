@@ -64,33 +64,35 @@ def build_our_nano() -> RadioModelSet:
     sled_b.carve_box(
         step_out_mm, width_mm - step_out_mm, depth_mm - step_out_mm, depth_mm, 15.98, sled_h
     )
-    # Central SDR bay divider rib and 1/4-20 tripod boss block.
-    sled_b.fill_box(62.5, 65.5, 18.0, 60.0, 3.0, 12.0)
-    sled_b.fill_box(57.0, 71.0, 32.0, 46.0, 0.0, 8.0)
-    sled_b.add_z_bore(64.0, 39.0, 3.175, 0.0, 5.5, pad_half_mm=4.4)
+    # Horizontal bay divider rib and 1/4-20 heat-set tripod insert boss (8.2 mm bore).
+    sled_b.fill_box(16.0, 112.0, 43.0, 46.0, 3.0, 11.0)
+    sled_b.fill_box(56.0, 72.0, 31.0, 47.0, 0.0, 8.5)
+    sled_b.add_z_bore(64.0, 39.0, 0.5 * specs.TRIPOD_INSERT_BORE_MM, 0.0, 6.5, pad_half_mm=5.6)
     for cx_mm, cy_mm in ((10.5, 10.5), (117.5, 10.5), (10.5, 67.5), (117.5, 67.5)):
         _add_m3_boss(sled_b, cx_mm, cy_mm, 3.0, 15.5)
-    sled_b.add_x_bore(26.0, 10.0, 3.2, 0.0, wall_mm, pad_half_mm=4.4)
-    sled_b.add_x_bore(52.0, 10.0, 3.2, width_mm - wall_mm, width_mm, pad_half_mm=4.4)
+    sled_b.add_x_bore(26.0, 10.0, 0.5 * specs.SMA_BULKHEAD_BORE_MM, 0.0, wall_mm, pad_half_mm=4.6)
+    sled_b.add_x_bore(52.0, 10.0, 0.5 * specs.SMA_BULKHEAD_BORE_MM, width_mm - wall_mm, width_mm, pad_half_mm=4.6)
     sled_b.carve_box(30.0, 44.0, depth_mm - wall_mm, depth_mm, 7.0, 13.0)
     sled_b.carve_box(84.0, 98.0, depth_mm - wall_mm, depth_mm, 7.0, 13.0)
     base_sled = sled_b.build()
 
-    # Top guard: 128 x 78 x 18 mm ventilated lid with 0.25 mm skirt clearance.
+    # Top guard: 128 x 78 x 18 mm ventilated lid with 0.25 mm skirt + 4 matching M3 bores.
     skirt_t = step_out_mm - specs.SLIDING_CLEARANCE_MM
     guard_b = RectilinearManifoldBuilder(theme.MAT_CHASSIS_SLATE, "our_nano_top_guard")
     guard_b.fill_box(0.0, width_mm, 0.0, depth_mm, 0.0, guard_h)
     guard_b.carve_box(skirt_t, width_mm - skirt_t, skirt_t, depth_mm - skirt_t, 0.0, 4.02)
     guard_b.carve_box(wall_mm, width_mm - wall_mm, wall_mm, depth_mm - wall_mm, 4.02, 15.0)
+    for cx_mm, cy_mm in ((10.5, 10.5), (117.5, 10.5), (10.5, 67.5), (117.5, 67.5)):
+        guard_b.add_z_bore(cx_mm, cy_mm, 0.5 * specs.M3_CLEARANCE_HOLE_MM, 15.0, guard_h, pad_half_mm=3.2)
     for slot_idx in range(4):
         sy0 = 20.0 + slot_idx * 10.0
         guard_b.carve_box(24.0, 104.0, sy0, sy0 + 4.0, 15.0, guard_h)
     top_guard = guard_b.build()
 
-    # Populate assembly with dual SDRs and brass SMA connectors.
-    v4_sdr = make_box(42.0, 26.0, 11.0, origin=(17.0, 17.0, 3.5), material_id=theme.MAT_ALUMINUM_RAW)
+    # Populate assembly with realistic RTL-SDR Blog V4 (68x26x12) + Pluto/Hub and brass SMA connectors.
+    v4_sdr = make_box(68.0, 26.0, 12.0, origin=(16.0, 15.0, 3.5), material_id=theme.MAT_ALUMINUM_RAW)
     pluto_sdr = make_box(
-        42.0, 34.0, 11.0, origin=(68.0, 22.0, 3.5), material_id=theme.MAT_ACCENT_BLUE
+        48.0, 22.0, 11.0, origin=(52.0, 48.0, 3.5), material_id=theme.MAT_ACCENT_BLUE
     )
     sma_rx = (
         make_cylinder(3.1, 7.0, material_id=theme.MAT_BRASS_INSERT)
@@ -123,7 +125,7 @@ def build_our_pocket() -> RadioModelSet:
     depth_mm = 68.0
     wall_mm = specs.POCKET_WALL_MM
     front_h = 15.0
-    rear_h = 17.0
+    rear_h = 21.0
     collar_clear = wall_mm + specs.SLIDING_CLEARANCE_MM
 
     # Front shell: 118 x 68 x 15 mm with 2.8" display cutout and VFO well.
@@ -134,8 +136,8 @@ def build_our_pocket() -> RadioModelSet:
     front_b.fill_box(77.2, 110.8, 17.2, 50.8, 3.0, 15.0)
     front_b.carve_box(80.0, 108.0, 20.0, 48.0, 0.0, 12.2)
     front_b.add_z_bore(94.0, 34.0, 3.6, 12.2, 15.0, pad_half_mm=5.0)
-    # 2.8-inch IPS screen window and speaker louver slots.
-    front_b.carve_box(16.0, 70.0, 13.0, 55.0, 0.0, 3.0)
+    # 2.8-inch IPS screen window (58 x 44 mm) and speaker louver slots.
+    front_b.carve_box(14.0, 72.0, 12.0, 56.0, 0.0, 3.0)
     for slot_idx in range(3):
         sy0 = 20.0 + slot_idx * 11.0
         front_b.carve_box(6.0, 11.0, sy0, sy0 + 4.0, 0.0, 3.0)
@@ -143,11 +145,11 @@ def build_our_pocket() -> RadioModelSet:
         _add_m3_boss(front_b, cx_mm, cy_mm, 3.0, 11.0)
     front_shell = front_b.build()
 
-    # Rear shell: 118 x 68 x 17 mm with 3.0 mm internal alignment collar (0.25 mm gap).
+    # Rear shell: 118 x 68 x 21 mm (103450 LiPo clearance) + 4 matching M3 holes + PTT/Kill/Audio cutouts.
     rear_b = RectilinearManifoldBuilder(theme.MAT_CHASSIS_SLATE, "our_pocket_rear_shell")
-    rear_b.fill_box(0.0, width_mm, 0.0, depth_mm, 0.0, 13.98)
+    rear_b.fill_box(0.0, width_mm, 0.0, depth_mm, 0.0, 17.98)
     rear_b.fill_box(
-        collar_clear, width_mm - collar_clear, collar_clear, depth_mm - collar_clear, 13.98, rear_h
+        collar_clear, width_mm - collar_clear, collar_clear, depth_mm - collar_clear, 17.98, rear_h
     )
     rear_b.carve_box(
         collar_clear + wall_mm,
@@ -157,9 +159,15 @@ def build_our_pocket() -> RadioModelSet:
         3.0,
         rear_h,
     )
-    rear_b.add_x_bore(22.0, 8.5, 3.2, width_mm - wall_mm - collar_clear, width_mm, pad_half_mm=4.4)
-    rear_b.add_x_bore(46.0, 8.5, 3.2, width_mm - wall_mm - collar_clear, width_mm, pad_half_mm=4.4)
-    rear_b.carve_box(0.0, wall_mm + collar_clear, 28.0, 40.0, 5.5, 11.0)
+    for cx_mm, cy_mm in ((8.0, 8.0), (110.0, 8.0), (8.0, 60.0), (110.0, 60.0)):
+        rear_b.fill_box(cx_mm - 4.4, cx_mm + 4.4, cy_mm - 4.4, cy_mm + 4.4, 3.0, 17.5)
+        rear_b.add_z_bore(cx_mm, cy_mm, 0.5 * specs.M3_CLEARANCE_HOLE_MM, 0.0, 17.5, pad_half_mm=2.5)
+    rear_b.add_x_bore(22.0, 10.5, 0.5 * specs.SMA_BULKHEAD_BORE_MM, width_mm - wall_mm - collar_clear, width_mm, pad_half_mm=4.6)
+    rear_b.add_x_bore(46.0, 10.5, 0.5 * specs.SMA_BULKHEAD_BORE_MM, width_mm - wall_mm - collar_clear, width_mm, pad_half_mm=4.6)
+    rear_b.carve_box(0.0, wall_mm + collar_clear, 28.0, 40.0, 7.5, 13.0)
+    rear_b.add_y_bore(42.0, 10.5, 3.1, 0.0, wall_mm + collar_clear, pad_half_mm=4.2)
+    rear_b.carve_box(62.0, 72.0, 0.0, wall_mm + collar_clear, 7.0, 13.0)
+    rear_b.carve_box(84.0, 94.0, 0.0, wall_mm + collar_clear, 7.0, 13.0)
     rear_shell = rear_b.build()
 
     vfo_knob = make_knurled_knob(
@@ -173,27 +181,27 @@ def build_our_pocket() -> RadioModelSet:
         name="our_pocket_vfo_knob",
     ).grounded_at_zero()
 
-    # Flip front shell face-up at Z=14..29 mm while knob seats cleanly inside well.
-    front_flipped = front_shell.rotated_x(180.0).translated(0.0, depth_mm, 29.0)
+    # Flip front shell face-up at Z=18..33 mm; 103450 LiPo (50x34x10) + PCB sit cleanly below TFT.
+    front_flipped = front_shell.rotated_x(180.0).translated(0.0, depth_mm, 33.0)
     lcd_panel = make_box(
-        56.0, 44.0, 3.0, origin=(15.0, 12.0, 22.8), material_id=theme.MAT_DISPLAY_ACTIVE
+        58.0, 44.0, 3.0, origin=(14.0, 12.0, 26.8), material_id=theme.MAT_DISPLAY_ACTIVE
     )
     mcu_pcb = make_box(
-        82.0, 44.0, 2.0, origin=(14.0, 12.0, 10.5), material_id=theme.MAT_PCB_SOLDERMASK
+        82.0, 44.0, 2.0, origin=(16.0, 12.0, 14.5), material_id=theme.MAT_PCB_SOLDERMASK
     )
     lipo_pack = make_box(
-        60.0, 42.0, 6.0, origin=(14.0, 13.0, 3.5), material_id=theme.MAT_ACCENT_BLUE
+        50.0, 34.0, 10.0, origin=(18.0, 17.0, 3.5), material_id=theme.MAT_ACCENT_BLUE
     )
-    knob_seated = vfo_knob.translated(94.0 - 12.0, 34.0 - 12.0, 16.95)
+    knob_seated = vfo_knob.translated(94.0 - 12.0, 34.0 - 12.0, 20.95)
     sma_a = (
         make_cylinder(3.1, 7.0, material_id=theme.MAT_BRASS_INSERT)
         .rotated_y(90.0)
-        .translated(110.98, 22.0, 8.5)
+        .translated(110.98, 22.0, 10.5)
     )
     sma_b = (
         make_cylinder(3.1, 7.0, material_id=theme.MAT_BRASS_INSERT)
         .rotated_y(90.0)
-        .translated(110.98, 46.0, 8.5)
+        .translated(110.98, 46.0, 10.5)
     )
     assembly = combine_disjoint_solids(
         [rear_shell, front_flipped, lcd_panel, mcu_pcb, lipo_pack, knob_seated, sma_a, sma_b],
@@ -240,15 +248,18 @@ def _build_our_field_components() -> tuple[
         bx0 = 178.0 + idx * 9.0
         bezel_b.carve_box(bx0, bx0 + 4.5, 27.0, 36.0, 0.0, 3.2)
         bezel_b.carve_box(bx0, bx0 + 4.5, 110.0, 119.0, 0.0, 3.2)
-    for cx_mm, cy_mm in ((10.0, 10.0), (206.0, 10.0), (10.0, 136.0), (206.0, 136.0)):
-        _add_m3_boss(bezel_b, cx_mm, cy_mm, 3.2, 17.5)
+    for cx_mm, cy_mm in (
+        (10.0, 10.0), (108.0, 10.0), (206.0, 10.0),
+        (10.0, 136.0), (108.0, 136.0), (206.0, 136.0),
+    ):
+        _add_m3_boss(bezel_b, cx_mm, cy_mm, 3.2, 18.0)
     front_bezel = bezel_b.build()
 
-    # Rear chassis (216 x 146 x 36 mm: Z=0..5 dovetail, Z=5..36 body).
+    # Rear chassis (216 x 146 x 40 mm: Z=0..5 dovetail, Z=5..40 deep body + 6 aligned M3 holes).
     rear_b = RectilinearManifoldBuilder(theme.MAT_CHASSIS_SLATE, "our_field_rear_chassis")
-    rear_b.fill_box(0.0, width_mm, 0.0, depth_mm, 5.0, 36.0)
-    rear_b.carve_box(lip_inset, width_mm - lip_inset, lip_inset, depth_mm - lip_inset, 32.98, 36.0)
-    rear_b.carve_box(step_wall, width_mm - step_wall, step_wall, depth_mm - step_wall, 8.5, 32.98)
+    rear_b.fill_box(0.0, width_mm, 0.0, depth_mm, 5.0, 40.0)
+    rear_b.carve_box(lip_inset, width_mm - lip_inset, lip_inset, depth_mm - lip_inset, 36.98, 40.0)
+    rear_b.carve_box(step_wall, width_mm - step_wall, step_wall, depth_mm - step_wall, 8.5, 36.98)
     # Male 45-degree trapezoidal dovetail rail centered at X=108 mm on rear face Z=5 mm.
     half_root = 0.5 * specs.DOVETAIL_MALE_ROOT_MM
     rear_b.add_dovetail_patch(
@@ -268,17 +279,23 @@ def _build_our_field_components() -> tuple[
     rear_b.carve_box(30.5, 43.5, 17.5, 114.5, 5.0, 12.2)
     rear_b.carve_box(172.5, 185.5, 17.5, 114.5, 5.0, 12.2)
     rear_b.carve_box(43.5, 172.5, 17.5, 30.5, 5.0, 12.2)
-    # Left/right RF & DE-9 / USB-C I/O cutouts + rear ventilation slots.
-    rear_b.add_x_bore(45.0, 22.0, 3.3, 0.0, step_wall, pad_half_mm=4.6)
-    rear_b.add_x_bore(100.0, 22.0, 3.3, 0.0, step_wall, pad_half_mm=4.6)
-    rear_b.carve_box(width_mm - step_wall, width_mm, 36.0, 61.0, 16.0, 28.0)
-    rear_b.carve_box(width_mm - step_wall, width_mm, 82.0, 96.0, 18.0, 25.0)
+    # Left/right 6.7 mm SMA bores + DE-9 (20.0x11.4 + 25mm M3 screws) + USB-C cutouts.
+    rear_b.add_x_bore(45.0, 23.0, 0.5 * specs.SMA_BULKHEAD_BORE_MM, 0.0, step_wall, pad_half_mm=4.6)
+    rear_b.add_x_bore(100.0, 23.0, 0.5 * specs.SMA_BULKHEAD_BORE_MM, 0.0, step_wall, pad_half_mm=4.6)
+    rear_b.carve_box(width_mm - step_wall, width_mm, 38.5, 58.5, 17.3, 28.7)
+    rear_b.add_x_bore(36.0, 23.0, 0.5 * specs.DE9_SCREW_BORE_MM, width_mm - step_wall, width_mm, pad_half_mm=2.0)
+    rear_b.add_x_bore(61.0, 23.0, 0.5 * specs.DE9_SCREW_BORE_MM, width_mm - step_wall, width_mm, pad_half_mm=2.0)
+    rear_b.carve_box(width_mm - step_wall, width_mm, 82.0, 96.0, 19.0, 26.0)
     for idx in range(3):
         vx0 = 56.0 + idx * 14.0
         rear_b.carve_box(vx0, vx0 + 5.0, 40.0, 110.0, 5.0, 8.5)
         rear_b.carve_box(width_mm - vx0 - 5.0, width_mm - vx0, 40.0, 110.0, 5.0, 8.5)
-    for cx_mm, cy_mm in ((14.0, 14.0), (202.0, 14.0), (14.0, 132.0), (202.0, 132.0)):
-        _add_m3_boss(rear_b, cx_mm, cy_mm, 8.5, 29.5)
+    for cx_mm, cy_mm in (
+        (10.0, 10.0), (108.0, 10.0), (206.0, 10.0),
+        (10.0, 136.0), (108.0, 136.0), (206.0, 136.0),
+    ):
+        rear_b.fill_box(cx_mm - 4.2, cx_mm + 4.2, cy_mm - 4.2, cy_mm + 4.2, 8.5, 36.98)
+        rear_b.add_z_bore(cx_mm, cy_mm, 0.5 * specs.M3_CLEARANCE_HOLE_MM, 5.0, 36.98, pad_half_mm=2.8)
     rear_chassis = rear_b.build()
 
     # Folding U-frame kickstand (154 x 96 x 12 mm).
@@ -302,16 +319,16 @@ def _build_our_field_components() -> tuple[
     ).grounded_at_zero()
 
     screen_glass = make_box(
-        154.0, 92.0, 4.0, origin=(13.0, 27.0, 47.0), material_id=theme.MAT_DISPLAY_ACTIVE
+        154.0, 92.0, 4.0, origin=(13.0, 27.0, 51.0), material_id=theme.MAT_DISPLAY_ACTIVE
     )
     compute_pcb = make_box(
-        110.0, 76.0, 2.5, origin=(54.0, 36.0, 26.0), material_id=theme.MAT_PCB_SOLDERMASK
+        110.0, 76.0, 2.5, origin=(54.0, 36.0, 28.0), material_id=theme.MAT_PCB_SOLDERMASK
     )
     rtl_sdr = make_box(
-        56.0, 26.0, 11.0, origin=(54.0, 38.0, 13.0), material_id=theme.MAT_ALUMINUM_RAW
+        56.0, 26.0, 11.0, origin=(54.0, 38.0, 14.0), material_id=theme.MAT_ALUMINUM_RAW
     )
     pluto_sdr = make_box(
-        54.0, 34.0, 11.0, origin=(54.0, 76.0, 13.0), material_id=theme.MAT_ACCENT_BLUE
+        54.0, 34.0, 11.0, origin=(54.0, 76.0, 14.0), material_id=theme.MAT_ACCENT_BLUE
     )
     internals = [screen_glass, compute_pcb, rtl_sdr, pluto_sdr]
     return (front_bezel, rear_chassis, kickstand, vfo_knob, internals)
@@ -320,8 +337,8 @@ def _build_our_field_components() -> tuple[
 def build_our_field() -> RadioModelSet:
     """Build OUR-Field (7-inch portable with dovetail) parts and assembly."""
     front_bezel, rear_chassis, kickstand, vfo_knob, internals = _build_our_field_components()
-    bezel_seated = front_bezel.rotated_x(180.0).translated(0.0, 146.0, 55.0)
-    knob_seated = vfo_knob.translated(190.0 - 19.0, 73.0 - 19.0, 42.0)
+    bezel_seated = front_bezel.rotated_x(180.0).translated(0.0, 146.0, 59.0)
+    knob_seated = vfo_knob.translated(190.0 - 19.0, 73.0 - 19.0, 46.0)
     kick_seated = kickstand.translated(31.0, 18.0, 0.05)
     assembly = combine_disjoint_solids(
         [rear_chassis, bezel_seated, knob_seated, kick_seated] + internals,
@@ -469,17 +486,19 @@ def build_our_apex() -> RadioModelSet:
     center_w = 211.5
     seam_gap = specs.SLIDING_CLEARANCE_MM
 
-    # Left 3U rack ear (135.3 x 142.0 x 132.5 mm <= 215 mm).
+    # Left 3U rack ear (135.3 x 142.0 x 132.5 mm <= 215 mm) with EIA-310 465.1 mm pitch slots.
     ear_b = RectilinearManifoldBuilder(theme.MAT_CHASSIS_SLATE, "our_apex_rack_ear_left")
     ear_b.fill_box(0.0, ear_w, 0.0, 26.0, 0.0, rack_h)
     ear_b.fill_box(19.05, 29.0, 26.0, 142.0, 0.0, rack_h)
     ear_b.fill_box(29.0, 56.0, 26.0, 110.0, 0.0, 10.0)
     ear_b.fill_box(29.0, 56.0, 26.0, 110.0, rack_h - 10.0, rack_h)
     for sz_mid in (15.9, 66.25, 116.6):
-        ear_b.carve_box(5.0, 14.0, 0.0, 26.0, sz_mid - 3.5, sz_mid + 3.5)
+        ear_b.carve_box(4.25, 13.25, 0.0, 26.0, sz_mid - 3.4, sz_mid + 3.4)
     ear_b.carve_box(52.0, 84.0, 0.0, 26.0, 48.0, 84.0)
-    ear_b.add_y_bore(106.0, 45.0, 3.3, 0.0, 26.0, pad_half_mm=5.0)
-    ear_b.add_y_bore(106.0, 86.0, 3.3, 0.0, 26.0, pad_half_mm=5.0)
+    ear_b.add_y_bore(106.0, 45.0, 0.5 * specs.SMA_BULKHEAD_BORE_MM, 0.0, 26.0, pad_half_mm=5.0)
+    ear_b.add_y_bore(106.0, 86.0, 0.5 * specs.SMA_BULKHEAD_BORE_MM, 0.0, 26.0, pad_half_mm=5.0)
+    for mx_z in (22.0, 110.5):
+        ear_b.add_x_bore(18.0, mx_z, 0.5 * specs.M3_CLEARANCE_HOLE_MM, ear_w - 6.0, ear_w, pad_half_mm=3.0)
     ear_b.carve_box(ear_w - 6.0, ear_w, 0.0, 12.0, 0.0, rack_h)
     rack_ear_left = ear_b.build()
 

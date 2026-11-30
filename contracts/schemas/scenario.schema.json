@@ -10,6 +10,7 @@
     "sample_rate_hz": { "type": "number", "minimum": 16000 },
     "center_hz": { "type": "number", "minimum": 500 },
     "noise_floor_dbfs": { "type": "number", "maximum": 0 },
+    "multi_band_world": { "type": "boolean" },
     "emitters": {
       "type": "array",
       "items": {
