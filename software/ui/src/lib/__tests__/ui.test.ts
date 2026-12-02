@@ -14,6 +14,7 @@ import {
 import { ApiClientError, toFriendlyError } from '../errors';
 import { computeNonOverlappingLabels, detectSpectrumPeaks } from '../geometry';
 import { formatBytes, formatFrequencyHz, formatTemplate, RADIO_TIER_ITEMS } from '../strings';
+import { parseQuickFrequencyHz } from '../stores';
 import {
   computeContrastRatio,
   getCanvasThemeColors,
@@ -185,6 +186,11 @@ describe('API client routing and friendly error formatting', () => {
       'our_apex',
       'custom_build',
     ]);
+    expect(parseQuickFrequencyHz('146.52')).toBe(146_520_000);
+    expect(parseQuickFrequencyHz('7.074 MHz')).toBe(7_074_000);
+    expect(parseQuickFrequencyHz('14074k')).toBe(14_074_000);
+    expect(parseQuickFrequencyHz('1090')).toBe(1_090_000_000);
+    expect(parseQuickFrequencyHz('not-a-freq')).toBeNull();
   });
 
   it('normalizes Rust our-daemon StreamFrame, SafetyState, FirmwareCatalog, and Workbench payloads', () => {

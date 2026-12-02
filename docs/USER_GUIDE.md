@@ -43,17 +43,19 @@ Every view shares two permanent workspace headers:
 
 ### Workspace Reference
 
-- **Home**: Quick launch cards showing honest status chips (`Good` vs `Weak` vs `Needs Filter/Antenna`) based on your active SDR and antenna profiles.
-- **Listen**: Beginner goal cards (`FM Broadcast`, `NOAA Weather`, `Aviation AM`, `WWV Time`, `Hydrogen Line`, etc.) displaying matched hardware tips and audio monitor status.
-- **Explore**: Live WebSocket FFT spectrum graph + scrolling canvas waterfall, manual frequency input + **Tune**, demodulator selector (`FM`, `NFM`, `AM`, `USB`, `LSB`, `CW`, `APRS`), waterfall palette switcher, and one-tap **Save Last 30s IQ** rewind recorder.
-- **Look Up**: Decoded tables for aircraft (`ADS-B 1090 MHz`), ships (`AIS`), weather satellite pass tracks (`NOAA APT`), `APRS` packets, `FT8`, and sub-GHz `433 MHz` telemetry sensors.
-- **Transmit**: Exclusive gateway through daemon `TransmitService`. Shows Hard Floor status and exact ITU citation, drive-ladder attenuator plan, matching band LPF verification, safety-of-life typed confirmation prompt, `FCC OET-65` exposure distance, Dummy-Load toggle, Arm + Key + Fault Reset buttons, and live TX Audit Log.
-- **Library**: Lists saved `.sigmf-meta` + `.sigmf-data` IQ recordings with sample rate, center frequency, sample count, and timestamps.
-- **Maps**: Offline range-ring station radar plotting decoded latitude/longitude contacts relative to your receiver.
-- **Engineering** *(hidden in Beginner mode)*: Interactive calculators for **FCC OET-65 RF Exposure**, **Free-Space Link Budget**, **DC Cable Voltage Drop & Battery Runtime / PA Junction Temp**, **Station Digital Twin** SWR health, and virtual sweeps.
-- **Learn**: Guided RF exercises with interactive simulated worlds and instant comprehension quizzes.
-- **Alerts**: Configure spectral occupancy threshold rules and inspect trigger history.
-- **Settings**: Control **Adaptive Complexity** (`Beginner`, `Intermediate`, `Expert`), **Policy Mode** (`Open`, `Strict`, `Classroom`, `Receive-Only`), **6 Interface Packs**, live YAML configuration editor with **Revert to Last Good Config**, **Firmware Dry-Run Flasher**, and the **AI Workbench**.
+| Screen | What It Does |
+| :--- | :--- |
+| Home | Quick launch cards showing antenna suitability chips and starter tasks |
+| Listen | Beginner goal cards with matched hardware notes and Web Audio monitor |
+| Explore | Live FFT spectrum scope, scrolling waterfall, Peak Hold, and 30 s IQ rewind |
+| Look Up | Decoded aircraft (`ADS-B`), ship (`AIS`), weather satellite, and `APRS` tables |
+| Transmit | ITU RR 2024 Hard Floor guard, drive ladder, LPF check, Safety Arm, and PTT |
+| Library | Saved `.sigmf-meta` + `.sigmf-data` IQ captures with offline replay |
+| Maps | Offline range-ring radar plotting decoded lat/lon stations |
+| Engineering | Calculators for OET-65 exposure, link budget, DC power drop, and digital twin |
+| Learn | Guided `OUR-Sim` RF lessons and interactive comprehension quiz |
+| Alerts | Occupancy threshold rules and live trigger log |
+| Settings | Complexity depth, Policy mode, 6 themes, YAML editor, firmware flash, AI Workbench |
 
 </details>
 
@@ -64,6 +66,22 @@ Every view shares two permanent workspace headers:
 
 - **Why? Glossary (`topbar.why`)**: Plain-English cards explaining modulation types, SWR, ITU Hard Floor rules, 7-pole low-pass filters, and antenna impedance matching.
 - **God-Mode Drawer (`topbar.godmode`)**: Switch simulated worlds (`fm_city_broadcast`, `adsb_airport_approach`, `hf_20m_digital_contest`, `ism_urban_sensors`, `vhf_safety_and_aprs`, `hydrogen_line_zenith`), swap simulated antennas or dummy load state on the fly, and inject realistic hardware faults (`SWR Spike`, `Open Interlock`, `Heartbeat Loss`, `Overtemp`) to observe fault latching and recovery.
+
+</details>
+
+<details>
+<summary>Click to view running and testing the GUI locally plus tablet and controller tips</summary>
+
+### Running from source or standalone binary
+
+- Standalone release binary: double-click `OpenUniversalRadio-Windows.exe` or `./our-daemon` to serve the UI at `http://127.0.0.1:8080`. Pass `--host 0.0.0.0` to connect phones and tablets on Wi-Fi.
+- Source developer UI preview: run `cargo run --manifest-path software/rust/Cargo.toml --bin our-daemon -- --no-browser` alongside `npm --prefix software/ui run dev` (`http://localhost:5173`).
+
+### Power tools and multi-input controls
+
+- Press `Ctrl+K` or `/` (or click **Quick Tune**) to tune directly by frequency or switch views.
+- Press `K` (or tap **Keypad** in **Explore**) for a touch-friendly VFO entry pad on tablets and controllers.
+- Enable **Peak Hold**, **Snap Peak**, or **Scan Channels** in **Explore**; open **Controls** (`?`) for Wake Lock, paired gamepads, and keyboard shortcuts (`[` / `]` step VFO, `Esc` stops TX).
 
 </details>
 

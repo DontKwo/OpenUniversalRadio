@@ -1,5 +1,8 @@
 import type { PaletteId, ThemeId } from './types';
 
+export const CANVAS_FONT_MONO = '12px ui-monospace, monospace';
+export const CANVAS_FONT_SANS = '12px ui-sans-serif, sans-serif';
+
 export interface ThemeTokenSet {
   id: ThemeId;
   name: string;

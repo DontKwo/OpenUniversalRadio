@@ -262,9 +262,111 @@ def test_desktop_all_tiles_live_waterfall_and_themes(
     page.wait_for_timeout(550)
     assert page.locator('[data-testid="explore.freq_input"]').input_value() == "144.390"
 
+    _real_click(page, "explore.step_up_large")
+    page.wait_for_timeout(150)
+    _real_click(page, "explore.step_down_large")
+    _real_click(page, "explore.step_up_small")
+    _real_click(page, "explore.step_down_small")
+    _real_click(page, "explore.peak_hold_toggle")
+    _real_click(page, "explore.snap_peak")
+    _real_click(page, "explore.scan_bookmarks")
+    page.wait_for_timeout(120)
+    _real_click(page, "explore.scan_bookmarks")
+    _real_click(page, "explore.open_keypad")
+    page.wait_for_timeout(150)
+    assert page.locator('[data-testid="keypad.modal"]').is_visible()
+    for d_id in [
+        "keypad.digit_1",
+        "keypad.digit_4",
+        "keypad.digit_6",
+        "keypad.digit_dot",
+        "keypad.digit_5",
+        "keypad.digit_2",
+        "keypad.digit_0",
+        "keypad.backspace",
+        "keypad.digit_00",
+        "keypad.clear",
+        "keypad.digit_7",
+        "keypad.digit_8",
+        "keypad.digit_9",
+        "keypad.clear",
+    ]:
+        _real_click(page, d_id)
+    for d_id in ["keypad.digit_3", "keypad.digit_7", "keypad.digit_0", "keypad.digit_7", "keypad.digit_4"]:
+        _real_click(page, d_id)
+    _real_click(page, "keypad.backspace")
+    _real_click(page, "keypad.apply_khz")
+    page.wait_for_timeout(150)
+    for chip_id in ["keypad.chip_146_520", "keypad.chip_162_550", "keypad.chip_14_074", "keypad.chip_100_100"]:
+        _real_click(page, "explore.open_keypad")
+        _real_click(page, chip_id)
+        page.wait_for_timeout(120)
+    _real_click(page, "explore.open_keypad")
+    for d_id in ["keypad.digit_1", "keypad.digit_4", "keypad.digit_6", "keypad.digit_dot", "keypad.digit_5", "keypad.digit_2"]:
+        _real_click(page, d_id)
+    _real_click(page, "keypad.apply_mhz")
+    page.wait_for_timeout(200)
+    assert "146.520" in page.locator('[data-testid="safety.frequency"]').inner_text()
+
+    _real_click(page, "topbar.quick_tune")
+    page.wait_for_timeout(150)
+    _real_click(page, "palette.open_keypad")
+    _real_click(page, "keypad.close")
+    _real_click(page, "topbar.quick_tune")
+    _real_click(page, "palette.open_controls")
+    _real_click(page, "controls.wakelock_btn")
+    _real_click(page, "controls.copy_primary")
+    _real_click(page, "controls.close")
+    _real_click(page, "topbar.quick_tune")
+    _real_fill(page, "palette.search_input", "162.550")
+    _real_click(page, "palette.item_0")
+    page.wait_for_timeout(200)
+    assert "162.550" in page.locator('[data-testid="safety.frequency"]').inner_text()
+    _real_click(page, "topbar.quick_tune")
+    _real_fill(page, "palette.search_input", "146.520")
+    _real_click(page, "palette.go_btn")
+    page.wait_for_timeout(150)
+    _real_click(page, "topbar.quick_tune")
+    _real_click(page, "palette.close")
+
+    for preset_id in [
+        "explore.preset_fm",
+        "explore.preset_noaa",
+        "explore.preset_air",
+        "explore.preset_2m",
+        "explore.preset_aprs",
+        "explore.preset_70cm",
+        "explore.preset_ism915",
+        "explore.preset_adsb",
+        "explore.preset_20m_ft8",
+    ]:
+        _real_click(page, preset_id)
+    _real_fill(page, "explore.bookmark_label", "FieldNet")
+    _real_click(page, "explore.bookmark_save")
+    page.wait_for_timeout(120)
+    bm_btns = page.locator('[data-testid^="explore.bm_"]:not([data-testid^="explore.bm_del_"])')
+    if bm_btns.count() >= 1:
+        bm_btns.first.click()
+        _record_interaction("explore.bm_first", "mouse", "enabled")
+        page.locator('[data-testid^="explore.bm_del_"]').first.click()
+        _record_interaction("explore.bm_del_first", "mouse", "enabled")
+
+    _real_click(page, "topbar.controls")
+    page.wait_for_timeout(150)
+    assert page.locator('[data-testid="controls.modal"]').is_visible()
+    assert page.locator('[data-testid="controls.companion_panel"]').is_visible()
+    page.keyboard.press("Escape")
+    _record_interaction("keyboard.escape_close_controls", "keyboard", "enabled")
+    page.wait_for_timeout(150)
+    assert not page.locator('[data-testid="controls.modal"]').is_visible()
+
+    _real_click(page, "explore.audio_toggle")
+    _real_click(page, "explore.audio_toggle")
     _real_select(page, "explore.palette_select", "inferno")
     _real_click(page, "explore.rewind_save")
     page.wait_for_timeout(200)
+    _real_click(page, "explore.open_library")
+    page.wait_for_timeout(150)
 
     for nav_id in [
         "nav.listen",
@@ -288,6 +390,12 @@ def test_desktop_all_tiles_live_waterfall_and_themes(
     learn_btns.first.click()
     _record_interaction("learn.launch_first", "mouse", "enabled")
     page.wait_for_timeout(250)
+    quiz_btns = page.locator('[data-testid^="learn.quiz_"]')
+    if quiz_btns.count() >= 1:
+        quiz_btns.first.click()
+        _record_interaction("learn.quiz_first", "mouse", "enabled")
+        page.wait_for_timeout(120)
+        _real_click(page, "learn.reset_quiz")
     assert not [e for e in http_errors if e.startswith("404 ")], f"HTTP 404s during Learn flow: {http_errors}"
 
     # Verify LookUp & Maps receive and display live decoded_events.
@@ -405,7 +513,10 @@ def test_transmit_hardfloor_safety_interlock_and_fault_injection(
     _real_click(page, "nav.transmit")
     page.wait_for_timeout(250)
 
-    # 1. Hard Floor check on 121.5 MHz emergency band
+    # 1. Hard Floor check on 121.5 MHz emergency band and amateur band presets
+    for preset_id in ["tx.preset_40m", "tx.preset_20m", "tx.preset_10m", "tx.preset_70cm"]:
+        _real_click(page, preset_id)
+        page.wait_for_timeout(100)
     _real_click(page, "tx.preset_1215")
     page.wait_for_timeout(350)
     citation_text = page.locator('[data-testid="tx.citation_badge"]').inner_text()
@@ -498,6 +609,23 @@ def test_portable_bezel_800x480_and_mobile_360px_skins(
 
     if CAD_LINEUP_PATH.exists():
         shutil.copy2(CAD_LINEUP_PATH, SCREENSHOT_DIR / "05_cad_configurations_preview.png")
+
+    # Tablet (768x1024 portrait) + Touch tap & keyboard D-pad navigation check
+    ctx_tab = browser_instance.new_context(viewport={"width": 768, "height": 1024}, has_touch=True)
+    page_tab = ctx_tab.new_page()
+    errs_t, cerrs_t, _ = _attach_error_collectors(page_tab)
+    page_tab.goto(live_daemon_url, wait_until="networkidle")
+    _assert_no_overflow_and_safety_visible(page_tab)
+    page_tab.locator('[data-testid="home.tile_explore"]').tap()
+    _record_interaction("home.tile_explore_tablet", "touch", "enabled")
+    page_tab.wait_for_timeout(250)
+    page_tab.keyboard.press("]")
+    _record_interaction("keyboard.bracket_step", "keyboard", "enabled")
+    page_tab.keyboard.press("ArrowDown")
+    _record_interaction("keyboard.dpad_down", "keyboard", "enabled")
+    assert not errs_t and not cerrs_t
+    ctx_tab.close()
+
     CASE_STATUS[case_name] = "passed"
 
 
@@ -577,6 +705,11 @@ def test_standalone_binary_self_test_isolated_cwd(tmp_path: Path) -> None:
             assert resp.status == 200
             html_body = resp.read().decode("utf-8")
             assert "<div id=\"app\">" in html_body or "Open Universal Radio" in html_body
+        with urllib.request.urlopen(f"{base_url}/manifest.webmanifest", timeout=3.0) as resp_mf:
+            assert resp_mf.status == 200
+            assert "manifest" in (resp_mf.headers.get("Content-Type") or "")
+            mf_json = json.loads(resp_mf.read().decode("utf-8"))
+            assert mf_json["short_name"] == "OUR Radio"
     finally:
         proc.terminate()
         try:

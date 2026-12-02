@@ -5,14 +5,15 @@
     activePalette,
     activeTheme,
     daemonStatus,
+    peakHoldEnabled,
     spectrumDbfs,
     spectrumPeaks,
     tuneRadio,
     tuningStepHz,
     waterfallHistory,
   } from '../lib/stores';
-  import { formatFrequencyHz } from '../lib/strings';
-  import { getCanvasThemeColors, samplePaletteRgb } from '../lib/theme';
+  import { formatFrequencyHz, TOOLTIPS } from '../lib/strings';
+  import { CANVAS_FONT_MONO, CANVAS_FONT_SANS, getCanvasThemeColors, samplePaletteRgb } from '../lib/theme';
 
   export let showControls = true;
 
@@ -25,6 +26,12 @@
   let lastPalette = '';
   let lastTheme = '';
   let lastRowCount = 0;
+  let peakHoldBins: number[] = [];
+  let peakCenterHz = 0;
+  let draggingPan = false;
+  let panLastX = 0;
+  let panDistancePx = 0;
+  let suppressNextClick = false;
 
   const canvasLogicalWidth = 760;
   const spectrumLogicalHeight = 200;
@@ -53,7 +60,7 @@
 
     context2d.strokeStyle = themeColors.borderSubtle;
     context2d.lineWidth = 1;
-    context2d.font = '12px ui-monospace, monospace';
+    context2d.font = CANVAS_FONT_MONO;
     context2d.fillStyle = themeColors.textMuted;
 
     const dbLevels = [-120, -90, -60, -30];
@@ -98,6 +105,25 @@
         }
       }
       context2d.stroke();
+
+      if ($peakHoldEnabled && peakHoldBins.length === bins.length) {
+        context2d.save();
+        context2d.strokeStyle = themeColors.txHighlight;
+        context2d.lineWidth = 1.5;
+        context2d.setLineDash([5, 4]);
+        context2d.beginPath();
+        for (let idx = 0; idx < peakHoldBins.length; idx += 1) {
+          const posX = (idx / (peakHoldBins.length - 1)) * width;
+          const posY = dbToY(peakHoldBins[idx], height);
+          if (idx === 0) {
+            context2d.moveTo(posX, posY);
+          } else {
+            context2d.lineTo(posX, posY);
+          }
+        }
+        context2d.stroke();
+        context2d.restore();
+      }
 
       const labelCandidates: LabelCandidate[] = $spectrumPeaks.map((peak) => {
         const ratio = peak.index / Math.max(1, bins.length - 1);
@@ -191,7 +217,7 @@
       context2d.fillStyle = themeColors.bgPrimary;
       context2d.fillRect(0, 0, width, height);
       context2d.fillStyle = themeColors.textMuted;
-      context2d.font = '12px ui-sans-serif, sans-serif';
+      context2d.font = CANVAS_FONT_SANS;
       context2d.fillText('Waterfall ready: signal history renders here as frames arrive.', 16, height / 2);
       lastRowCount = 0;
       return;
@@ -237,6 +263,10 @@
   }
 
   function handleCanvasTuneClick(event: MouseEvent): void {
+    if (suppressNextClick) {
+      suppressNextClick = false;
+      return;
+    }
     const targetCanvas = event.currentTarget as HTMLCanvasElement;
     const rect = targetCanvas.getBoundingClientRect();
     if (rect.width <= 0) {
@@ -246,6 +276,34 @@
     const startHz = $daemonStatus.center_hz - $daemonStatus.sample_rate_hz / 2;
     const nextFreqHz = startHz + clickRatio * $daemonStatus.sample_rate_hz;
     void tuneRadio(nextFreqHz);
+  }
+
+  function handleCanvasPointerDown(event: PointerEvent): void {
+    if (event.pointerType === 'touch' || event.button === 1) {
+      draggingPan = true;
+      panLastX = event.clientX;
+      panDistancePx = 0;
+    }
+  }
+
+  function handleCanvasPointerMove(event: PointerEvent): void {
+    if (!draggingPan) {
+      return;
+    }
+    const deltaX = event.clientX - panLastX;
+    panDistancePx += Math.abs(deltaX);
+    if (Math.abs(deltaX) >= 18) {
+      const steps = deltaX > 0 ? -1 : 1;
+      panLastX = event.clientX;
+      void tuneRadio($daemonStatus.center_hz + steps * $tuningStepHz);
+    }
+  }
+
+  function handleCanvasPointerUp(): void {
+    if (draggingPan && panDistancePx >= 18) {
+      suppressNextClick = true;
+    }
+    draggingPan = false;
   }
 
   function handleCanvasMove(event: MouseEvent): void {
@@ -291,7 +349,24 @@
     }
   }
 
-  $: if ($spectrumDbfs || $activeTheme || $daemonStatus.center_hz || $daemonStatus.bandwidth_hz) {
+  $: {
+    if (!$peakHoldEnabled) {
+      peakHoldBins = [];
+      peakCenterHz = 0;
+    } else if ($spectrumDbfs.length > 0) {
+      if (
+        peakHoldBins.length !== $spectrumDbfs.length ||
+        Math.abs($daemonStatus.center_hz - peakCenterHz) > Math.max(10_000, $daemonStatus.sample_rate_hz * 0.25)
+      ) {
+        peakHoldBins = [...$spectrumDbfs];
+        peakCenterHz = $daemonStatus.center_hz;
+      } else {
+        peakHoldBins = peakHoldBins.map((prev, idx) => Math.max(prev, $spectrumDbfs[idx]));
+      }
+    }
+  }
+
+  $: if ($spectrumDbfs || $activeTheme || $daemonStatus.center_hz || $daemonStatus.bandwidth_hz || $peakHoldEnabled) {
     renderSpectrum();
   }
 
@@ -328,8 +403,12 @@
     class="spectrum-canvas"
     data-testid="explore.spectrum_canvas"
     aria-label="Live RF spectrum scope canvas; click, wheel, or use arrow keys to tune"
-    title="Click, scroll wheel, or use arrow keys to tune"
+    title={TOOLTIPS.waterfallCanvas}
     on:click={handleCanvasTuneClick}
+    on:pointerdown={handleCanvasPointerDown}
+    on:pointermove={handleCanvasPointerMove}
+    on:pointerup={handleCanvasPointerUp}
+    on:pointercancel={handleCanvasPointerUp}
     on:mousemove={handleCanvasMove}
     on:mouseleave={handleCanvasLeave}
     on:wheel={handleCanvasWheel}
@@ -344,8 +423,12 @@
     class="spectrum-canvas"
     data-testid="explore.waterfall_canvas"
     aria-label="Scrolling RF waterfall display; click, wheel, or arrow keys to tune"
-    title="Click waterfall column or scroll wheel to center frequency"
+    title={TOOLTIPS.waterfallCanvas}
     on:click={handleCanvasTuneClick}
+    on:pointerdown={handleCanvasPointerDown}
+    on:pointermove={handleCanvasPointerMove}
+    on:pointerup={handleCanvasPointerUp}
+    on:pointercancel={handleCanvasPointerUp}
     on:mousemove={handleCanvasMove}
     on:mouseleave={handleCanvasLeave}
     on:wheel={handleCanvasWheel}

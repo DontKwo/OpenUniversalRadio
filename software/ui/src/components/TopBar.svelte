@@ -4,11 +4,14 @@
     activeSkin,
     activeView,
     setUserComplexity,
+    showControlsModal,
     showGodModeDrawer,
+    showQuickPalette,
     showSelfTestModal,
     showWhyDrawer,
     whyDrawerTab,
   } from '../lib/stores';
+  import { TOOLTIPS } from '../lib/strings';
   import type { ComplexityLevel, DeviceSkin } from '../lib/types';
   import SvgIcon from './SvgIcon.svelte';
 
@@ -29,7 +32,7 @@
       class={$activeView === 'home' ? 'btn-active' : ''}
       data-testid="nav.home"
       aria-label="Go to home tiles screen"
-      title="Open Home Tiles Dashboard"
+      title={TOOLTIPS.openHomeTiles}
       on:click={() => activeView.set('home')}
     >
       <SvgIcon name="home" sizePx={16} />
@@ -41,7 +44,7 @@
       class={$activeSkin === 'desktop' ? 'btn-active' : ''}
       data-testid="skin.desktop"
       aria-label="Switch to Desktop full layout skin"
-      title="Desktop Dual-Pane Layout"
+      title={TOOLTIPS.skinDesktop}
       on:click={() => setSkin('desktop')}
     >
       Desktop
@@ -52,7 +55,7 @@
       class={$activeSkin === 'portable' ? 'btn-active' : ''}
       data-testid="skin.portable"
       aria-label="Switch to Portable 800x480 hardware bezel skin"
-      title="Portable Bezel 800x480 Hardware Shell"
+      title={TOOLTIPS.skinPortable}
       on:click={() => setSkin('portable')}
     >
       Portable Bezel
@@ -62,11 +65,11 @@
       type="button"
       class={$activeSkin === 'mobile' ? 'btn-active' : ''}
       data-testid="skin.mobile"
-      aria-label="Switch to Mobile 360px single-handed layout skin"
-      title="Mobile 360px Single-Handed Layout"
+      aria-label="Switch to Mobile compact single-handed layout skin"
+      title={TOOLTIPS.skinMobile}
       on:click={() => setSkin('mobile')}
     >
-      Mobile 360px
+      Mobile
     </button>
   </div>
 
@@ -76,7 +79,7 @@
       id="complexity-select"
       data-testid="topbar.complexity"
       aria-label="Adaptive interface complexity level"
-      title="Select Beginner, Intermediate, or Expert interface depth"
+      title={TOOLTIPS.complexitySelect}
       value={$activeComplexity}
       on:change={handleComplexityChange}
     >
@@ -90,7 +93,7 @@
       class="btn-primary"
       data-testid="topbar.selftest"
       aria-label="Run one-tap system self-test"
-      title="Open One-Tap Self-Test Diagnostics"
+      title={TOOLTIPS.runSelfTest}
       on:click={() => showSelfTestModal.set(true)}
     >
       <SvgIcon name="test" sizePx={16} />
@@ -101,7 +104,7 @@
       type="button"
       data-testid="topbar.godmode"
       aria-label="Open OUR-Sim God-Mode Simulator panel"
-      title="Open Simulator Fault and Antenna Drawer"
+      title={TOOLTIPS.openGodMode}
       on:click={() => showGodModeDrawer.set(true)}
     >
       <SvgIcon name="wrench" sizePx={16} />
@@ -112,7 +115,7 @@
       type="button"
       data-testid="topbar.why"
       aria-label="Open Why guide and RF glossary"
-      title="Explain Current Screen and RF Glossary"
+      title={TOOLTIPS.openWhy}
       on:click={() => {
         whyDrawerTab.set('glossary');
         showWhyDrawer.set(true);
@@ -120,6 +123,27 @@
     >
       <SvgIcon name="help" sizePx={16} />
       Why?
+    </button>
+
+    <button
+      type="button"
+      data-testid="topbar.quick_tune"
+      aria-label="Open Quick Tune frequency and command palette"
+      title={TOOLTIPS.openQuickTune}
+      on:click={() => showQuickPalette.set(true)}
+    >
+      <SvgIcon name="lookup" sizePx={16} />
+      Quick Tune
+    </button>
+
+    <button
+      type="button"
+      data-testid="topbar.controls"
+      aria-label="Open controller shortcuts, gamepads, and tablet setup"
+      title={TOOLTIPS.openControls}
+      on:click={() => showControlsModal.set(true)}
+    >
+      Controls
     </button>
   </div>
 </nav>

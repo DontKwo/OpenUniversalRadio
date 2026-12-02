@@ -676,7 +676,7 @@ fn is_missing_asset_path(rel: &str) -> bool {
         .to_ascii_lowercase();
     matches!(
         ext.as_str(),
-        "js" | "mjs" | "css" | "wasm" | "png" | "jpg" | "jpeg" | "svg" | "ico" | "map" | "json"
+        "js" | "mjs" | "css" | "wasm" | "png" | "jpg" | "jpeg" | "svg" | "ico" | "map" | "json" | "webmanifest"
     )
 }
 
@@ -776,6 +776,7 @@ fn content_type_for(path: &Path) -> &'static str {
         "js" | "mjs" => "application/javascript; charset=utf-8",
         "css" => "text/css; charset=utf-8",
         "json" => "application/json; charset=utf-8",
+        "webmanifest" => "application/manifest+json; charset=utf-8",
         "svg" => "image/svg+xml",
         "png" => "image/png",
         "ico" => "image/x-icon",

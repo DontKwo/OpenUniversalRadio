@@ -19,23 +19,35 @@ Open Universal Radio provides six layered ways to customize your radio, starting
 
 ## Level 1: Built-in UI and configuration
 
-1. **Change Interface Depth**: Pick `Beginner` (hides TX & advanced engineering clutter), `Intermediate`, or `Expert` from the top bar dropdown.
-2. **Switch Device Skin**: Click **Desktop**, **Portable Bezel** (`800x480` touchscreen shell with VFO tuning knob), or **Mobile 360px** at any time.
-3. **Apply Themes**: Go to **Settings -> Themes / Interface Packs** (`modern_dark`, `modern_light`, `high_contrast_aa`, `retro_dial`, `dark_tactical`, `large_print`).
-4. **Edit Master Configuration Safely**: Update station ID, region (`US`, `EU`, etc.), sample rate, or default SDR inside **Settings -> YAML Config**. Every save writes a backup so **Revert to Last Good Config** restores working settings in one tap.
+Adjust the live workspace without writing files: switch complexity depth (`Beginner`, `Intermediate`, `Expert`), toggle device skins (`Desktop`, `Portable Bezel 800x480`, `Mobile 360px`), apply any of 6 contrast-verified themes, or edit master YAML under **Settings** with automatic last-good rollback.
+
+<details>
+<summary>Click to view Level 1 Settings Map & Rollback Behavior</summary>
+
+1. Open top bar **Mode** to switch between `Beginner` (hides TX & advanced calculators), `Intermediate`, and `Expert`.
+2. Click **Desktop**, **Portable Bezel** (`800x480` touchscreen shell), or **Mobile 360px** in the top bar for live multi-device testing.
+3. Select any built-in WCAG AA/AAA theme (`modern_dark`, `modern_light`, `high_contrast_aa`, `retro_dial`, `dark_tactical`, `large_print`) in **Settings**.
+4. Edit station ID, region (`US`, `EU`), sample rate, or default SDR in **Settings -> YAML Config**; every save stores a backup for one-tap **Revert to Last Good Config**.
+
+</details>
 
 ---
 
 ## Level 2: YAML themes, tasks, and scenarios
 
-Scaffold ready-to-edit YAML manifests with one command using [our_fw_new.py](../firmware/sdk-templates/our_fw_new.py) (replace `<python_exe>` with your Python 3.12 path):
+Add custom radio tasks (`data/tasks/`), color packs (`data/packs/`), and synthetic worlds (`data/scenarios/`) using plain YAML files verified against [contracts/schemas/](../contracts/schemas/interface_pack.schema.json).
+
+<details>
+<summary>Click to view Scaffolding Commands, Sample YAML Task, and Schema Validator</summary>
+
+Scaffold ready-to-edit manifests using [our_fw_new.py](../firmware/sdk-templates/our_fw_new.py) (replace `<python_exe>` with your Python 3.12 path):
 
 ```bash
 uv run --no-project --python "<python_exe>" python firmware/sdk-templates/our_fw_new.py --kind interface-pack --name desert_amber --out generated
 uv run --no-project --python "<python_exe>" python firmware/sdk-templates/our_fw_new.py --kind hardware-profile --name coax_bpf_2m --out generated
 ```
 
-### Custom radio task (`data/tasks/my_local_nets.yaml`)
+Sample task (`data/tasks/my_local_nets.yaml`):
 
 ```yaml
 id: "listen_local_skywarn"
@@ -54,29 +66,28 @@ summary: "Monitors regional severe-weather VHF repeater net in NFM."
 why_text: "VHF repeaters operate with +/-5 kHz NFM deviation and vertical whip polarization."
 ```
 
-### Interface pack schema ([interface_pack.schema.json](../contracts/schemas/interface_pack.schema.json))
-
-Drop a validated `*.yaml` pack file into `data/packs/` and restart `our-daemon`. Any pack requesting `transmit_request` triggers explicit permission review, and `bg`/`surface`/`text` colors must pass WCAG `4.5:1` contrast (checked automatically by [profile_validator.py](../software/workbench/profile_validator.py)):
+Drop validated YAML packs into `data/packs/` and restart `our-daemon`. Any pack requesting `transmit_request` requires explicit permission approval, and palette contrast (`>= 4.5:1`) is enforced automatically by [profile_validator.py](../software/workbench/profile_validator.py):
 
 ```bash
 uv run --no-project --python "<python_exe>" python -m software.workbench.profile_validator --kind task --file data/tasks/my_local_nets.yaml
 ```
 
+</details>
+
 ---
 
 ## Level 3: AI Workbench safety workflow
 
-Open **Settings -> AI Workbench** (or drive [workbench_pipeline.py](../software/workbench/workbench_pipeline.py) from scripts):
-
-1. Describe what you want in plain English (for example: `"Create a 70 cm APRS receive task"` or `"Create a 10m dipole hardware profile"`).
-2. The pipeline validates every output against JSON Schemas (`contracts/schemas/`), physical bounds (efficiency `<= 1.0`, Nyquist sample rate, WCAG contrast), and ITU Hard Floor boundaries.
-3. **Human Approval Gate**: Receive-only tasks and UI themes can preview immediately, while ANY artifact touching `transmit_request` displays a red **Human Approval Required** permissions diff and refuses automatic activation until you review and approve it.
+Describe desired tasks, antennas, or themes in plain English under **Settings -> AI Workbench** (or [workbench_pipeline.py](../software/workbench/workbench_pipeline.py)); generated outputs undergo schema validation, Nyquist/physics bounds checking, and a mandatory **Human Approval Required** review before any TX-capable change can activate.
 
 ---
 
 ## Level 4: WebAssembly DSP plugins in Rust
 
-Generate a standalone WebAssembly demodulator or classifier project:
+Write sandboxed signal decoders, classifiers, or tone detectors in `no_std` Rust compiled to `wasm32-unknown-unknown`.
+
+<details>
+<summary>Click to view WASM DSP Plugin Scaffold & Build Commands</summary>
 
 ```bash
 uv run --no-project --python "<python_exe>" python firmware/sdk-templates/our_fw_new.py --kind wasm-dsp --name ctcss_detector --out my_plugins
@@ -85,45 +96,55 @@ cargo test
 cargo build --target wasm32-unknown-unknown --release
 ```
 
-Edit `src/lib.rs` implementing `our_plugin_info`, `our_dsp_init`, and `our_dsp_process_iq` without `std` dependencies or unsafe OS access.
+Implement `our_plugin_info`, `our_dsp_init`, and `our_dsp_process_iq` in `src/lib.rs` with zero unsafe OS calls.
+
+</details>
 
 ---
 
 ## Level 5: Handheld apps and safety hooks
 
-### Single-file C++20 app (`OurAppFramework`)
+Build single-file C++20 apps (`OurAppFramework`) for `OUR-Pocket` (`ESP32-S3`/`RP2040`) or customize amplifier hardware interlock checks (`SafetyHook`) without unlocking the `#![no_std]` safety watchdog core.
 
-Scaffold a ready-to-compile app header and copy it into [firmware/lite-mcu/apps/](../firmware/lite-mcu/apps/example_custom_app.hpp):
+<details>
+<summary>Click to view C++20 Handheld Simulator Commands & SafetyHook Reference</summary>
+
+Scaffold a new app header and copy it into [firmware/lite-mcu/apps/](../firmware/lite-mcu/apps/example_custom_app.hpp):
 
 ```bash
 uv run --no-project --python "<python_exe>" python firmware/sdk-templates/our_fw_new.py --kind mcu-app --name field_beacon --out firmware/lite-mcu/apps
 ```
 
-Every app subclasses `our_fw::OurApp` from [our_fw_sdk.hpp](../firmware/lite-mcu/include/our_fw_sdk.hpp) and registers via `REGISTER_OUR_APP(FieldBeaconApp)`. Test it immediately on your PC before touching hardware:
+Subclass `our_fw::OurApp` from [our_fw_sdk.hpp](../firmware/lite-mcu/include/our_fw_sdk.hpp), register via `REGISTER_OUR_APP(FieldBeaconApp)`, and run the host simulator before flashing:
 
 ```bash
 g++ -std=c++20 -Wall -Wextra -Werror -Ifirmware/lite-mcu/include -Ifirmware/lite-mcu/src -Ifirmware/lite-mcu/apps firmware/lite-mcu/sim_host/test_firmware.cpp -o build_fw_test
 ./build_fw_test
 ```
 
-Refer to [Flashing and Custom Firmware](FLASHING_AND_CUSTOM_FIRMWARE.md) to flash onto ESP32-S3 or RP2040 Pico.
+For P1-P4 hardware safety customization, implement `SafetyHook` (`on_boot`, `pre_key_check`, `on_fault`, `on_tick`) in [firmware/safety-controller/src/lib.rs](../firmware/safety-controller/src/lib.rs). The underlying `our-safety` finite state machine remains locked and active. See [Flashing and Custom Firmware](FLASHING_AND_CUSTOM_FIRMWARE.md) for hardware upload steps.
 
-### Safety Controller hooks (`SafetyHook`)
-
-Implement `SafetyHook` (`on_boot`, `pre_key_check`, `on_fault`, `on_tick`) inside [firmware/safety-controller/src/lib.rs](../firmware/safety-controller/src/lib.rs) to enforce builder-specific sensors (such as cooling-fan tachometer RPM or antenna-switch lock) while keeping the `#![no_std]` `our-safety` core FSM locked and intact.
+</details>
 
 ---
 
 ## Level 6: CAD enclosures and OS variants
 
-1. **Custom Mechanical CAD**: Modify tolerances or add accessory brackets inside [cad_specs.py](../hardware/cad/cad_specs.py) / [hardware/cad/scad/](../hardware/cad/scad/our_field.scad), then regenerate and check manifold geometry (`tests/test_cad_mechanical.py`) using steps in [Printing and Enclosure Guide](PRINTING_AND_ENCLOSURE_GUIDE.md).
-2. **Compile-Time Firmware Personalities**: Build `our-daemon` locked to one operating personality (for instance, `receive-only` physically removes TX keying paths at compile time, `ham` adds amateur callsign ID timer, `kiosk` locks full-screen display):
+Modify parametric enclosures in `.scad`, compile locked daemon binaries (`receive-only`, `ham`, `kiosk`), or build A/B rollback disk images for Raspberry Pi and Intel N100 targets.
 
-   ```bash
-   cargo build --manifest-path software/rust/Cargo.toml --release --no-default-features --features receive-only --bin our-daemon
-   ```
+<details>
+<summary>Click to view CAD Regeneration, Feature-Locked Cargo Build, and OS Image Scripts</summary>
 
-3. **Custom A/B SD/NVMe Images**: Generate manifests and dual-partition rollback images using [build_variant.py](../firmware/os-image/build_variant.py), [pi_ab_image.sh](../firmware/os-image/pi_ab_image.sh), and [n100_image.sh](../firmware/os-image/n100_image.sh).
+1. Custom mechanical CAD: edit tolerances or brackets in [cad_specs.py](../hardware/cad/cad_specs.py) and [hardware/cad/scad/](../hardware/cad/scad/our_field.scad), then validate manifold geometry via [Printing and Enclosure Guide](PRINTING_AND_ENCLOSURE_GUIDE.md).
+2. Compile-time daemon personalities (for example compiling TX paths out completely):
+
+```bash
+cargo build --manifest-path software/rust/Cargo.toml --release --no-default-features --features receive-only --bin our-daemon
+```
+
+3. Dual-partition A/B OS image scripts: [build_variant.py](../firmware/os-image/build_variant.py), [pi_ab_image.sh](../firmware/os-image/pi_ab_image.sh), and [n100_image.sh](../firmware/os-image/n100_image.sh).
+
+</details>
 
 ---
 

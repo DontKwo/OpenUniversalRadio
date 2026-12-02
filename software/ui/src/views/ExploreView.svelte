@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import SpectrumWaterfall from '../components/SpectrumWaterfall.svelte';
   import { apiClient } from '../lib/api';
   import { pushToast, toFriendlyError } from '../lib/errors';
@@ -9,10 +10,13 @@
     audioEnabled,
     audioVolume,
     BAND_PRESETS,
+    bookmarkScanActive,
     bookmarks,
     daemonStatus,
+    peakHoldEnabled,
     recordingsList,
     removeBookmark,
+    showVfoKeypad,
     spectrumPeaks,
     squelchDb,
     toggleAudioMonitor,
@@ -20,7 +24,7 @@
     updateAudioVolume,
     updateSquelch,
   } from '../lib/stores';
-  import { formatFrequencyHz } from '../lib/strings';
+  import { formatFrequencyHz, TOOLTIPS } from '../lib/strings';
   import { WATERFALL_PALETTE_LIST } from '../lib/theme';
   import type { PaletteId } from '../lib/types';
 
@@ -36,6 +40,8 @@
   let lastSyncedBwHz = -1;
   let bookmarkLabel = '';
   let savingRewind = false;
+  let scanTimer: ReturnType<typeof setInterval> | null = null;
+  let scanIndex = 0;
 
   $: if (!editingFreq && !dirtyFreq && ($daemonStatus.center_hz !== lastSyncedCenterHz || $daemonStatus.mode !== lastSyncedMode)) {
     lastSyncedCenterHz = $daemonStatus.center_hz;
@@ -116,6 +122,56 @@
     dirtyFreq = false;
     void tuneRadio(nextHz, modeSelect, bandwidthKhz * 1000);
   }
+
+  function snapToStrongestPeak(): void {
+    const topPeak = $spectrumPeaks[0];
+    if (!topPeak) {
+      pushToast('warn', 'No active signal peak detected in span yet.');
+      return;
+    }
+    void tuneRadio(topPeak.freq_hz);
+    pushToast('info', `Centered on peak ${topPeak.label}`);
+  }
+
+  function stopBookmarkScan(): void {
+    if (scanTimer !== null) {
+      clearInterval(scanTimer);
+      scanTimer = null;
+    }
+    bookmarkScanActive.set(false);
+  }
+
+  function toggleBookmarkScan(): void {
+    if ($bookmarkScanActive) {
+      stopBookmarkScan();
+      return;
+    }
+    const list = $bookmarks.length > 0 ? $bookmarks : BAND_PRESETS;
+    if (list.length === 0) {
+      return;
+    }
+    bookmarkScanActive.set(true);
+    scanIndex = 0;
+    const stepChannel = (): void => {
+      const channels = $bookmarks.length > 0 ? $bookmarks : BAND_PRESETS;
+      if (channels.length === 0) {
+        stopBookmarkScan();
+        return;
+      }
+      if ($daemonStatus.s_meter_dbm >= $squelchDb && scanIndex > 0) {
+        return;
+      }
+      const target = channels[scanIndex % channels.length];
+      scanIndex += 1;
+      void tuneRadio(target.freq_hz, target.mode, target.bandwidth_hz);
+    };
+    stepChannel();
+    scanTimer = setInterval(stepChannel, 1800);
+  }
+
+  onDestroy(() => {
+    stopBookmarkScan();
+  });
 </script>
 
 <section class="stack" aria-label="Explore Spectrum and Waterfall">
@@ -130,7 +186,7 @@
           min="0.001"
           data-testid="explore.freq_input"
           aria-label="Center frequency in megahertz"
-          title="Center Frequency in MHz"
+          title={TOOLTIPS.exploreFreqInput}
           bind:value={freqMhzInput}
           on:focus={() => (editingFreq = true)}
           on:input={() => (dirtyFreq = true)}
@@ -144,7 +200,7 @@
           id="explore-mode"
           data-testid="explore.mode_select"
           aria-label="Demodulator mode"
-          title="Select Modulation Mode"
+          title={TOOLTIPS.exploreModeSelect}
           bind:value={modeSelect}
           on:change={handleModeSelectChange}
         >
@@ -169,7 +225,7 @@
           step="0.5"
           data-testid="explore.bw_input"
           aria-label="Filter bandwidth in kilohertz"
-          title="Channel Bandwidth in kHz"
+          title={TOOLTIPS.exploreBwInput}
           bind:value={bandwidthKhz}
           on:focus={() => (editingBw = true)}
           on:input={() => (dirtyBw = true)}
@@ -182,7 +238,7 @@
         class="btn-primary"
         data-testid="explore.tune_btn"
         aria-label="Tune radio to entered frequency"
-        title="Apply Frequency and Mode"
+        title={TOOLTIPS.exploreTuneBtn}
       >
         Tune
       </button>
@@ -192,7 +248,7 @@
           type="button"
           data-testid="explore.step_down_large"
           aria-label="Step down frequency by 100 kilohertz"
-          title="Step Down 100 kHz"
+          title={TOOLTIPS.exploreStepDownLarge}
           on:click={() => stepFrequency(-100)}
         >
           -100k
@@ -201,7 +257,7 @@
           type="button"
           data-testid="explore.step_down_small"
           aria-label="Step down frequency by 1 kilohertz"
-          title="Step Down 1 kHz"
+          title={TOOLTIPS.exploreStepDownSmall}
           on:click={() => stepFrequency(-1)}
         >
           -1k
@@ -210,7 +266,7 @@
           type="button"
           data-testid="explore.step_up_small"
           aria-label="Step up frequency by 1 kilohertz"
-          title="Step Up 1 kHz"
+          title={TOOLTIPS.exploreStepUpSmall}
           on:click={() => stepFrequency(1)}
         >
           +1k
@@ -219,10 +275,19 @@
           type="button"
           data-testid="explore.step_up_large"
           aria-label="Step up frequency by 100 kilohertz"
-          title="Step Up 100 kHz"
+          title={TOOLTIPS.exploreStepUpLarge}
           on:click={() => stepFrequency(100)}
         >
           +100k
+        </button>
+        <button
+          type="button"
+          data-testid="explore.open_keypad"
+          aria-label="Open large touch VFO numeric keypad"
+          title={TOOLTIPS.paletteOpenKeypad}
+          on:click={() => showVfoKeypad.set(true)}
+        >
+          Keypad
         </button>
       </div>
     </form>
@@ -234,7 +299,7 @@
           id="explore-palette"
           data-testid="explore.palette_select"
           aria-label="Select color-blind-safe waterfall palette"
-          title="Select Waterfall Color Palette"
+          title={TOOLTIPS.explorePaletteSelect}
           value={$activePalette}
           on:change={handlePaletteChange}
         >
@@ -246,11 +311,45 @@
 
       <button
         type="button"
+        class={$peakHoldEnabled ? 'btn-active' : ''}
+        aria-pressed={$peakHoldEnabled}
+        data-testid="explore.peak_hold_toggle"
+        aria-label="Toggle spectrum max peak hold trace"
+        title={TOOLTIPS.explorePeakHold}
+        on:click={() => peakHoldEnabled.update((val) => !val)}
+      >
+        {$peakHoldEnabled ? 'Peak Hold: ON' : 'Peak Hold'}
+      </button>
+
+      <button
+        type="button"
+        data-testid="explore.snap_peak"
+        aria-label="Tune directly to strongest detected signal peak"
+        title={TOOLTIPS.exploreSnapPeak}
+        on:click={snapToStrongestPeak}
+      >
+        Snap Peak
+      </button>
+
+      <button
+        type="button"
+        class={$bookmarkScanActive ? 'btn-active' : ''}
+        aria-pressed={$bookmarkScanActive}
+        data-testid="explore.scan_bookmarks"
+        aria-label="Scan saved bookmarks and band presets"
+        title={TOOLTIPS.exploreScanChannels}
+        on:click={toggleBookmarkScan}
+      >
+        {$bookmarkScanActive ? 'Scanning...' : 'Scan Channels'}
+      </button>
+
+      <button
+        type="button"
         class="btn-tx"
         disabled={savingRewind}
         data-testid="explore.rewind_save"
         aria-label="Save last 30 seconds of IQ buffer to SigMF library"
-        title="Save Last 30s IQ Rewind Buffer"
+        title={TOOLTIPS.exploreRewindSave}
         on:click={saveLast30sRewind}
       >
         {savingRewind ? 'Saving IQ...' : 'Save Last 30s IQ'}
@@ -259,7 +358,7 @@
   </div>
 
   <div class="card row-wrap" style="justify-content: space-between;">
-    <div class="stack" style="gap: 0.25rem; min-width: 210px; flex: 1;">
+    <div class="stack smeter-panel">
       <div class="row-wrap" style="justify-content: space-between;">
         <strong>S-Meter &amp; Demodulated Audio</strong>
         <span class="mono">{$daemonStatus.s_meter_dbm.toFixed(1)} dBm</span>
@@ -283,7 +382,7 @@
         aria-pressed={$audioEnabled}
         data-testid="explore.audio_toggle"
         aria-label="Toggle live demodulated Web Audio monitor"
-        title="Toggle Receiver Audio"
+        title={TOOLTIPS.exploreAudioToggle}
         on:click={() => toggleAudioMonitor(!$audioEnabled)}
       >
         {$audioEnabled ? 'Audio: ON' : 'Audio: OFF'}
@@ -299,7 +398,7 @@
           step="0.05"
           data-testid="explore.volume_slider"
           aria-label="Receiver audio monitor volume"
-          title="Adjust Audio Volume"
+          title={TOOLTIPS.exploreVolume}
           value={$audioVolume}
           on:input={handleVolumeInput}
         />
@@ -315,7 +414,7 @@
           step="1"
           data-testid="explore.squelch_slider"
           aria-label="Receiver audio squelch threshold in dB"
-          title="Adjust Squelch Threshold"
+          title={TOOLTIPS.exploreSquelch}
           value={$squelchDb}
           on:input={handleSquelchInput}
         />
@@ -335,7 +434,7 @@
           type="text"
           data-testid="explore.bookmark_label"
           aria-label="Custom bookmark label"
-          title="Bookmark Label"
+          title={TOOLTIPS.exploreBookmarkLabel}
           placeholder="Channel name (optional)"
           bind:value={bookmarkLabel}
         />
@@ -344,7 +443,7 @@
           class="btn-primary"
           data-testid="explore.bookmark_save"
           aria-label="Bookmark current tuned frequency"
-          title="Save Current Frequency Bookmark"
+          title={TOOLTIPS.exploreBookmarkSave}
           on:click={saveCurrentBookmark}
         >
           Save Bookmark
@@ -385,7 +484,7 @@
               class="btn-danger"
               data-testid={`explore.bm_del_${bm.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
               aria-label={`Remove bookmark ${bm.label}`}
-              title="Delete Bookmark"
+              title={TOOLTIPS.exploreBookmarkDelete}
               on:click={() => removeBookmark(bm.id)}
             >
               X
@@ -403,7 +502,7 @@
         type="button"
         data-testid="explore.open_library"
         aria-label="Open IQ Recordings Library"
-        title="View Saved Recordings"
+        title={TOOLTIPS.exploreOpenLibrary}
         on:click={() => activeView.set('library')}
       >
         View Library

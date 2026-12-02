@@ -36,6 +36,17 @@ Install and run Open Universal Radio (`our-daemon`) as a standalone executable o
 4. Double-click `our-daemon` or run `./our-daemon` in a terminal. Starter YAML profiles unpack automatically to `$XDG_DATA_HOME/open-universal-radio/data` (default `~/.local/share/open-universal-radio/data`), and your browser opens `http://127.0.0.1:8080`.
 5. To access real RTL-SDR, Pluto, HackRF, or Safety Controller USB devices without root permissions, install `99-our-radios.rules` via [Hardware Setup and Drivers](HARDWARE_SETUP_AND_DRIVERS.md#linux-instructions-debian--ubuntu--raspberry-pi-os).
 
+### Android, iPhone, iPad, and repurposed tablets (companion PWA)
+
+1. Run the daemon on any host computer or Raspberry Pi with LAN binding enabled:
+
+   ```bash
+   ./our-daemon --host 0.0.0.0 --no-browser
+   ```
+
+2. Open any printed `Companion Tablet / Phone / LAN URL` (or open **Controls** inside the host browser) from Chrome on Android or Safari on iPhone/iPad.
+3. Choose **Add to Home Screen** for fullscreen standalone operation with touch gestures, direct VFO keypad, and Wake Lock screen-on support.
+
 ---
 
 ## Optional Command-Line Flags
@@ -43,7 +54,7 @@ Install and run Open Universal Radio (`our-daemon`) as a standalone executable o
 Most users never need flags, though headless kiosks and advanced builders can pass options:
 
 - `--port 8080`: Change HTTP/WebSocket listening port (default `8080`)
-- `--host 127.0.0.1`: Bind interface (`0.0.0.0` for LAN phone/tablet control on trusted local networks)
+- `--host 127.0.0.1`: Bind interface (`0.0.0.0` prints LAN URLs and enables live WebSocket streaming for phones and tablets)
 - `--no-browser`: Start daemon headlessly without opening a browser tab
 - `--data-dir <path>` / `--recordings-dir <path>`: Point to a custom YAML workspace or SigMF capture folder
 - `--self-test`: Run all internal diagnostic checks and print JSON without opening a socket

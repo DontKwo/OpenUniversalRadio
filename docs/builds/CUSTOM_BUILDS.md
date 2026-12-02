@@ -123,6 +123,38 @@ All custom brackets and adapters should use our standardized OpenSCAD parameters
 
 </details>
 
+<details>
+<summary>Click to view repurposed Android tablet, iPad, iPhone, and handheld console setup</summary>
+
+### Repurposed phone, tablet, and console setup
+
+1. Wireless or USB-C tethered companion display (Android 6+, iPad, iPhone, Fire Tablet, Chromebook)
+   - Run `our-daemon --host 0.0.0.0 --no-browser` on any Pi 4/5, N100 mini-PC, or laptop holding the SDR hardware.
+   - Open **Controls** (`?`) on the host to copy its LAN URL (for example `http://<host-lan-ip>:8080`), or turn on your phone Wi-Fi/USB-C hotspot with zero external router needed.
+   - On Android Chrome or iOS Safari, open that URL and tap **Add to Home Screen**. The PWA manifest launches fullscreen with safe-area padding and **Keep Screen Awake** wake-lock support.
+2. Standalone Android USB-OTG SDR receiver (no host computer needed)
+   - Plug an RTL-SDR V4 or HackRF into an Android tablet/phone through a powered USB-OTG Y-splitter (to avoid draining the phone battery below USB 500 mA).
+   - Start a local `rtl_tcp` driver app (or Termux userland daemon) on `127.0.0.1:1234`, run `our-daemon` or connect over localhost loopback, and select `rtl_tcp` under **Settings -> Hardware Radio Source**.
+3. Handheld PCs and gaming consoles (Steam Deck and Linux handhelds)
+   - Built-in Gamepad, D-pad, touchscreen drag panning, and `Portable Bezel (800x480)` or `Desktop` skins work directly with zero extra configuration.
+
+</details>
+
+<details>
+<summary>Click to view input and controller mapping (touch, keyboard D-pad, gamepad, encoder)</summary>
+
+### Multi-input control map
+
+Every workspace works identically across touchscreens, mice, mini Bluetooth keyboards, D-pad remotes, hardware rotary encoders, and standard HID gamepads.
+
+| Input Method | Navigation &amp; Select | Tuning &amp; Audio | Quick Tools &amp; Safety |
+| :--- | :--- | :--- | :--- |
+| Touch / Tablet | 44 px+ targets, Mobile bottom tabs, Bezel VFO dial drag | Tap or horizontal swipe on Waterfall, Touch VFO Keypad (`K`) | **Keep Screen Awake** lock, 2-step destructive confirms |
+| Keyboard / Mini-KB / Air Mouse | Arrow keys move spatial focus (`Up/Down/Left/Right`), `Enter` clicks | `[` / `]` step VFO (`1x`), `Shift+[/]` (`10x`), `M` audio | `Ctrl+K` or `/` Quick Tune, `?` Controls Hub, `Esc` Safe RX unkey |
+| Gamepad / Steam Deck / RP2040 D-Pad | D-Pad moves focus, `A` selects, `B` back, `LB`/`RB` switch tabs | Left stick tunes VFO (`1x`), Right stick (`10x`), `X` audio, `Y` Keypad | `Start` Quick Tune, `Back` cycle skin, `B` Safe RX unkey if TX live |
+
+</details>
+
 ---
 
 ## Related Documentation

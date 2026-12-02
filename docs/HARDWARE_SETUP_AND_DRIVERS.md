@@ -126,6 +126,20 @@ To control an existing commercial transceiver (Yaesu, Icom, Kenwood, Elecraft):
 </details>
 
 <details>
+<summary>Click to view repurposed Android, iPad, iPhone, and gamepad controller setup</summary>
+
+### Repurposed Android tablets, iPhones, iPads, and controllers
+
+| Target Device | Connection Method | Required Steps | Notes |
+| :--- | :--- | :--- | :--- |
+| Android Tablet / Phone (Wi-Fi / USB Tethering) | Host `our-daemon` on PC or Pi | Run `our-daemon --host 0.0.0.0 --no-browser`; open printed LAN URL in Chrome | Tap Chrome menu -> **Add to Home Screen** and toggle **Keep Screen Awake** in **Controls** |
+| Android Standalone USB-OTG | Powered USB-OTG Y-cable + `rtl_tcp` | Launch Android `rtl_tcp` driver or Termux binary on `127.0.0.1:1234` | External 5 V USB power avoids brownouts on older phones/tablets |
+| iPhone / iPad (iOS 14+ / Safari) | Wi-Fi or Lightning/USB-C Ethernet | Open host LAN URL in Safari -> **Share -> Add to Home Screen** | Tap **Audio: ON** once to unlock Safari WebAudio playback |
+| Xbox / PlayStation / 8BitDo / Steam Deck | USB or Bluetooth HID | Pair gamepad to browser device and press any button inside the UI | D-pad navigates controls, `A` activates, `LB`/`RB` switch tabs, sticks tune VFO |
+
+</details>
+
+<details>
 <summary>Click to view External Decoder Setup (ADS-B, AIS, NOAA, APRS)</summary>
 
 ### External Decoder Pipelines

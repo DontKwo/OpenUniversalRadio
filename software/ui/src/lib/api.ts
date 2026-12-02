@@ -46,6 +46,7 @@ export interface HealthResponse {
   ok: boolean;
   status?: string;
   version?: string;
+  lan_ips?: string[];
 }
 
 export interface PlanRequest {
@@ -98,7 +99,7 @@ export class RadioApiClient {
   private readonly baseUrl: string;
   private readonly timeoutMs: number;
 
-  public constructor(baseUrl = '', timeoutMs = 8000) {
+  public constructor(baseUrl: string = '', timeoutMs: number = 8000) {
     this.baseUrl = baseUrl.replace(/\/+$/, '');
     this.timeoutMs = timeoutMs;
   }
@@ -457,7 +458,7 @@ export class RadioApiClient {
   }
 }
 
-export function buildWebSocketUrl(baseUrl = ''): string {
+export function buildWebSocketUrl(baseUrl: string = ''): string {
   if (baseUrl.startsWith('http://') || baseUrl.startsWith('https://')) {
     return `${baseUrl.replace(/^http/, 'ws').replace(/\/+$/, '')}/ws/stream`;
   }

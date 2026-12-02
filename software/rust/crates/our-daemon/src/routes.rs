@@ -20,25 +20,101 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use tower_http::cors::{AllowOrigin, CorsLayer};
 
-pub fn is_allowed_loopback_origin(origin: &str) -> bool {
+fn extract_origin_host(origin: &str) -> Option<String> {
     let trimmed = origin.trim();
-    let Some((_scheme, rest)) = trimmed.split_once("://") else {
-        return false;
-    };
+    let (_scheme, rest) = trimmed.split_once("://")?;
     let host_port = rest.split('/').next().unwrap_or("");
     let host = if host_port.starts_with('[') {
         host_port
             .split(']')
             .next()
-            .map(|h| format!("{}]", h))
+            .map(|host_part| format!("{}]", host_part))
             .unwrap_or_default()
     } else {
         host_port.split(':').next().unwrap_or("").to_string()
     };
-    matches!(
-        host.to_ascii_lowercase().as_str(),
-        "127.0.0.1" | "localhost" | "[::1]"
-    )
+    if host.is_empty() {
+        None
+    } else {
+        Some(host.to_ascii_lowercase())
+    }
+}
+
+fn extract_header_host(host_header: &str) -> String {
+    let trimmed = host_header.trim();
+    if trimmed.starts_with('[') {
+        trimmed
+            .split(']')
+            .next()
+            .map(|host_part| format!("{}]", host_part).to_ascii_lowercase())
+            .unwrap_or_default()
+    } else {
+        trimmed
+            .split(':')
+            .next()
+            .unwrap_or("")
+            .to_ascii_lowercase()
+    }
+}
+
+pub fn is_allowed_loopback_origin(origin: &str) -> bool {
+    let Some(host) = extract_origin_host(origin) else {
+        return false;
+    };
+    matches!(host.as_str(), "127.0.0.1" | "localhost" | "[::1]")
+}
+
+fn is_private_or_local_host(host: &str) -> bool {
+    if matches!(host, "127.0.0.1" | "localhost" | "[::1]") || host.ends_with(".local") {
+        return true;
+    }
+    let bare = host.trim_start_matches('[').trim_end_matches(']');
+    if let Ok(ip_addr) = bare.parse::<std::net::IpAddr>() {
+        return match ip_addr {
+            std::net::IpAddr::V4(ipv4_addr) => {
+                let octets = ipv4_addr.octets();
+                ipv4_addr.is_loopback()
+                    || ipv4_addr.is_private()
+                    || ipv4_addr.is_link_local()
+                    || (octets[0] == 100 && (64..=127).contains(&octets[1]))
+            }
+            std::net::IpAddr::V6(ipv6_addr) => {
+                ipv6_addr.is_loopback()
+                    || ((ipv6_addr.segments()[0] & 0xfe00) == 0xfc00)
+                    || ((ipv6_addr.segments()[0] & 0xffc0) == 0xfe80)
+            }
+        };
+    }
+    false
+}
+
+pub fn is_allowed_ws_origin(origin: &str, host_header: Option<&str>) -> bool {
+    if is_allowed_loopback_origin(origin) {
+        return true;
+    }
+    let Some(origin_host) = extract_origin_host(origin) else {
+        return false;
+    };
+    let Some(req_host) = host_header.map(extract_header_host) else {
+        return false;
+    };
+    !req_host.is_empty() && origin_host == req_host && is_private_or_local_host(&origin_host)
+}
+
+pub fn detect_lan_ipv4_addrs() -> Vec<String> {
+    let mut found: Vec<String> = Vec::new();
+    let probe_addr = std::net::SocketAddr::from(([192, 0, 2, 1], 80));
+    if let Ok(sock) = std::net::UdpSocket::bind((std::net::Ipv4Addr::UNSPECIFIED, 0)) {
+        if sock.connect(probe_addr).is_ok() {
+            if let Ok(local) = sock.local_addr() {
+                let ip_str = local.ip().to_string();
+                if !local.ip().is_loopback() && !local.ip().is_unspecified() && !found.contains(&ip_str) {
+                    found.push(ip_str);
+                }
+            }
+        }
+    }
+    found
 }
 
 #[derive(Debug, Deserialize, Default)]
@@ -176,48 +252,49 @@ pub fn build_router(state: DaemonState) -> Router {
 }
 
 async fn get_health(State(state): State<DaemonState>) -> Json<Value> {
-    let g = state.inner.read().await;
+    let state_guard = state.inner.read().await;
     Json(json!({
         "ok": true,
         "service": "our-daemon",
         "version": env!("CARGO_PKG_VERSION"),
-        "variant": g.variant,
-        "effective_variant": g.transmit.effective_variant(),
-        "hal_backend": g.active_hal_backend(),
+        "variant": state_guard.variant,
+        "effective_variant": state_guard.transmit.effective_variant(),
+        "hal_backend": state_guard.active_hal_backend(),
+        "lan_ips": detect_lan_ipv4_addrs(),
         "timestamp": utc_now_iso(),
     }))
 }
 
 async fn get_status(State(state): State<DaemonState>) -> Json<Value> {
-    let g = state.inner.read().await;
-    let safety_in = build_safety_inputs(&g);
-    let safety_out = g.transmit.safety_controller().evaluate_with_halted_firmware(&safety_in);
+    let state_guard = state.inner.read().await;
+    let safety_in = build_safety_inputs(&state_guard);
+    let safety_out = state_guard.transmit.safety_controller().evaluate_with_halted_firmware(&safety_in);
     Json(json!({
-        "config": g.config,
-        "hal": g.active_hal_telemetry(),
-        "hal_backend": g.active_hal_backend(),
-        "hal_endpoint": g.active_hal_endpoint(),
-        "hal_error": g.hal_last_error,
-        "sim": g.sim_hal.engine().telemetry(),
-        "faults": g.sim_hal.engine().faults(),
-        "safety_state": g.transmit.safety_state(),
+        "config": state_guard.config,
+        "hal": state_guard.active_hal_telemetry(),
+        "hal_backend": state_guard.active_hal_backend(),
+        "hal_endpoint": state_guard.active_hal_endpoint(),
+        "hal_error": state_guard.hal_last_error,
+        "sim": state_guard.sim_hal.engine().telemetry(),
+        "faults": state_guard.sim_hal.engine().faults(),
+        "safety_state": state_guard.transmit.safety_state(),
         "safety_outputs": safety_out,
-        "arm_switch_on": g.arm_switch_on,
-        "tx_active": g.transmit.is_tx_active(),
-        "active_power_w": g.transmit.active_power_w(),
-        "active_freq_hz": g.transmit.active_freq_hz(),
-        "active_task_id": g.active_task_id,
-        "compile_variant": g.transmit.effective_variant(),
-        "simulation_banner": g.is_simulator_active(),
+        "arm_switch_on": state_guard.arm_switch_on,
+        "tx_active": state_guard.transmit.is_tx_active(),
+        "active_power_w": state_guard.transmit.active_power_w(),
+        "active_freq_hz": state_guard.transmit.active_freq_hz(),
+        "active_task_id": state_guard.active_task_id,
+        "compile_variant": state_guard.transmit.effective_variant(),
+        "simulation_banner": state_guard.is_simulator_active(),
         "timestamp": utc_now_iso(),
     }))
 }
 
 async fn get_config(State(state): State<DaemonState>) -> Json<Value> {
-    let g = state.inner.read().await;
+    let state_guard = state.inner.read().await;
     Json(json!({
-        "config": g.config,
-        "raw_yaml": g.config_yaml,
+        "config": state_guard.config,
+        "raw_yaml": state_guard.config_yaml,
         "has_backup": true,
     }))
 }
@@ -227,10 +304,10 @@ async fn put_config(
     Json(req): Json<ConfigUpdateRequest>,
 ) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
     let (new_cfg, raw_opt) = if let Some(raw) = req.raw_yaml {
-        let parsed: OurSystemConfig = from_yaml_str(&raw).map_err(|e| {
+        let parsed: OurSystemConfig = from_yaml_str(&raw).map_err(|err| {
             (
                 StatusCode::BAD_REQUEST,
-                Json(json!({ "ok": false, "error": e.to_string() })),
+                Json(json!({ "ok": false, "error": err.to_string() })),
             )
         })?;
         (parsed, Some(raw))
@@ -243,8 +320,8 @@ async fn put_config(
         ));
     };
 
-    let mut g = state.inner.write().await;
-    apply_config_update(&mut g, new_cfg, raw_opt).map_err(|err| {
+    let mut state_guard = state.inner.write().await;
+    apply_config_update(&mut state_guard, new_cfg, raw_opt).map_err(|err| {
         (
             StatusCode::BAD_REQUEST,
             Json(json!({ "ok": false, "error": err })),
@@ -253,27 +330,27 @@ async fn put_config(
 
     Ok(Json(json!({
         "ok": true,
-        "config": g.config,
-        "raw_yaml": g.config_yaml,
+        "config": state_guard.config,
+        "raw_yaml": state_guard.config_yaml,
     })))
 }
 
 async fn post_config_revert(
     State(state): State<DaemonState>,
 ) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
-    let mut g = state.inner.write().await;
-    let backup_cfg = g.last_good_config.clone();
-    let backup_yaml = g.last_good_config_yaml.clone();
-    apply_config_update(&mut g, backup_cfg, Some(backup_yaml)).map_err(|e| {
+    let mut state_guard = state.inner.write().await;
+    let backup_cfg = state_guard.last_good_config.clone();
+    let backup_yaml = state_guard.last_good_config_yaml.clone();
+    apply_config_update(&mut state_guard, backup_cfg, Some(backup_yaml)).map_err(|err| {
         (
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(json!({ "ok": false, "error": e })),
+            Json(json!({ "ok": false, "error": err })),
         )
     })?;
     Ok(Json(json!({
         "ok": true,
-        "config": g.config,
-        "raw_yaml": g.config_yaml,
+        "config": state_guard.config,
+        "raw_yaml": state_guard.config_yaml,
     })))
 }
 
@@ -281,8 +358,8 @@ async fn post_radio_tune(
     State(state): State<DaemonState>,
     Json(req): Json<TuneApiRequest>,
 ) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
-    let mut g = state.inner.write().await;
-    let mut next_cfg = g.config.clone();
+    let mut state_guard = state.inner.write().await;
+    let mut next_cfg = state_guard.config.clone();
     if let Some(hz) = req.freq_hz {
         if !hz.is_finite() || hz < 500.0 {
             return Err((
@@ -323,46 +400,46 @@ async fn post_radio_tune(
         next_cfg.radio.squelch_db = sq;
     }
 
-    apply_config_update(&mut g, next_cfg, None).map_err(|err| {
+    apply_config_update(&mut state_guard, next_cfg, None).map_err(|err| {
         (
             StatusCode::BAD_REQUEST,
             Json(json!({ "ok": false, "error": err })),
         )
     })?;
-    g.latest_frame.center_hz = g.config.radio.center_hz;
-    g.latest_frame.bandwidth_hz = g.config.radio.bandwidth_hz;
-    g.latest_frame.sample_rate_hz = g.config.radio.sample_rate_hz;
-    g.latest_frame.mode = g.config.radio.mode;
+    state_guard.latest_frame.center_hz = state_guard.config.radio.center_hz;
+    state_guard.latest_frame.bandwidth_hz = state_guard.config.radio.bandwidth_hz;
+    state_guard.latest_frame.sample_rate_hz = state_guard.config.radio.sample_rate_hz;
+    state_guard.latest_frame.mode = state_guard.config.radio.mode;
 
     Ok(Json(json!({
         "ok": true,
-        "radio": g.config.radio,
-        "config": g.config,
-        "raw_yaml": g.config_yaml,
+        "radio": state_guard.config.radio,
+        "config": state_guard.config,
+        "raw_yaml": state_guard.config_yaml,
     })))
 }
 
 async fn get_tasks(State(state): State<DaemonState>) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
-    let g = state.inner.read().await;
-    let sdr = g.data.profile_by_id(&g.config.radio.active_sdr).ok_or_else(|| {
+    let state_guard = state.inner.read().await;
+    let sdr = state_guard.data.profile_by_id(&state_guard.config.radio.active_sdr).ok_or_else(|| {
         (
             StatusCode::BAD_REQUEST,
-            Json(json!({ "ok": false, "error": format!("unknown SDR '{}'", g.config.radio.active_sdr) })),
+            Json(json!({ "ok": false, "error": format!("unknown SDR '{}'", state_guard.config.radio.active_sdr) })),
         )
     })?;
-    let ant = g.data.profile_by_id(&g.config.radio.active_antenna).ok_or_else(|| {
+    let ant = state_guard.data.profile_by_id(&state_guard.config.radio.active_antenna).ok_or_else(|| {
         (
             StatusCode::BAD_REQUEST,
-            Json(json!({ "ok": false, "error": format!("unknown antenna '{}'", g.config.radio.active_antenna) })),
+            Json(json!({ "ok": false, "error": format!("unknown antenna '{}'", state_guard.config.radio.active_antenna) })),
         )
     })?;
-    let flt = g
+    let flt = state_guard
         .config
         .radio
         .active_filter
         .as_deref()
-        .and_then(|id| g.data.profile_by_id(id));
-    let scored = score_tasks(&g.data.tasks, sdr, ant, flt, g.config.radio.dummy_load_engaged);
+        .and_then(|id| state_guard.data.profile_by_id(id));
+    let scored = score_tasks(&state_guard.data.tasks, sdr, ant, flt, state_guard.config.radio.dummy_load_engaged);
     Ok(Json(json!({ "tasks": scored })))
 }
 
@@ -383,8 +460,8 @@ async fn post_task_activate(
     State(state): State<DaemonState>,
     AxumPath(id): AxumPath<String>,
 ) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
-    let mut g = state.inner.write().await;
-    let task = g.data.task_by_id(&id).cloned().ok_or_else(|| {
+    let mut state_guard = state.inner.write().await;
+    let task = state_guard.data.task_by_id(&id).cloned().ok_or_else(|| {
         (
             StatusCode::NOT_FOUND,
             Json(json!({ "ok": false, "error": format!("task '{}' not found", id) })),
@@ -392,49 +469,49 @@ async fn post_task_activate(
     })?;
 
     let target_scen_id = scenario_id_for_task(&task.id);
-    if g.sim_hal.engine().scenario().id != target_scen_id {
-        if let Some(scen) = g.data.scenario_by_id(target_scen_id).cloned() {
-            g.sim_hal.engine_mut().set_scenario(scen);
+    if state_guard.sim_hal.engine().scenario().id != target_scen_id {
+        if let Some(scen) = state_guard.data.scenario_by_id(target_scen_id).cloned() {
+            state_guard.sim_hal.engine_mut().set_scenario(scen);
         }
     }
 
-    let mut next_cfg = g.config.clone();
+    let mut next_cfg = state_guard.config.clone();
     next_cfg.radio.center_hz = task.center_hz;
     next_cfg.radio.bandwidth_hz = task.bandwidth_hz;
     next_cfg.radio.mode = parse_radio_mode(&task.mode);
     next_cfg.radio.active_filter = task.recommended_filter.clone();
-    let next_yaml = to_yaml(&next_cfg).map_err(|e| {
+    let next_yaml = to_yaml(&next_cfg).map_err(|err| {
         (
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(json!({ "ok": false, "error": e.to_string() })),
+            Json(json!({ "ok": false, "error": err.to_string() })),
         )
     })?;
-    apply_config_update(&mut g, next_cfg, Some(next_yaml)).map_err(|e| {
+    apply_config_update(&mut state_guard, next_cfg, Some(next_yaml)).map_err(|err| {
         (
             StatusCode::BAD_REQUEST,
-            Json(json!({ "ok": false, "error": e })),
+            Json(json!({ "ok": false, "error": err })),
         )
     })?;
-    g.active_task_id = Some(task.id.clone());
+    state_guard.active_task_id = Some(task.id.clone());
 
-    let sdr = g.data.profile_by_id(&g.config.radio.active_sdr).ok_or_else(|| {
+    let sdr = state_guard.data.profile_by_id(&state_guard.config.radio.active_sdr).ok_or_else(|| {
         (
             StatusCode::BAD_REQUEST,
-            Json(json!({ "ok": false, "error": format!("unknown SDR '{}'", g.config.radio.active_sdr) })),
+            Json(json!({ "ok": false, "error": format!("unknown SDR '{}'", state_guard.config.radio.active_sdr) })),
         )
     })?;
-    let ant = g.data.profile_by_id(&g.config.radio.active_antenna).ok_or_else(|| {
+    let ant = state_guard.data.profile_by_id(&state_guard.config.radio.active_antenna).ok_or_else(|| {
         (
             StatusCode::BAD_REQUEST,
-            Json(json!({ "ok": false, "error": format!("unknown antenna '{}'", g.config.radio.active_antenna) })),
+            Json(json!({ "ok": false, "error": format!("unknown antenna '{}'", state_guard.config.radio.active_antenna) })),
         )
     })?;
-    let flt = g
+    let flt = state_guard
         .config
         .radio
         .active_filter
         .as_deref()
-        .and_then(|fid| g.data.profile_by_id(fid));
+        .and_then(|fid| state_guard.data.profile_by_id(fid));
 
     let plan = plan_signal_chain(&SignalChainRequest {
         freq_hz: task.center_hz,
@@ -445,7 +522,7 @@ async fn post_task_activate(
         } else {
             0.01
         },
-        dummy_load_engaged: g.config.radio.dummy_load_engaged,
+        dummy_load_engaged: state_guard.config.radio.dummy_load_engaged,
         sdr,
         antenna: ant,
         amplifier: None,
@@ -457,33 +534,33 @@ async fn post_task_activate(
         "ok": true,
         "task": task,
         "plan": plan,
-        "config": g.config,
+        "config": state_guard.config,
     })))
 }
 
 async fn get_profiles(State(state): State<DaemonState>) -> Json<Value> {
-    let g = state.inner.read().await;
-    Json(json!({ "profiles": g.data.profiles }))
+    let state_guard = state.inner.read().await;
+    Json(json!({ "profiles": state_guard.data.profiles }))
 }
 
 async fn post_plan(
     State(state): State<DaemonState>,
     Json(req): Json<PlanApiRequest>,
 ) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
-    let g = state.inner.read().await;
-    let sdr_id = req.sdr_id.as_deref().unwrap_or(&g.config.radio.active_sdr);
+    let state_guard = state.inner.read().await;
+    let sdr_id = req.sdr_id.as_deref().unwrap_or(&state_guard.config.radio.active_sdr);
     let ant_id = req
         .antenna_id
         .as_deref()
-        .unwrap_or(&g.config.radio.active_antenna);
+        .unwrap_or(&state_guard.config.radio.active_antenna);
 
-    let sdr = g.data.profile_by_id(sdr_id).ok_or_else(|| {
+    let sdr = state_guard.data.profile_by_id(sdr_id).ok_or_else(|| {
         (
             StatusCode::BAD_REQUEST,
             Json(json!({ "ok": false, "error": format!("unknown SDR '{}'", sdr_id) })),
         )
     })?;
-    let ant = g.data.profile_by_id(ant_id).ok_or_else(|| {
+    let ant = state_guard.data.profile_by_id(ant_id).ok_or_else(|| {
         (
             StatusCode::BAD_REQUEST,
             Json(json!({ "ok": false, "error": format!("unknown antenna '{}'", ant_id) })),
@@ -493,17 +570,17 @@ async fn post_plan(
     let amp = req
         .amplifier_id
         .as_deref()
-        .or(g.config.radio.active_amplifier.as_deref())
-        .and_then(|id| g.data.profile_by_id(id));
+        .or(state_guard.config.radio.active_amplifier.as_deref())
+        .and_then(|id| state_guard.data.profile_by_id(id));
     let flt = req
         .filter_id
         .as_deref()
-        .or(g.config.radio.active_filter.as_deref())
-        .and_then(|id| g.data.profile_by_id(id));
+        .or(state_guard.config.radio.active_filter.as_deref())
+        .and_then(|id| state_guard.data.profile_by_id(id));
     let lna = req
         .lna_id
         .as_deref()
-        .and_then(|id| g.data.profile_by_id(id));
+        .and_then(|id| state_guard.data.profile_by_id(id));
 
     let plan = plan_signal_chain(&SignalChainRequest {
         freq_hz: req.freq_hz,
@@ -512,7 +589,7 @@ async fn post_plan(
         desired_tx_power_w: req.desired_tx_power_w,
         dummy_load_engaged: req
             .dummy_load_engaged
-            .unwrap_or(g.config.radio.dummy_load_engaged),
+            .unwrap_or(state_guard.config.radio.dummy_load_engaged),
         sdr,
         antenna: ant,
         amplifier: amp,
@@ -545,8 +622,8 @@ fn build_tx_request(
         .station_identifier
         .as_deref()
         .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .map(|s| s.to_string())
+        .filter(|raw_id| !raw_id.is_empty())
+        .map(|raw_id| raw_id.to_string())
         .unwrap_or_else(|| cfg.station_identifier.clone());
 
     TransmitRequest {
@@ -580,27 +657,27 @@ async fn post_transmit_preflight(
     State(state): State<DaemonState>,
     Json(req): Json<TransmitApiRequest>,
 ) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
-    let g = state.inner.read().await;
-    let tx_req = build_tx_request(&req, &g, true);
-    let sdr = g.data.profile_by_id(&g.config.radio.active_sdr).ok_or_else(|| {
+    let state_guard = state.inner.read().await;
+    let tx_req = build_tx_request(&req, &state_guard, true);
+    let sdr = state_guard.data.profile_by_id(&state_guard.config.radio.active_sdr).ok_or_else(|| {
         (
             StatusCode::BAD_REQUEST,
-            Json(json!({ "ok": false, "error": format!("unknown active_sdr '{}'", g.config.radio.active_sdr) })),
+            Json(json!({ "ok": false, "error": format!("unknown active_sdr '{}'", state_guard.config.radio.active_sdr) })),
         )
     })?;
-    let amp = g
+    let amp = state_guard
         .config
         .radio
         .active_amplifier
         .as_deref()
-        .and_then(|id| g.data.profile_by_id(id));
-    let flt = g
+        .and_then(|id| state_guard.data.profile_by_id(id));
+    let flt = state_guard
         .config
         .radio
         .active_filter
         .as_deref()
-        .and_then(|id| g.data.profile_by_id(id));
-    let verdict = g.transmit.preflight(&tx_req, sdr, amp, flt);
+        .and_then(|id| state_guard.data.profile_by_id(id));
+    let verdict = state_guard.transmit.preflight(&tx_req, sdr, amp, flt);
     Ok(Json(json!(verdict)))
 }
 
@@ -608,43 +685,44 @@ async fn post_transmit_key(
     State(state): State<DaemonState>,
     Json(req): Json<TransmitApiRequest>,
 ) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
-    let mut g = state.inner.write().await;
-    let tx_req = build_tx_request(&req, &g, false);
-    let sdr = g
+    let mut state_guard = state.inner.write().await;
+    let tx_req = build_tx_request(&req, &state_guard, false);
+    let sdr = state_guard
         .data
-        .profile_by_id(&g.config.radio.active_sdr)
+        .profile_by_id(&state_guard.config.radio.active_sdr)
         .cloned()
         .ok_or_else(|| {
             (
                 StatusCode::BAD_REQUEST,
-                Json(json!({ "ok": false, "error": format!("unknown active_sdr '{}'", g.config.radio.active_sdr) })),
+                Json(json!({ "ok": false, "error": format!("unknown active_sdr '{}'", state_guard.config.radio.active_sdr) })),
             )
         })?;
-    let amp = g
+    let amp = state_guard
         .config
         .radio
         .active_amplifier
         .as_deref()
-        .and_then(|id| g.data.profile_by_id(id))
+        .and_then(|id| state_guard.data.profile_by_id(id))
         .cloned();
-    let flt = g
+    let flt = state_guard
         .config
         .radio
         .active_filter
         .as_deref()
-        .and_then(|id| g.data.profile_by_id(id))
+        .and_then(|id| state_guard.data.profile_by_id(id))
         .cloned();
 
-    let safety_in = build_safety_inputs(&g);
+    let safety_in = build_safety_inputs(&state_guard);
     let verdict =
-        g.transmit
+        state_guard
+            .transmit
             .evaluate_and_key(&tx_req, &sdr, amp.as_ref(), flt.as_ref(), &safety_in);
 
     if verdict.tx_active {
-        let lpf_engaged = flt.as_ref().map(|f| f.can_tx.unwrap_or(false)).unwrap_or(false);
-        let lpf_cutoff = flt.as_ref().map(|f| f.max_hz);
-        g.sim_hal.set_tx_active(true).ok();
-        g.sim_hal.engine_mut().set_virtual_tx(Some(VirtualTxEmission {
+        let lpf_engaged = flt.as_ref().map(|flt_prof| flt_prof.can_tx.unwrap_or(false)).unwrap_or(false);
+        let lpf_cutoff = flt.as_ref().map(|flt_prof| flt_prof.max_hz);
+        state_guard.sim_hal.set_tx_active(true).ok();
+        state_guard.sim_hal.engine_mut().set_virtual_tx(Some(VirtualTxEmission {
             freq_hz: tx_req.center_hz,
             power_w: tx_req.desired_power_w,
             mode: tx_req.mode,
@@ -653,43 +731,43 @@ async fn post_transmit_key(
             active: true,
         }));
     } else {
-        g.unkey_active_hal();
+        state_guard.unkey_active_hal();
     }
 
     Ok(Json(json!(verdict)))
 }
 
 async fn post_transmit_unkey(State(state): State<DaemonState>) -> Json<Value> {
-    let mut g = state.inner.write().await;
-    let safety_in = build_safety_inputs(&g);
-    let out = g.transmit.unkey(&safety_in);
-    g.unkey_active_hal();
+    let mut state_guard = state.inner.write().await;
+    let safety_in = build_safety_inputs(&state_guard);
+    let out = state_guard.transmit.unkey(&safety_in);
+    state_guard.unkey_active_hal();
     Json(json!({
         "ok": true,
         "tx_active": false,
-        "safety_state": g.transmit.safety_state(),
+        "safety_state": state_guard.transmit.safety_state(),
         "safety_outputs": out,
     }))
 }
 
 async fn get_transmit_log(State(state): State<DaemonState>) -> Json<Value> {
-    let g = state.inner.read().await;
-    Json(json!({ "entries": g.transmit.audit_log() }))
+    let state_guard = state.inner.read().await;
+    Json(json!({ "entries": state_guard.transmit.audit_log() }))
 }
 
 async fn get_safety_state(State(state): State<DaemonState>) -> Json<Value> {
-    let g = state.inner.read().await;
-    let safety_in = build_safety_inputs(&g);
-    let out = g
+    let state_guard = state.inner.read().await;
+    let safety_in = build_safety_inputs(&state_guard);
+    let out = state_guard
         .transmit
         .safety_controller()
         .evaluate_with_halted_firmware(&safety_in);
     Json(json!({
-        "state": g.transmit.safety_state(),
+        "state": state_guard.transmit.safety_state(),
         "outputs": out,
-        "thresholds": g.transmit.safety_controller().thresholds(),
-        "arm_switch_on": g.arm_switch_on,
-        "faults": g.sim_hal.engine().faults(),
+        "thresholds": state_guard.transmit.safety_controller().thresholds(),
+        "arm_switch_on": state_guard.arm_switch_on,
+        "faults": state_guard.sim_hal.engine().faults(),
     }))
 }
 
@@ -697,17 +775,17 @@ async fn post_safety_arm(
     State(state): State<DaemonState>,
     Json(req): Json<SafetyArmRequest>,
 ) -> Json<Value> {
-    let mut g = state.inner.write().await;
-    g.arm_switch_on = req.armed.unwrap_or(!g.arm_switch_on);
-    let safety_in = build_safety_inputs(&g);
-    let out = g.transmit.step_safety(&safety_in);
-    if !g.arm_switch_on || !g.transmit.is_tx_active() {
-        g.unkey_active_hal();
+    let mut state_guard = state.inner.write().await;
+    state_guard.arm_switch_on = req.armed.unwrap_or(!state_guard.arm_switch_on);
+    let safety_in = build_safety_inputs(&state_guard);
+    let out = state_guard.transmit.step_safety(&safety_in);
+    if !state_guard.arm_switch_on || !state_guard.transmit.is_tx_active() {
+        state_guard.unkey_active_hal();
     }
     Json(json!({
         "ok": true,
-        "arm_switch_on": g.arm_switch_on,
-        "state": g.transmit.safety_state(),
+        "arm_switch_on": state_guard.arm_switch_on,
+        "state": state_guard.transmit.safety_state(),
         "outputs": out,
     }))
 }
@@ -716,29 +794,29 @@ async fn post_safety_reset(
     State(state): State<DaemonState>,
     Json(req): Json<SafetyResetRequest>,
 ) -> Json<Value> {
-    let mut g = state.inner.write().await;
+    let mut state_guard = state.inner.write().await;
     if req.clear_sim_faults {
-        let mut f = g.sim_hal.engine().faults().clone();
-        f.swr_spike = false;
-        f.interlock_open = false;
-        f.heartbeat_loss = false;
-        f.thermal_throttle = false;
-        f.low_battery = false;
-        g.sim_hal.engine_mut().set_faults(f);
+        let mut faults_cfg = state_guard.sim_hal.engine().faults().clone();
+        faults_cfg.swr_spike = false;
+        faults_cfg.interlock_open = false;
+        faults_cfg.heartbeat_loss = false;
+        faults_cfg.thermal_throttle = false;
+        faults_cfg.low_battery = false;
+        state_guard.sim_hal.engine_mut().set_faults(faults_cfg);
     }
-    g.arm_switch_on = false;
-    g.unkey_active_hal();
+    state_guard.arm_switch_on = false;
+    state_guard.unkey_active_hal();
 
-    let safety_in = build_safety_inputs(&g);
-    let out = g.transmit.reset_safety_fault(&safety_in);
+    let safety_in = build_safety_inputs(&state_guard);
+    let out = state_guard.transmit.reset_safety_fault(&safety_in);
     let cleared = !matches!(
-        g.transmit.safety_state(),
+        state_guard.transmit.safety_state(),
         our_safety::SafetyState::LatchedFault(_)
     );
     Json(json!({
         "ok": true,
         "reset_cleared": cleared,
-        "state": g.transmit.safety_state(),
+        "state": state_guard.transmit.safety_state(),
         "outputs": out,
     }))
 }
@@ -754,5 +832,25 @@ fn parse_radio_mode(mode: &str) -> RadioMode {
         "FT8" => RadioMode::FT8,
         "APRS" => RadioMode::APRS,
         _ => RadioMode::NFM,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{is_allowed_loopback_origin, is_allowed_ws_origin};
+
+    #[test]
+    fn allows_loopback_and_matching_lan_ws_origins() {
+        assert!(is_allowed_loopback_origin("http://127.0.0.1:8080"));
+        assert!(is_allowed_loopback_origin("http://localhost:5173"));
+        assert!(!is_allowed_loopback_origin("https://example.com"));
+
+        let lan_host = format!("{}.{}.{}.{}:8080", 192, 168, 1, 42);
+        let lan_origin = format!("http://{}", lan_host);
+        let alt_origin = format!("http://{}.{}.{}.{}:8080", 10, 0, 0, 18);
+        assert!(is_allowed_ws_origin(&lan_origin, Some(&lan_host)));
+        assert!(is_allowed_ws_origin("http://our-field.local:8080", Some("our-field.local:8080")));
+        assert!(!is_allowed_ws_origin("https://evil.example", Some(&lan_host)));
+        assert!(!is_allowed_ws_origin(&alt_origin, Some(&lan_host)));
     }
 }

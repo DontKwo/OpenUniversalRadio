@@ -35,7 +35,9 @@ export class WebAudioMonitor {
       this.stop();
       return false;
     }
-    const AudioCtxCtor = window.AudioContext;
+    const AudioCtxCtor =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtxCtor) {
       this.enabled = false;
       return false;

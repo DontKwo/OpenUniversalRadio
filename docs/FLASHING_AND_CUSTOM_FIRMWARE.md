@@ -20,10 +20,15 @@ Open Universal Radio makes re-flashing built-in variants and writing your own cu
 | `lite-mcu` | ESP32-S3 / RP2040 | Class 3 handheld firmware (`OurAppFramework`) |
 | `safety-controller` | RP2040 Pico | Hardware P1-P4 amplifier interlock & analog SWR controller |
 
+Pick your flashing method below (every target enforces SHA-256 verification and automatic A/B rollback where supported):
+
+<details>
+<summary>Click to view Step-by-Step Flashing Methods (Web UI, RP2040 .uf2, Pi tryboot, PlatformIO)</summary>
+
 ### Method A: Web UI Reflasher & Dry-Run Check
 1. Open **Settings -> Firmware Manager** in the Open Universal Radio UI.
 2. Select your target device (`Pi 4`, `N100`, `ESP32-S3`, `RP2040 Safety Controller`) and firmware variant.
-3. Click **Verify & Flash** (Chrome/Edge WebSerial manifest preview or SHA-256 dry-run rollback verification). Both ESP32-S3 dual OTA slots (`ota_0`/`ota_1`) and Raspberry Pi `tryboot` partitions automatically roll back if a new image fails its boot self-check.
+3. Click **Dry-Run Flash** to run SHA-256 verification and inspect the A/B slot transition before applying to hardware.
 
 ### Method B: RP2040 Drag-and-Drop (`.uf2`)
 1. Hold the white **BOOTSEL** button on the RP2040 Pico while plugging USB into your computer.
@@ -34,15 +39,29 @@ Open Universal Radio makes re-flashing built-in variants and writing your own cu
 Use [pi_ab_image.sh](../firmware/os-image/pi_ab_image.sh) (`--dry-run` inspects partition table safely) or [n100_image.sh](../firmware/os-image/n100_image.sh) to build A/B rollback disk images. On Raspberry Pi, slot B becomes permanent only after `our-daemon --self-test` exits cleanly; otherwise power-cycling restores slot A.
 
 ### Method D: Flashing `OUR-Pocket` (`ESP32-S3` / `RP2040`) via PlatformIO
-The C++20 `OurAppFramework` compiles natively on your PC (`sim_host`) out of the box. [platformio.ini](../firmware/lite-mcu/platformio.ini) configures `qio_opi` memory for ESP32-S3-N16R8; add your board peripheral driver libraries (`PU2CLR SI4735`, `Etherkit Si5351`, `RadioLib`, `TFT_eSPI`), plug in USB-C, and run `pio run -e esp32s3_ab_ota -t upload`.
+[platformio.ini](../firmware/lite-mcu/platformio.ini) configures `qio_opi` memory for ESP32-S3-N16R8; add your board peripheral driver libraries (`PU2CLR SI4735`, `Etherkit Si5351`, `RadioLib`, `TFT_eSPI`), plug in USB-C, and run `pio run -e esp32s3_ab_ota -t upload`.
+
+</details>
 
 ---
 
-## Part 2: Build Your Own Custom Firmware in 5 Minutes
+## Part 2: Build Your Own Custom Firmware
+
+Extend `OUR-Pocket` apps (C++20), Safety Controller interlock hooks (`no_std` Rust), WebAssembly DSP decoders, or zero-code YAML Interface Packs while keeping hardware safety bounds locked in.
+
+| Extension Target | Language / Format | Template Scaffold Flag | Host Verification |
+| :--- | :--- | :--- | :--- |
+| **Handheld App (`OurAppFramework`)** | C++20 single header | `--kind mcu-app` | `sim_host/test_firmware.cpp` |
+| **Safety Controller Hook (`SafetyHook`)** | Rust `no_std` | Edit [safety-controller/src/lib.rs](../firmware/safety-controller/src/lib.rs) | `cargo test` |
+| **WASM DSP Plugin** | Rust `wasm32` | `--kind wasm-dsp` | `cargo build --target wasm32-unknown-unknown` |
+| **UI Interface Pack** | YAML | `--kind interface-pack` | [profile_validator.py](../software/workbench/profile_validator.py) |
+
+<details>
+<summary>Click to view Custom Firmware Code Templates & Scaffold Commands</summary>
 
 ### 1. Custom Handheld App (1-File C++20 SDK)
 
-Every `OUR-Pocket` app implements `our_fw::OurApp` from [our_fw_sdk.hpp](../firmware/lite-mcu/include/our_fw_sdk.hpp) and registers itself with a single macro:
+Every `OUR-Pocket` app implements `our_fw::OurApp` from [our_fw_sdk.hpp](../firmware/lite-mcu/include/our_fw_sdk.hpp) and registers itself with `REGISTER_OUR_APP(...)`:
 
 ```cpp
 #include "our_fw_sdk.hpp"
@@ -69,41 +88,31 @@ public:
 REGISTER_OUR_APP(MyBeaconApp)
 ```
 
-Scaffold a new app instantly using [our_fw_new.py](../firmware/sdk-templates/our_fw_new.py):
+Scaffold a new app using [our_fw_new.py](../firmware/sdk-templates/our_fw_new.py) (replace `<python_exe>` with your Python 3.12 path):
 
 ```bash
 uv run --no-project --python "<python_exe>" python firmware/sdk-templates/our_fw_new.py --kind mcu-app --name my_scanner --out firmware/lite-mcu/apps
 ```
 
-Hardware drivers enforce physical safety automatically: calling `bus.si5351.enable_tx_output(freq_hz)` is refused unless `bus.si5351.set_lpf_engaged(band_mhz)` has been verified for that band. Test your custom app locally in the native C++20 PC simulator (`firmware/lite-mcu/sim_host/test_firmware.cpp`) before flashing to hardware.
+Calling `bus.si5351.enable_tx_output(freq_hz)` automatically refuses unverified output unless `bus.si5351.set_lpf_engaged(band_mhz)` has been verified for that band. Test locally in `firmware/lite-mcu/sim_host/test_firmware.cpp` before flashing hardware.
 
 ### 2. Custom Safety Controller Hook (Rust `no_std`)
 
-To customize auxiliary checks or fault relays on the P1-P4 Safety Controller without touching the immutable safety watchdog core, implement `SafetyHook` in [firmware/safety-controller/src/lib.rs](../firmware/safety-controller/src/lib.rs):
-- `on_boot()`: configure custom GPIO defaults on startup.
-- `pre_key_check(inputs, state)`: enforce additional user preconditions before keying permits RF.
-- `on_fault(reason)`: trigger auxiliary buzzer or remote dry contact on latch.
-- `on_tick(state, outputs)`: inspect or mirror final safety state per tick.
-
-The underlying `our-safety` finite state machine remains unmodified and continues enforcing the physical interlock loop and `< 1 ms` SWR cutoff.
+Implement `SafetyHook` in [firmware/safety-controller/src/lib.rs](../firmware/safety-controller/src/lib.rs) (`on_boot`, `pre_key_check`, `on_fault`, `on_tick`) without unlocking the core finite state machine enforcing interlock continuity and `< 1 ms` SWR cutoff.
 
 ### 3. Custom WASM DSP Plugin (Rust)
-
-Create a zero-dependency WebAssembly signal decoder or spectrum plugin using [our_fw_new.py](../firmware/sdk-templates/our_fw_new.py):
 
 ```bash
 uv run --no-project --python "<python_exe>" python firmware/sdk-templates/our_fw_new.py --kind wasm-dsp --name my_decoder --out generated
 ```
 
-1. Edit `generated/my_decoder/src/lib.rs` implementing `our_dsp_init(sample_rate_hz)` and `our_dsp_process_iq(...)`.
-2. Build with `cargo build --target wasm32-unknown-unknown --release`.
-3. Preview and verify your plugin workflow inside **Settings -> AI Workbench** or read the full recipe in [Customization Guide](CUSTOMIZATION_GUIDE.md).
+Edit `generated/my_decoder/src/lib.rs` (`our_dsp_init`, `our_dsp_process_iq`), compile with `cargo build --target wasm32-unknown-unknown --release`, and test in **Settings -> AI Workbench** or [Customization Guide](CUSTOMIZATION_GUIDE.md).
 
 ### 4. Custom UI Interface Pack (Zero Code)
 
-Customize colors, fonts, screen layouts, and home tiles using `--kind interface-pack`:
-1. Edit the generated YAML manifest matching [interface_pack.schema.json](../contracts/schemas/interface_pack.schema.json).
-2. Drop it into `data/packs/` and validate with `python -m software.workbench.profile_validator --all data` ([profile_validator.py](../software/workbench/profile_validator.py)). Declared permissions (`receive`, `audio`, `transmit_request`) are audited before activation, and the top Safety Strip remains locked and visible in all packs.
+Generate an interface pack matching [interface_pack.schema.json](../contracts/schemas/interface_pack.schema.json), place it in `data/packs/`, and validate with `python -m software.workbench.profile_validator --all data` ([profile_validator.py](../software/workbench/profile_validator.py)). Declared permissions are reviewed before activation, and the top Safety Strip stays visible across all packs.
+
+</details>
 
 ---
 

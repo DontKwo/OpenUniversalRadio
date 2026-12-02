@@ -134,7 +134,19 @@ export const squelchDb = writable<number>(-85);
 export const showSelfTestModal = writable<boolean>(false);
 export const showGodModeDrawer = writable<boolean>(false);
 export const showWhyDrawer = writable<boolean>(false);
+export const showQuickPalette = writable<boolean>(false);
+export const showVfoKeypad = writable<boolean>(false);
+export const showControlsModal = writable<boolean>(false);
 export const whyDrawerTab = writable<'glossary' | 'tiers'>('glossary');
+
+export type InputDeviceKind = 'pointer' | 'touch' | 'keyboard' | 'gamepad';
+export const activeInputKind = writable<InputDeviceKind>('pointer');
+export const connectedGamepads = writable<string[]>([]);
+export const lastInputSummary = writable<string>('Mouse & Keyboard ready');
+export const companionLanIps = writable<string[]>([]);
+export const wakeLockActive = writable<boolean>(false);
+export const peakHoldEnabled = writable<boolean>(false);
+export const bookmarkScanActive = writable<boolean>(false);
 
 export const daemonStatus = writable<DaemonStatus>(DEFAULT_STATUS);
 export const systemConfig = writable<SystemConfig | null>(null);
@@ -341,6 +353,7 @@ export async function refreshAllDaemonData(): Promise<void> {
       packsRes,
       fwRes,
       recRes,
+      healthRes,
     ] = await Promise.allSettled([
       apiClient.getConfig(),
       apiClient.getTasks(),
@@ -350,6 +363,7 @@ export async function refreshAllDaemonData(): Promise<void> {
       apiClient.getPacks(),
       apiClient.getFirmwareCatalog(),
       apiClient.getRecordings(),
+      apiClient.health(),
     ]);
 
     if (cfgRes.status === 'fulfilled') {
@@ -401,6 +415,9 @@ export async function refreshAllDaemonData(): Promise<void> {
     }
     if (recRes.status === 'fulfilled') {
       recordingsList.set(recRes.value);
+    }
+    if (healthRes.status === 'fulfilled' && Array.isArray(healthRes.value.lan_ips)) {
+      companionLanIps.set(healthRes.value.lan_ips);
     }
   } catch (err: unknown) {
     connectionState.set('offline');
@@ -479,4 +496,36 @@ export async function tuneRadio(
   } catch (err: unknown) {
     pushToast('warn', toFriendlyError(err));
   }
+}
+
+export function parseQuickFrequencyHz(rawInput: string): number | null {
+  const cleaned = rawInput.trim().toLowerCase().replace(/,/g, '');
+  const match = cleaned.match(/^([0-9]+(?:\.[0-9]+)?)\s*(ghz|g|mhz|m|khz|k|hz|h)?$/);
+  if (!match) {
+    return null;
+  }
+  const num = Number(match[1]);
+  if (!Number.isFinite(num) || num <= 0) {
+    return null;
+  }
+  const unit = match[2] ?? '';
+  if (unit === 'ghz' || unit === 'g') {
+    return Math.round(num * 1_000_000_000);
+  }
+  if (unit === 'mhz' || unit === 'm') {
+    return Math.round(num * 1_000_000);
+  }
+  if (unit === 'khz' || unit === 'k') {
+    return Math.round(num * 1_000);
+  }
+  if (unit === 'hz' || unit === 'h') {
+    return Math.round(num);
+  }
+  if (num < 5_000) {
+    return Math.round(num * 1_000_000);
+  }
+  if (num < 500_000) {
+    return Math.round(num * 1_000);
+  }
+  return Math.round(num);
 }

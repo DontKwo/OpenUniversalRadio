@@ -16,8 +16,13 @@ pub async fn ws_stream_handler(
     State(state): State<DaemonState>,
     mut req: Request<Body>,
 ) -> Response {
+    let host_hdr = req
+        .headers()
+        .get(header::HOST)
+        .and_then(|v| v.to_str().ok())
+        .map(|s| s.to_string());
     if let Some(origin) = req.headers().get(header::ORIGIN).and_then(|v| v.to_str().ok()) {
-        if !crate::routes::is_allowed_loopback_origin(origin) {
+        if !crate::routes::is_allowed_ws_origin(origin, host_hdr.as_deref()) {
             return (StatusCode::FORBIDDEN, "Forbidden WebSocket origin").into_response();
         }
     }

@@ -1,14 +1,18 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
+  import ControlsHubModal from './components/ControlsHubModal.svelte';
   import GodModeDrawer from './components/GodModeDrawer.svelte';
   import PortableBezelFrame from './components/PortableBezelFrame.svelte';
+  import QuickTuneModal from './components/QuickTuneModal.svelte';
   import SafetyStrip from './components/SafetyStrip.svelte';
   import SelfTestModal from './components/SelfTestModal.svelte';
   import SvgIcon from './components/SvgIcon.svelte';
   import TopBar from './components/TopBar.svelte';
+  import VfoKeypadModal from './components/VfoKeypadModal.svelte';
   import ViewRouter from './components/ViewRouter.svelte';
   import WhyDrawer from './components/WhyDrawer.svelte';
   import { dismissToast, toastQueue } from './lib/errors';
+  import { installInputController } from './lib/inputController';
   import {
     activeComplexity,
     activeSkin,
@@ -21,7 +25,7 @@
     startLiveStream,
     stopLiveStream,
   } from './lib/stores';
-  import { UI_STRINGS } from './lib/strings';
+  import { UI_STRINGS, TOOLTIPS } from './lib/strings';
   import type { ViewId } from './lib/types';
 
   interface NavItem {
@@ -68,6 +72,7 @@
   );
 
   let showMobileMore = false;
+  let cleanupInputs: (() => void) | null = null;
 
   $: visibleNav = NAV_ITEMS.filter(
     (item) => $activeComplexity !== 'beginner' || item.id !== 'engineering',
@@ -81,11 +86,14 @@
 
   onMount(() => {
     applyThemeToDocument($activeTheme);
+    cleanupInputs = installInputController();
     void refreshAllDaemonData();
     startLiveStream();
   });
 
   onDestroy(() => {
+    cleanupInputs?.();
+    cleanupInputs = null;
     stopLiveStream();
   });
 </script>
@@ -113,7 +121,7 @@
         class="btn-primary"
         data-testid="app.retry_connect"
         aria-label="Retry connection to radio daemon"
-        title="Retry Connection"
+        title={TOOLTIPS.retryConnection}
         on:click={() => {
           void refreshAllDaemonData();
           startLiveStream();
@@ -143,7 +151,7 @@
             type="button"
             data-testid={`toast.dismiss_${toast.id}`}
             aria-label="Dismiss notification message"
-            title="Dismiss Message"
+            title={TOOLTIPS.dismissBanner}
             on:click={() => dismissToast(toast.id)}
           >
             {UI_STRINGS.dismissBanner}
@@ -197,7 +205,7 @@
                 type="button"
                 data-testid="mobile.more_close"
                 aria-label="Close workspace menu"
-                title="Close Menu"
+                title={TOOLTIPS.closeMenu}
                 on:click={() => (showMobileMore = false)}
               >
                 Close
@@ -243,7 +251,7 @@
             aria-expanded={showMobileMore}
             data-testid="mobile.nav_more"
             aria-label="Open more radio workspaces menu"
-            title="More Workspaces"
+            title={TOOLTIPS.moreWorkspaces}
             on:click={() => (showMobileMore = !showMobileMore)}
           >
             <SvgIcon name="settings" sizePx={16} />
@@ -257,4 +265,7 @@
   <SelfTestModal />
   <GodModeDrawer />
   <WhyDrawer />
+  <QuickTuneModal />
+  <VfoKeypadModal />
+  <ControlsHubModal />
 </div>

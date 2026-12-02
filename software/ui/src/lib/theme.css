@@ -700,7 +700,6 @@ th {
   align-items: center;
   justify-content: center;
   margin: 0 auto;
-  user-select: none;
   touch-action: none;
 }
 
@@ -754,7 +753,38 @@ th {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 0.25rem;
-  padding: 0.35rem;
+  padding: 0.35rem 0.35rem max(0.35rem, env(safe-area-inset-bottom));
+}
+
+.gap-xs {
+  gap: 0.2rem;
+}
+
+.smeter-panel {
+  gap: 0.25rem;
+  min-width: 210px;
+  flex: 1;
+}
+
+.keypad-modal {
+  max-width: 440px;
+}
+
+.keypad-readout {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.keypad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem;
+}
+
+.keypad-btn {
+  min-height: 52px;
+  font-size: 1.15rem;
+  font-weight: 700;
 }
 
 .mobile-nav-btn {
@@ -811,6 +841,7 @@ th {
   border-radius: 8px;
   background-color: var(--bg-primary);
   cursor: crosshair;
+  touch-action: pan-y;
 }
 
 .smeter-track {
@@ -887,6 +918,7 @@ th {
 
   .mobile-frame {
     max-width: 100%;
+    min-height: calc(100vh - 108px);
     min-height: calc(100dvh - 108px);
     border: none;
     border-radius: 0;

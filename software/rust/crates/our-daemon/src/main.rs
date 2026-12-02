@@ -174,6 +174,15 @@ async fn main() -> anyhow::Result<()> {
         "our-daemon listening on {} (API /api/v1, WS /ws/stream)",
         ui_url
     );
+    if local_addr.ip().is_unspecified() {
+        for lan_ip in our_daemon::routes::detect_lan_ipv4_addrs() {
+            tracing::info!(
+                "Companion Tablet / Phone / LAN URL: http://{}:{}",
+                lan_ip,
+                local_addr.port()
+            );
+        }
+    }
 
     if should_auto_open_browser(&args) && args.screenshot.is_none() {
         open_browser_url_platform(&ui_url);

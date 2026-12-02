@@ -18,7 +18,10 @@ Very easy. Both **OUR-Nano** ($65-$90, 15 minutes) and **OUR-Field** ($678-$1,04
 ## Can I use an SDR or computer I already own?
 Yes. Open Universal Radio supports existing RTL-SDRs, HackRF One, ADALM-Pluto, LimeSDR, BladeRF, Airspy, SDRplay, and amateur transceivers via Hamlib CAT control. You can also run the software on any existing laptop, Raspberry Pi, or mini-PC. Follow the [Custom Radio Builds Guide](builds/CUSTOM_BUILDS.md) to integrate your hardware.
 
-## How do I connect my real RTL-SDR, HackRF, Pluto, or amateur transceiver?
+## Can I use an old Android tablet, iPad, iPhone, or game controller?
+Yes. Run `our-daemon --host 0.0.0.0 --no-browser` on your computer or Raspberry Pi and open the printed LAN URL from Chrome on Android or Safari on iOS/iPadOS (**Add to Home Screen** installs fullscreen standalone mode). The UI works across touchscreens, mice, mini Bluetooth keyboards, D-pad arrows, rotary encoders, and USB/Bluetooth gamepads (`A/B/X/Y`, D-pad focus navigation, sticks tune VFO). See [Custom Radio Builds](builds/CUSTOM_BUILDS.md) and [Hardware Setup and Drivers](HARDWARE_SETUP_AND_DRIVERS.md).
+
+## Can I connect my real RTL-SDR, HackRF, Pluto, or amateur transceiver?
 Install OS USB drivers (`Zadig` WinUSB on Windows, Homebrew `librtlsdr`/`hamlib` on macOS, or `99-our-radios.rules` udev rules on Linux) and run `rtl_tcp` or `rigctld` alongside `our-daemon` following [Hardware Setup and Drivers](HARDWARE_SETUP_AND_DRIVERS.md).
 
 ## Can I 3D print all enclosures on a normal hobby printer?
