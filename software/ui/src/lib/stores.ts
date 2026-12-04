@@ -139,8 +139,8 @@ export const showVfoKeypad = writable<boolean>(false);
 export const showControlsModal = writable<boolean>(false);
 export const whyDrawerTab = writable<'glossary' | 'tiers'>('glossary');
 
-export type InputDeviceKind = 'pointer' | 'touch' | 'keyboard' | 'gamepad';
-export const activeInputKind = writable<InputDeviceKind>('pointer');
+export type PointerDeviceKind = 'pointer' | 'touch' | 'keyboard' | 'gamepad';
+export const activeInputKind = writable<PointerDeviceKind>('pointer');
 export const connectedGamepads = writable<string[]>([]);
 export const lastInputSummary = writable<string>('Mouse & Keyboard ready');
 export const companionLanIps = writable<string[]>([]);

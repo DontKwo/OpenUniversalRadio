@@ -115,7 +115,7 @@ def _resolve(page: Page, testid: str) -> tuple[str, Locator]:
         match = re.fullmatch(pattern, testid)
         if not match:
             continue
-        static_id, item = template.format(*match.groups()).split("|")
+        static_id, item = template.replace("{0}", match.group(1) if match.groups() else "").split("|")
         if static_id == "keypad.chip_btn":
             item = str(float(item.replace("_", ".")))
         base = page.locator(f'[data-testid="{static_id}"]')

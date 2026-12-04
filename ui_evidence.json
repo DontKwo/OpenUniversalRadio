@@ -1,7 +1,7 @@
 {
   "run_id": "playwright_e2e_real_daemon",
   "framework": "web",
-  "commit": "39289c3b353c332f597a5e491c368c9f07b73b96",
+  "commit": "bb4267b4281cef5ef591f081e8e624fb45e585c6",
   "interactions": [
     {
       "control_id": "app.skip_link",
@@ -2676,10 +2676,10 @@
       "control_id": "tx.preflight_btn",
       "input_kind": "mouse",
       "trusted": true,
-      "control_state": "disabled",
+      "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
       "sequence_number": 268,
-      "screen_state_id": "disabled",
+      "screen_state_id": "default",
       "source_hash": "ef8c364f292f1868"
     },
     {
@@ -2796,10 +2796,10 @@
       "control_id": "godmode.dummy_load_toggle",
       "input_kind": "mouse",
       "trusted": true,
-      "control_state": "disabled",
+      "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
       "sequence_number": 280,
-      "screen_state_id": "disabled",
+      "screen_state_id": "default",
       "source_hash": "40a19c152948b597"
     },
     {
@@ -2816,30 +2816,30 @@
       "control_id": "godmode.fault_heartbeat",
       "input_kind": "mouse",
       "trusted": true,
-      "control_state": "disabled",
+      "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
       "sequence_number": 282,
-      "screen_state_id": "disabled",
+      "screen_state_id": "default",
       "source_hash": "2db1b0039b44c955"
     },
     {
       "control_id": "godmode.fault_overtemp",
       "input_kind": "mouse",
       "trusted": true,
-      "control_state": "enabled",
+      "control_state": "disabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
       "sequence_number": 283,
-      "screen_state_id": "default",
+      "screen_state_id": "disabled",
       "source_hash": "f3e2aa1ac0d1d61b"
     },
     {
       "control_id": "godmode.fault_swr",
       "input_kind": "mouse",
       "trusted": true,
-      "control_state": "disabled",
+      "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
       "sequence_number": 284,
-      "screen_state_id": "disabled",
+      "screen_state_id": "default",
       "source_hash": "7db73714637991dc"
     },
     {

@@ -290,8 +290,7 @@ describe('Source hygiene and UI quality invariants', () => {
 
     for (const [filePath, content] of entries) {
       const normalizedPath = filePath.replace(/\\/g, '/');
-      const isThemeModule =
-        normalizedPath.endsWith('/theme.ts') || normalizedPath.endsWith('/theme.css');
+      const isThemeModule = normalizedPath.endsWith('/theme.ts') || normalizedPath.endsWith('/theme.css');
       const isTestFile = normalizedPath.includes('/__tests__/') || normalizedPath.endsWith('.test.ts');
 
       const forbiddenLogCall = `${'console'}.${'log'}(`;
