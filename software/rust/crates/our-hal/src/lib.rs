@@ -39,7 +39,7 @@ pub struct HalCapabilities {
     pub clock_ppm: f64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct HalTelemetry {
     pub center_hz: f64,
     pub sample_rate_hz: f64,
@@ -55,24 +55,100 @@ pub struct HalTelemetry {
     pub reflected_power_w: f32,
 }
 
+fn reject_tx_for_rx_only(active: bool) -> Result<(), HalError> {
+    if active {
+        return Err(HalError::TransmitUnsupported);
+    }
+    Ok(())
+}
+
+fn hal_info(id: String, backend: &str, label: String) -> HalDeviceInfo {
+    HalDeviceInfo {
+        id,
+        backend: backend.to_string(),
+        label,
+    }
+}
+
+fn hal_capabilities(
+    min_hz: f64,
+    max_hz: f64,
+    max_sample_rate_hz: f64,
+    can_tx: bool,
+    full_duplex: bool,
+    clock_ppm: f64,
+) -> HalCapabilities {
+    HalCapabilities {
+        min_hz,
+        max_hz,
+        max_sample_rate_hz,
+        can_tx,
+        full_duplex,
+        clock_ppm,
+    }
+}
+
+fn profile_hal_info(profile: &HardwareProfile, backend: &str) -> HalDeviceInfo {
+    hal_info(profile.id.clone(), backend, profile.name.clone())
+}
+
+fn profile_hal_capabilities(
+    profile: &HardwareProfile,
+    default_sample_rate_hz: f64,
+    default_can_tx: bool,
+    clock_ppm: f64,
+) -> HalCapabilities {
+    hal_capabilities(
+        profile.min_hz,
+        profile.max_hz,
+        profile.max_sample_rate_hz.unwrap_or(default_sample_rate_hz),
+        profile.can_tx.unwrap_or(default_can_tx),
+        profile.full_duplex.unwrap_or(false),
+        clock_ppm,
+    )
+}
+
 pub trait RadioHal: Send {
     fn info(&self) -> HalDeviceInfo;
     fn capabilities(&self) -> HalCapabilities;
     fn tune(&mut self, center_hz: f64) -> Result<(), HalError>;
-    fn set_sample_rate(&mut self, rate_hz: f64) -> Result<(), HalError>;
-    fn set_gain(&mut self, gain_db: f64) -> Result<(), HalError>;
-    fn set_bias_tee(&mut self, enabled: bool) -> Result<(), HalError>;
-    fn set_antenna_port(&mut self, port: &str) -> Result<(), HalError>;
-    fn set_clock_ppm(&mut self, ppm: f64) -> Result<(), HalError>;
-    fn read_iq(&mut self, count: usize) -> Result<Vec<[f32; 2]>, HalError>;
-    fn write_tx_iq(&mut self, samples: &[[f32; 2]]) -> Result<usize, HalError>;
-    fn set_tx_active(&mut self, active: bool) -> Result<(), HalError>;
+    fn set_sample_rate(&mut self, _rate_hz: f64) -> Result<(), HalError> {
+        Ok(())
+    }
+    fn set_gain(&mut self, _gain_db: f64) -> Result<(), HalError> {
+        Ok(())
+    }
+    fn set_bias_tee(&mut self, _enabled: bool) -> Result<(), HalError> {
+        Ok(())
+    }
+    fn set_antenna_port(&mut self, _port: &str) -> Result<(), HalError> {
+        Ok(())
+    }
+    fn set_clock_ppm(&mut self, _ppm: f64) -> Result<(), HalError> {
+        Ok(())
+    }
+    fn read_iq(&mut self, count: usize) -> Result<Vec<[f32; 2]>, HalError> {
+        Ok(vec![[0.0, 0.0]; count])
+    }
+    fn write_tx_iq(&mut self, samples: &[[f32; 2]]) -> Result<usize, HalError> {
+        if !self.capabilities().can_tx {
+            return Err(HalError::TransmitUnsupported);
+        }
+        Ok(samples.len())
+    }
+    fn set_tx_active(&mut self, active: bool) -> Result<(), HalError> {
+        if !self.capabilities().can_tx {
+            reject_tx_for_rx_only(active)?;
+        }
+        Ok(())
+    }
     fn telemetry(&self) -> HalTelemetry;
 }
 
-pub struct SimHal {
-    id: String,
-    engine: OurSimEngine,
+#[derive(Debug, Clone)]
+struct CommonRadioState {
+    center_hz: f64,
+    sample_rate_hz: f64,
     gain_db: f64,
     bias_tee: bool,
     antenna_port: String,
@@ -80,16 +156,101 @@ pub struct SimHal {
     tx_active: bool,
 }
 
+impl CommonRadioState {
+    fn new(center_hz: f64, sample_rate_hz: f64, antenna_port: &str, clock_ppm: f64) -> Self {
+        Self {
+            center_hz,
+            sample_rate_hz,
+            gain_db: 20.0,
+            bias_tee: false,
+            antenna_port: antenna_port.to_string(),
+            clock_ppm,
+            tx_active: false,
+        }
+    }
+
+    fn base_telemetry(&self, temperature_c: f32, current_draw_a: f32) -> HalTelemetry {
+        HalTelemetry {
+            center_hz: self.center_hz,
+            sample_rate_hz: self.sample_rate_hz,
+            gain_db: self.gain_db,
+            bias_tee: self.bias_tee,
+            antenna_port: self.antenna_port.clone(),
+            clock_ppm: self.clock_ppm,
+            tx_active: self.tx_active,
+            temperature_c,
+            current_draw_a,
+            ..Default::default()
+        }
+    }
+
+    fn set_bias_tee_flag(&mut self, enabled: bool) -> Result<(), HalError> {
+        self.bias_tee = enabled;
+        Ok(())
+    }
+
+    fn set_antenna_label(&mut self, port: &str) -> Result<(), HalError> {
+        self.antenna_port = port.to_string();
+        Ok(())
+    }
+
+    fn set_clock_offset(&mut self, ppm: f64) -> Result<(), HalError> {
+        self.clock_ppm = ppm;
+        Ok(())
+    }
+}
+
+fn tx_telemetry_snapshot(
+    center_hz: f64,
+    sample_rate_hz: f64,
+    gain_db: f64,
+    antenna_port: &str,
+    clock_ppm: f64,
+    tx_active: bool,
+    temperature_c: f32,
+    current_draw_a: f32,
+    forward_power_w: f32,
+    reflected_power_w: f32,
+) -> HalTelemetry {
+    let mut tel = CommonRadioState::new(center_hz, sample_rate_hz, antenna_port, clock_ppm)
+        .base_telemetry(temperature_c, current_draw_a);
+    tel.gain_db = gain_db;
+    tel.tx_active = tx_active;
+    tel.forward_power_w = forward_power_w;
+    tel.reflected_power_w = reflected_power_w;
+    tel
+}
+
+macro_rules! delegate_common_radio_controls {
+    () => {
+        fn set_bias_tee(&mut self, enabled: bool) -> Result<(), HalError> {
+            self.state.set_bias_tee_flag(enabled)
+        }
+
+        fn set_antenna_port(&mut self, port: &str) -> Result<(), HalError> {
+            self.state.set_antenna_label(port)
+        }
+
+        fn set_clock_ppm(&mut self, ppm: f64) -> Result<(), HalError> {
+            self.state.set_clock_offset(ppm)
+        }
+    };
+}
+
+pub struct SimHal {
+    id: String,
+    engine: OurSimEngine,
+    state: CommonRadioState,
+}
+
 impl SimHal {
     pub fn new(id: String, engine: OurSimEngine) -> Self {
+        let center_hz = engine.center_hz();
+        let sample_rate_hz = engine.sample_rate_hz();
         Self {
             id,
             engine,
-            gain_db: 20.0,
-            bias_tee: false,
-            antenna_port: "RX/TX".to_string(),
-            clock_ppm: 0.0,
-            tx_active: false,
+            state: CommonRadioState::new(center_hz, sample_rate_hz, "RX/TX", 0.0),
         }
     }
 
@@ -104,22 +265,11 @@ impl SimHal {
 
 impl RadioHal for SimHal {
     fn info(&self) -> HalDeviceInfo {
-        HalDeviceInfo {
-            id: self.id.clone(),
-            backend: "our_sim".to_string(),
-            label: format!("OUR-Sim ({})", self.engine.scenario().title),
-        }
+        hal_info(self.id.clone(), "our_sim", format!("OUR-Sim ({})", self.engine.scenario().title))
     }
 
     fn capabilities(&self) -> HalCapabilities {
-        HalCapabilities {
-            min_hz: 500.0,
-            max_hz: 10_000_000_000.0,
-            max_sample_rate_hz: 20_000_000.0,
-            can_tx: true,
-            full_duplex: true,
-            clock_ppm: self.clock_ppm,
-        }
+        hal_capabilities(500.0, 10_000_000_000.0, 20_000_000.0, true, true, self.state.clock_ppm)
     }
 
     fn tune(&mut self, center_hz: f64) -> Result<(), HalError> {
@@ -139,54 +289,33 @@ impl RadioHal for SimHal {
     }
 
     fn set_gain(&mut self, gain_db: f64) -> Result<(), HalError> {
-        self.gain_db = gain_db;
+        self.state.gain_db = gain_db;
         Ok(())
     }
 
-    fn set_bias_tee(&mut self, enabled: bool) -> Result<(), HalError> {
-        self.bias_tee = enabled;
-        Ok(())
-    }
-
-    fn set_antenna_port(&mut self, port: &str) -> Result<(), HalError> {
-        self.antenna_port = port.to_string();
-        Ok(())
-    }
-
-    fn set_clock_ppm(&mut self, ppm: f64) -> Result<(), HalError> {
-        self.clock_ppm = ppm;
-        Ok(())
-    }
+    delegate_common_radio_controls!();
 
     fn read_iq(&mut self, count: usize) -> Result<Vec<[f32; 2]>, HalError> {
         Ok(self.engine.generate_iq(count))
     }
 
-    fn write_tx_iq(&mut self, samples: &[[f32; 2]]) -> Result<usize, HalError> {
-        Ok(samples.len())
-    }
-
     fn set_tx_active(&mut self, active: bool) -> Result<(), HalError> {
-        self.tx_active = active;
+        self.state.tx_active = active;
         Ok(())
     }
 
     fn telemetry(&self) -> HalTelemetry {
         let sim_t = self.engine.telemetry();
-        HalTelemetry {
-            center_hz: self.engine.center_hz(),
-            sample_rate_hz: self.engine.sample_rate_hz(),
-            gain_db: self.gain_db,
-            bias_tee: self.bias_tee,
-            antenna_port: self.antenna_port.clone(),
-            clock_ppm: self.clock_ppm,
-            tx_active: self.tx_active,
-            temperature_c: sim_t.pa_temp_c,
-            overload: self.engine.faults().overload_clipping,
-            current_draw_a: if self.tx_active { 1.4 } else { 0.35 },
-            forward_power_w: sim_t.forward_power_w,
-            reflected_power_w: sim_t.reflected_power_w,
-        }
+        let mut tel = self.state.base_telemetry(
+            sim_t.pa_temp_c,
+            if self.state.tx_active { 1.4 } else { 0.35 },
+        );
+        tel.center_hz = self.engine.center_hz();
+        tel.sample_rate_hz = self.engine.sample_rate_hz();
+        tel.overload = self.engine.faults().overload_clipping;
+        tel.forward_power_w = sim_t.forward_power_w;
+        tel.reflected_power_w = sim_t.reflected_power_w;
+        tel
     }
 }
 
@@ -220,22 +349,11 @@ impl FileHal {
 
 impl RadioHal for FileHal {
     fn info(&self) -> HalDeviceInfo {
-        HalDeviceInfo {
-            id: "file_replay".to_string(),
-            backend: "file".to_string(),
-            label: format!("SigMF File ({})", self.path.display()),
-        }
+        hal_info("file_replay".to_string(), "file", format!("SigMF File ({})", self.path.display()))
     }
 
     fn capabilities(&self) -> HalCapabilities {
-        HalCapabilities {
-            min_hz: self.center_hz,
-            max_hz: self.center_hz,
-            max_sample_rate_hz: self.sample_rate_hz,
-            can_tx: false,
-            full_duplex: false,
-            clock_ppm: 0.0,
-        }
+        hal_capabilities(self.center_hz, self.center_hz, self.sample_rate_hz, false, false, 0.0)
     }
 
     fn tune(&mut self, center_hz: f64) -> Result<(), HalError> {
@@ -245,22 +363,6 @@ impl RadioHal for FileHal {
 
     fn set_sample_rate(&mut self, rate_hz: f64) -> Result<(), HalError> {
         self.sample_rate_hz = rate_hz;
-        Ok(())
-    }
-
-    fn set_gain(&mut self, _gain_db: f64) -> Result<(), HalError> {
-        Ok(())
-    }
-
-    fn set_bias_tee(&mut self, _enabled: bool) -> Result<(), HalError> {
-        Ok(())
-    }
-
-    fn set_antenna_port(&mut self, _port: &str) -> Result<(), HalError> {
-        Ok(())
-    }
-
-    fn set_clock_ppm(&mut self, _ppm: f64) -> Result<(), HalError> {
         Ok(())
     }
 
@@ -284,31 +386,13 @@ impl RadioHal for FileHal {
         Ok(out)
     }
 
-    fn write_tx_iq(&mut self, _samples: &[[f32; 2]]) -> Result<usize, HalError> {
-        Err(HalError::TransmitUnsupported)
-    }
-
-    fn set_tx_active(&mut self, active: bool) -> Result<(), HalError> {
-        if active {
-            return Err(HalError::TransmitUnsupported);
-        }
-        Ok(())
-    }
-
     fn telemetry(&self) -> HalTelemetry {
         HalTelemetry {
             center_hz: self.center_hz,
             sample_rate_hz: self.sample_rate_hz,
-            gain_db: 0.0,
-            bias_tee: false,
             antenna_port: "FILE".to_string(),
-            clock_ppm: 0.0,
-            tx_active: false,
             temperature_c: 25.0,
-            overload: false,
-            current_draw_a: 0.0,
-            forward_power_w: 0.0,
-            reflected_power_w: 0.0,
+            ..Default::default()
         }
     }
 }
@@ -326,11 +410,46 @@ pub struct NetworkHal {
     endpoint: String,
     protocol: NetworkProtocol,
     stream: Option<TcpStream>,
-    center_hz: f64,
-    sample_rate_hz: f64,
-    gain_db: f64,
-    bias_tee: bool,
-    clock_ppm: f64,
+    state: CommonRadioState,
+}
+
+fn connect_tcp_endpoint(
+    endpoint: &str,
+    context_label: &str,
+    read_timeout_ms: u64,
+) -> Result<TcpStream, HalError> {
+    let addrs: Vec<_> = endpoint
+        .to_socket_addrs()
+        .map_err(|e| HalError::Io(format!("invalid {} '{}': {}", context_label, endpoint, e)))?
+        .collect();
+    if addrs.is_empty() {
+        return Err(HalError::Io(format!("could not resolve '{}'", endpoint)));
+    }
+    let mut last_err = String::new();
+    let mut connected = None;
+    for addr in addrs {
+        match TcpStream::connect_timeout(&addr, Duration::from_millis(500)) {
+            Ok(s) => {
+                connected = Some(s);
+                break;
+            }
+            Err(e) => last_err = e.to_string(),
+        }
+    }
+    let tcp = connected.ok_or(HalError::Io(last_err))?;
+    tcp.set_read_timeout(Some(Duration::from_millis(read_timeout_ms))).ok();
+    Ok(tcp)
+}
+
+fn validate_profile_freq(profile: &HardwareProfile, center_hz: f64) -> Result<(), HalError> {
+    if center_hz < profile.min_hz || center_hz > profile.max_hz {
+        return Err(HalError::FrequencyOutOfRange(
+            center_hz,
+            profile.min_hz,
+            profile.max_hz,
+        ));
+    }
+    Ok(())
 }
 
 impl NetworkHal {
@@ -339,36 +458,12 @@ impl NetworkHal {
             endpoint,
             protocol,
             stream: None,
-            center_hz: 100_100_000.0,
-            sample_rate_hz: 2_048_000.0,
-            gain_db: 20.0,
-            bias_tee: false,
-            clock_ppm: 0.0,
+            state: CommonRadioState::new(100_100_000.0, 2_048_000.0, "NET", 0.0),
         }
     }
 
     pub fn connect(&mut self) -> Result<(), HalError> {
-        let addrs: Vec<_> = self
-            .endpoint
-            .to_socket_addrs()
-            .map_err(|e| HalError::Io(format!("invalid endpoint '{}': {}", self.endpoint, e)))?
-            .collect();
-        if addrs.is_empty() {
-            return Err(HalError::Io(format!("could not resolve '{}'", self.endpoint)));
-        }
-        let mut last_err = String::new();
-        let mut connected = None;
-        for addr in addrs {
-            match TcpStream::connect_timeout(&addr, Duration::from_millis(500)) {
-                Ok(s) => {
-                    connected = Some(s);
-                    break;
-                }
-                Err(e) => last_err = e.to_string(),
-            }
-        }
-        let mut tcp = connected.ok_or(HalError::Io(last_err))?;
-        tcp.set_read_timeout(Some(Duration::from_millis(500))).ok();
+        let mut tcp = connect_tcp_endpoint(&self.endpoint, "endpoint", 500)?;
         if self.protocol == NetworkProtocol::RtlTcp {
             let mut hdr = [0u8; 12];
             tcp.read_exact(&mut hdr)
@@ -401,22 +496,15 @@ impl NetworkHal {
 
 impl RadioHal for NetworkHal {
     fn info(&self) -> HalDeviceInfo {
-        HalDeviceInfo {
-            id: format!("net_{}", self.endpoint),
-            backend: format!("{:?}", self.protocol).to_ascii_lowercase(),
-            label: format!("Network Receiver ({})", self.endpoint),
-        }
+        hal_info(
+            format!("net_{}", self.endpoint),
+            &format!("{:?}", self.protocol).to_ascii_lowercase(),
+            format!("Network Receiver ({})", self.endpoint),
+        )
     }
 
     fn capabilities(&self) -> HalCapabilities {
-        HalCapabilities {
-            min_hz: 10_000.0,
-            max_hz: 1_766_000_000.0,
-            max_sample_rate_hz: 3_200_000.0,
-            can_tx: false,
-            full_duplex: false,
-            clock_ppm: 0.0,
-        }
+        hal_capabilities(10_000.0, 1_766_000_000.0, 3_200_000.0, false, false, 0.0)
     }
 
     fn tune(&mut self, center_hz: f64) -> Result<(), HalError> {
@@ -427,7 +515,7 @@ impl RadioHal for NetworkHal {
                 u32::MAX as f64,
             ));
         }
-        self.center_hz = center_hz;
+        self.state.center_hz = center_hz;
         // Enable RTL-SDR V3/V4 direct Q-branch below 24 MHz when connected
         let direct_mode = if center_hz < 24_000_000.0 { 2 } else { 0 };
         self.send_rtl_cmd(0x09, direct_mode)?;
@@ -438,7 +526,7 @@ impl RadioHal for NetworkHal {
         if !rate_hz.is_finite() || rate_hz < 225_000.0 || rate_hz > 3_200_000.0 {
             return Err(HalError::SampleRateExceeded(rate_hz, 3_200_000.0));
         }
-        self.sample_rate_hz = rate_hz;
+        self.state.sample_rate_hz = rate_hz;
         self.send_rtl_cmd(0x02, rate_hz.round() as u32)
     }
 
@@ -448,18 +536,14 @@ impl RadioHal for NetworkHal {
         } else {
             20.0
         };
-        self.gain_db = clamped;
+        self.state.gain_db = clamped;
         self.send_rtl_cmd(0x03, 1)?;
         self.send_rtl_cmd(0x04, (clamped * 10.0).round() as u32)
     }
 
     fn set_bias_tee(&mut self, enabled: bool) -> Result<(), HalError> {
-        self.bias_tee = enabled;
+        self.state.bias_tee = enabled;
         self.send_rtl_cmd(0x0E, u32::from(enabled))
-    }
-
-    fn set_antenna_port(&mut self, _port: &str) -> Result<(), HalError> {
-        Ok(())
     }
 
     fn set_clock_ppm(&mut self, ppm: f64) -> Result<(), HalError> {
@@ -468,7 +552,7 @@ impl RadioHal for NetworkHal {
         } else {
             0.0
         };
-        self.clock_ppm = clean;
+        self.state.clock_ppm = clean;
         self.send_rtl_cmd(0x05, (clean.round() as i32) as u32)
     }
 
@@ -489,32 +573,8 @@ impl RadioHal for NetworkHal {
         Ok(out)
     }
 
-    fn write_tx_iq(&mut self, _samples: &[[f32; 2]]) -> Result<usize, HalError> {
-        Err(HalError::TransmitUnsupported)
-    }
-
-    fn set_tx_active(&mut self, active: bool) -> Result<(), HalError> {
-        if active {
-            return Err(HalError::TransmitUnsupported);
-        }
-        Ok(())
-    }
-
     fn telemetry(&self) -> HalTelemetry {
-        HalTelemetry {
-            center_hz: self.center_hz,
-            sample_rate_hz: self.sample_rate_hz,
-            gain_db: self.gain_db,
-            bias_tee: self.bias_tee,
-            antenna_port: "NET".to_string(),
-            clock_ppm: self.clock_ppm,
-            tx_active: false,
-            temperature_c: 30.0,
-            overload: false,
-            current_draw_a: 0.0,
-            forward_power_w: 0.0,
-            reflected_power_w: 0.0,
-        }
+        self.state.base_telemetry(30.0, 0.0)
     }
 }
 
@@ -546,27 +606,7 @@ impl RigHamlibHal {
     }
 
     pub fn connect(&mut self) -> Result<(), HalError> {
-        let addrs: Vec<_> = self
-            .endpoint
-            .to_socket_addrs()
-            .map_err(|e| HalError::Io(format!("invalid rigctld address '{}': {}", self.endpoint, e)))?
-            .collect();
-        if addrs.is_empty() {
-            return Err(HalError::Io(format!("could not resolve '{}'", self.endpoint)));
-        }
-        let mut last_err = String::new();
-        let mut connected = None;
-        for addr in addrs {
-            match TcpStream::connect_timeout(&addr, Duration::from_millis(500)) {
-                Ok(s) => {
-                    connected = Some(s);
-                    break;
-                }
-                Err(e) => last_err = e.to_string(),
-            }
-        }
-        let tcp = connected.ok_or(HalError::Io(last_err))?;
-        tcp.set_read_timeout(Some(Duration::from_millis(100))).ok();
+        let tcp = connect_tcp_endpoint(&self.endpoint, "rigctld address", 100)?;
         self.stream = Some(tcp);
         Ok(())
     }
@@ -585,55 +625,20 @@ impl RigHamlibHal {
 
 impl RadioHal for RigHamlibHal {
     fn info(&self) -> HalDeviceInfo {
-        HalDeviceInfo {
-            id: format!("hamlib_{}", self.endpoint),
-            backend: "rig_hamlib".to_string(),
-            label: format!("Hamlib rigctld ({}, {})", self.endpoint, self.mode),
-        }
+        hal_info(
+            format!("hamlib_{}", self.endpoint),
+            "rig_hamlib",
+            format!("Hamlib rigctld ({}, {})", self.endpoint, self.mode),
+        )
     }
 
     fn capabilities(&self) -> HalCapabilities {
-        HalCapabilities {
-            min_hz: 100_000.0,
-            max_hz: 450_000_000.0,
-            max_sample_rate_hz: 48_000.0,
-            can_tx: true,
-            full_duplex: false,
-            clock_ppm: 0.5,
-        }
+        hal_capabilities(100_000.0, 450_000_000.0, 48_000.0, true, false, 0.5)
     }
 
     fn tune(&mut self, center_hz: f64) -> Result<(), HalError> {
         self.center_hz = center_hz;
         self.write_rigctl_cmd(&Self::format_rigctl_freq(center_hz))
-    }
-
-    fn set_sample_rate(&mut self, _rate_hz: f64) -> Result<(), HalError> {
-        Ok(())
-    }
-
-    fn set_gain(&mut self, _gain_db: f64) -> Result<(), HalError> {
-        Ok(())
-    }
-
-    fn set_bias_tee(&mut self, _enabled: bool) -> Result<(), HalError> {
-        Ok(())
-    }
-
-    fn set_antenna_port(&mut self, _port: &str) -> Result<(), HalError> {
-        Ok(())
-    }
-
-    fn set_clock_ppm(&mut self, _ppm: f64) -> Result<(), HalError> {
-        Ok(())
-    }
-
-    fn read_iq(&mut self, count: usize) -> Result<Vec<[f32; 2]>, HalError> {
-        Ok(vec![[0.0, 0.0]; count])
-    }
-
-    fn write_tx_iq(&mut self, samples: &[[f32; 2]]) -> Result<usize, HalError> {
-        Ok(samples.len())
     }
 
     fn set_tx_active(&mut self, active: bool) -> Result<(), HalError> {
@@ -642,20 +647,8 @@ impl RadioHal for RigHamlibHal {
     }
 
     fn telemetry(&self) -> HalTelemetry {
-        HalTelemetry {
-            center_hz: self.center_hz,
-            sample_rate_hz: 48_000.0,
-            gain_db: 0.0,
-            bias_tee: false,
-            antenna_port: "SO-239".to_string(),
-            clock_ppm: 0.5,
-            tx_active: self.tx_active,
-            temperature_c: 34.0,
-            overload: false,
-            current_draw_a: if self.tx_active { 16.0 } else { 1.2 },
-            forward_power_w: if self.tx_active { 50.0 } else { 0.0 },
-            reflected_power_w: if self.tx_active { 0.5 } else { 0.0 },
-        }
+        let (amps, fwd, rev) = if self.tx_active { (16.0, 50.0, 0.5) } else { (1.2, 0.0, 0.0) };
+        tx_telemetry_snapshot(self.center_hz, 48_000.0, 0.0, "SO-239", 0.5, self.tx_active, 34.0, amps, fwd, rev)
     }
 }
 
@@ -687,62 +680,17 @@ impl SerialLoRaHal {
 
 impl RadioHal for SerialLoRaHal {
     fn info(&self) -> HalDeviceInfo {
-        HalDeviceInfo {
-            id: self.profile.id.clone(),
-            backend: "serial_lora".to_string(),
-            label: self.profile.name.clone(),
-        }
+        profile_hal_info(&self.profile, "serial_lora")
     }
 
     fn capabilities(&self) -> HalCapabilities {
-        HalCapabilities {
-            min_hz: self.profile.min_hz,
-            max_hz: self.profile.max_hz,
-            max_sample_rate_hz: self.profile.max_sample_rate_hz.unwrap_or(500_000.0),
-            can_tx: self.profile.can_tx.unwrap_or(true),
-            full_duplex: false,
-            clock_ppm: self.profile.clock_ppm.unwrap_or(10.0),
-        }
+        profile_hal_capabilities(&self.profile, 500_000.0, true, self.profile.clock_ppm.unwrap_or(10.0))
     }
 
     fn tune(&mut self, center_hz: f64) -> Result<(), HalError> {
-        if center_hz < self.profile.min_hz || center_hz > self.profile.max_hz {
-            return Err(HalError::FrequencyOutOfRange(
-                center_hz,
-                self.profile.min_hz,
-                self.profile.max_hz,
-            ));
-        }
+        validate_profile_freq(&self.profile, center_hz)?;
         self.center_hz = center_hz;
         Ok(())
-    }
-
-    fn set_sample_rate(&mut self, _rate_hz: f64) -> Result<(), HalError> {
-        Ok(())
-    }
-
-    fn set_gain(&mut self, _gain_db: f64) -> Result<(), HalError> {
-        Ok(())
-    }
-
-    fn set_bias_tee(&mut self, _enabled: bool) -> Result<(), HalError> {
-        Ok(())
-    }
-
-    fn set_antenna_port(&mut self, _port: &str) -> Result<(), HalError> {
-        Ok(())
-    }
-
-    fn set_clock_ppm(&mut self, _ppm: f64) -> Result<(), HalError> {
-        Ok(())
-    }
-
-    fn read_iq(&mut self, count: usize) -> Result<Vec<[f32; 2]>, HalError> {
-        Ok(vec![[0.0, 0.0]; count])
-    }
-
-    fn write_tx_iq(&mut self, samples: &[[f32; 2]]) -> Result<usize, HalError> {
-        Ok(samples.len())
     }
 
     fn set_tx_active(&mut self, active: bool) -> Result<(), HalError> {
@@ -751,20 +699,9 @@ impl RadioHal for SerialLoRaHal {
     }
 
     fn telemetry(&self) -> HalTelemetry {
-        HalTelemetry {
-            center_hz: self.center_hz,
-            sample_rate_hz: 250_000.0,
-            gain_db: 22.0,
-            bias_tee: false,
-            antenna_port: self.profile.connector.clone(),
-            clock_ppm: self.profile.clock_ppm.unwrap_or(10.0),
-            tx_active: self.tx_active,
-            temperature_c: 31.0,
-            overload: false,
-            current_draw_a: if self.tx_active { 0.12 } else { 0.015 },
-            forward_power_w: if self.tx_active { 0.16 } else { 0.0 },
-            reflected_power_w: 0.0,
-        }
+        let (amps, fwd) = if self.tx_active { (0.12, 0.16) } else { (0.015, 0.0) };
+        let ppm = self.profile.clock_ppm.unwrap_or(10.0);
+        tx_telemetry_snapshot(self.center_hz, 250_000.0, 22.0, &self.profile.connector, ppm, self.tx_active, 31.0, amps, fwd, 0.0)
     }
 }
 
@@ -843,13 +780,7 @@ impl AmplifierLinkHal {
 
 pub struct SoapyBridgeHal {
     profile: HardwareProfile,
-    center_hz: f64,
-    sample_rate_hz: f64,
-    gain_db: f64,
-    bias_tee: bool,
-    antenna_port: String,
-    clock_ppm: f64,
-    tx_active: bool,
+    state: CommonRadioState,
 }
 
 impl SoapyBridgeHal {
@@ -859,46 +790,23 @@ impl SoapyBridgeHal {
         let clock_ppm = profile.clock_ppm.unwrap_or(0.0);
         Self {
             profile,
-            center_hz,
-            sample_rate_hz,
-            gain_db: 20.0,
-            bias_tee: false,
-            antenna_port: "RX".to_string(),
-            clock_ppm,
-            tx_active: false,
+            state: CommonRadioState::new(center_hz, sample_rate_hz, "RX", clock_ppm),
         }
     }
 }
 
 impl RadioHal for SoapyBridgeHal {
     fn info(&self) -> HalDeviceInfo {
-        HalDeviceInfo {
-            id: self.profile.id.clone(),
-            backend: "soapy_bridge".to_string(),
-            label: self.profile.name.clone(),
-        }
+        profile_hal_info(&self.profile, "soapy_bridge")
     }
 
     fn capabilities(&self) -> HalCapabilities {
-        HalCapabilities {
-            min_hz: self.profile.min_hz,
-            max_hz: self.profile.max_hz,
-            max_sample_rate_hz: self.profile.max_sample_rate_hz.unwrap_or(2_400_000.0),
-            can_tx: self.profile.can_tx.unwrap_or(false),
-            full_duplex: self.profile.full_duplex.unwrap_or(false),
-            clock_ppm: self.clock_ppm,
-        }
+        profile_hal_capabilities(&self.profile, 2_400_000.0, false, self.state.clock_ppm)
     }
 
     fn tune(&mut self, center_hz: f64) -> Result<(), HalError> {
-        if center_hz < self.profile.min_hz || center_hz > self.profile.max_hz {
-            return Err(HalError::FrequencyOutOfRange(
-                center_hz,
-                self.profile.min_hz,
-                self.profile.max_hz,
-            ));
-        }
-        self.center_hz = center_hz;
+        validate_profile_freq(&self.profile, center_hz)?;
+        self.state.center_hz = center_hz;
         Ok(())
     }
 
@@ -907,64 +815,27 @@ impl RadioHal for SoapyBridgeHal {
         if rate_hz > max_sr {
             return Err(HalError::SampleRateExceeded(rate_hz, max_sr));
         }
-        self.sample_rate_hz = rate_hz;
+        self.state.sample_rate_hz = rate_hz;
         Ok(())
     }
 
     fn set_gain(&mut self, gain_db: f64) -> Result<(), HalError> {
         let max_g = self.profile.gain_db.unwrap_or(50.0);
-        self.gain_db = gain_db.clamp(0.0, max_g);
+        self.state.gain_db = gain_db.clamp(0.0, max_g);
         Ok(())
     }
 
-    fn set_bias_tee(&mut self, enabled: bool) -> Result<(), HalError> {
-        self.bias_tee = enabled;
-        Ok(())
-    }
-
-    fn set_antenna_port(&mut self, port: &str) -> Result<(), HalError> {
-        self.antenna_port = port.to_string();
-        Ok(())
-    }
-
-    fn set_clock_ppm(&mut self, ppm: f64) -> Result<(), HalError> {
-        self.clock_ppm = ppm;
-        Ok(())
-    }
-
-    fn read_iq(&mut self, count: usize) -> Result<Vec<[f32; 2]>, HalError> {
-        Ok(vec![[0.0, 0.0]; count])
-    }
-
-    fn write_tx_iq(&mut self, samples: &[[f32; 2]]) -> Result<usize, HalError> {
-        if !self.profile.can_tx.unwrap_or(false) {
-            return Err(HalError::TransmitUnsupported);
-        }
-        Ok(samples.len())
-    }
+    delegate_common_radio_controls!();
 
     fn set_tx_active(&mut self, active: bool) -> Result<(), HalError> {
-        if active && !self.profile.can_tx.unwrap_or(false) {
-            return Err(HalError::TransmitUnsupported);
+        if !self.profile.can_tx.unwrap_or(false) {
+            reject_tx_for_rx_only(active)?;
         }
-        self.tx_active = active;
+        self.state.tx_active = active;
         Ok(())
     }
 
     fn telemetry(&self) -> HalTelemetry {
-        HalTelemetry {
-            center_hz: self.center_hz,
-            sample_rate_hz: self.sample_rate_hz,
-            gain_db: self.gain_db,
-            bias_tee: self.bias_tee,
-            antenna_port: self.antenna_port.clone(),
-            clock_ppm: self.clock_ppm,
-            tx_active: self.tx_active,
-            temperature_c: 32.0,
-            overload: false,
-            current_draw_a: 0.45,
-            forward_power_w: 0.0,
-            reflected_power_w: 0.0,
-        }
+        self.state.base_telemetry(32.0, 0.45)
     }
 }

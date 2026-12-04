@@ -81,7 +81,8 @@
           <button
             type="button"
             class="keypad-btn"
-            data-testid={`keypad.digit_${keyToken === '.' ? 'dot' : keyToken}`}
+            data-testid="keypad.digit_btn"
+            data-item={keyToken === '.' ? 'dot' : keyToken}
             aria-label={`Enter keypad digit ${keyToken}`}
             title={`Key ${keyToken}`}
             on:click={() => pressDigit(keyToken)}
@@ -138,7 +139,8 @@
           {#each QUICK_FREQS as chip (chip.mhz)}
             <button
               type="button"
-              data-testid={`keypad.chip_${chip.mhz.replace('.', '_')}`}
+              data-testid="keypad.chip_btn"
+              data-item={chip.mhz}
               aria-label={`Tune directly to ${chip.label}`}
               title={`Tune ${chip.label}`}
               on:click={() => applyQuickChip(chip.mhz, chip.mode, chip.bwHz)}

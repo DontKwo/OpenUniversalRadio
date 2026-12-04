@@ -4,9 +4,6 @@ import logging
 import math
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 import numpy as np
@@ -17,6 +14,7 @@ from hardware.cad import cad_specs as specs
 from hardware.cad import cad_theme as theme
 from hardware.cad.mesh_kernel import SolidMesh, combine_disjoint_solids
 
+plt.switch_backend("Agg")
 LOGGER = logging.getLogger(__name__)
 
 

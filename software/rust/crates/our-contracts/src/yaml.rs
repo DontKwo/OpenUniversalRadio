@@ -45,10 +45,7 @@ fn preprocess_lines(input: &str) -> Result<Vec<YamlLine>, ContractError> {
         if trimmed_end.trim().is_empty() {
             continue;
         }
-        let leading_ws = trimmed_end
-            .bytes()
-            .take_while(|b| *b == b' ' || *b == b'\t')
-            .count();
+        let leading_ws = trimmed_end.bytes().take_while(|b| *b == b' ' || *b == b'\t').count();
         if trimmed_end.as_bytes()[..leading_ws].contains(&b'\t') {
             return Err(ContractError::YamlParse {
                 line: idx + 1,
@@ -256,10 +253,7 @@ fn parse_mapping(
                 let (child, next) = parse_block(lines, idx, child_indent, depth + 1)?;
                 map.insert(key, child);
                 idx = next;
-            } else if idx < lines.len()
-                && lines[idx].indent == map_indent
-                && is_seq_item(&lines[idx].text)
-            {
+            } else if idx < lines.len() && lines[idx].indent == map_indent && is_seq_item(&lines[idx].text) {
                 let (child, next) = parse_sequence(lines, idx, map_indent, depth + 1)?;
                 map.insert(key, child);
                 idx = next;
@@ -535,15 +529,8 @@ fn write_yaml_value(val: &Value, indent: usize, inline_after_dash: bool, out: &m
 }
 
 fn write_yaml_key(k: &str, out: &mut String) {
-    let needs_quote = k.is_empty()
-        || k.starts_with(' ')
-        || k.ends_with(' ')
-        || k.contains(':')
-        || k.contains('#')
-        || k.contains('"')
-        || k.contains('\'')
-        || k.contains('\n')
-        || k.contains('\r');
+    let has_reserved_char = k.chars().any(|ch| matches!(ch, ':' | '#' | '"' | '\'' | '\n' | '\r'));
+    let needs_quote = k.is_empty() || k.starts_with(' ') || k.ends_with(' ') || has_reserved_char;
     if !needs_quote {
         out.push_str(k);
         return;

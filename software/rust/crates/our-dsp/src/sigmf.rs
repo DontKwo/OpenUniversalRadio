@@ -63,15 +63,9 @@ const RESERVED_STEMS: [&str; 22] = [
 ];
 
 pub fn validate_sigmf_stem(stem: &str) -> Result<(), DspError> {
-    if stem.is_empty()
-        || stem.contains('/')
-        || stem.contains('\\')
-        || stem.contains("..")
-        || stem.contains('\0')
-        || !stem
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
-    {
+    let has_bad_sep = stem.contains('/') || stem.contains('\\') || stem.contains("..") || stem.contains('\0');
+    let valid_chars = stem.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-');
+    if stem.is_empty() || has_bad_sep || !valid_chars {
         return Err(DspError::InvalidArchive(format!(
             "invalid SigMF recording stem '{}'",
             stem
@@ -163,14 +157,8 @@ pub fn list_sigmf_recordings(dir: &Path) -> Result<Vec<SigMfRecordingInfo>, DspE
             let meta_str = fs::read_to_string(&path)?;
             if let Ok(meta) = serde_json::from_str::<SigMfMeta>(&meta_str) {
                 let data_path = path.with_extension("sigmf-data");
-                let sample_count = fs::metadata(&data_path)
-                    .map(|m| (m.len() as usize) / 8)
-                    .unwrap_or(0);
-                let stem = path
-                    .file_stem()
-                    .and_then(|s| s.to_str())
-                    .unwrap_or("")
-                    .to_string();
+                let sample_count = fs::metadata(&data_path).map(|m| (m.len() as usize) / 8).unwrap_or(0);
+                let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("").to_string();
                 let (center_hz, datetime) = meta
                     .captures
                     .first()

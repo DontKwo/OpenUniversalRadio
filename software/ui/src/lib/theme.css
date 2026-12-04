@@ -866,6 +866,12 @@ th {
   border: 1px solid var(--border-subtle);
 }
 
+.swr-chart-svg {
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background-color: var(--bg-input);
+}
+
 .safety-details-toggle {
   display: none;
 }
@@ -919,9 +925,16 @@ th {
   .mobile-frame {
     max-width: 100%;
     min-height: calc(100vh - 108px);
-    min-height: calc(100dvh - 108px);
     border: none;
     border-radius: 0;
+  }
+}
+
+@supports (height: 100dvh) {
+  @media (max-width: 640px) {
+    .mobile-frame {
+      min-height: calc(100dvh - 108px);
+    }
   }
 }
 

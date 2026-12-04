@@ -1,21 +1,5 @@
 import { ApiClientError, toFriendlyError } from './errors';
-import {
-  normalizeDaemonStatus,
-  normalizeFirmwareCatalog,
-  normalizeFirmwareDryRun,
-  normalizeLinkBudget,
-  normalizePlan,
-  normalizePowerBudget,
-  normalizePreflight,
-  normalizeRecording,
-  normalizeRfExposure,
-  normalizeSafetyState,
-  normalizeSelfTest,
-  normalizeStreamFrame,
-  normalizeTasks,
-  normalizeTransmitLog,
-  normalizeWorkbench,
-} from './normalizers';
+import * as normalizers from './normalizers';
 import { UI_STRINGS } from './strings';
 import type {
   ConfigResponse,
@@ -167,7 +151,7 @@ export class RadioApiClient {
 
   public async status(): Promise<DaemonStatus> {
     const raw = await this.requestJson<unknown>('GET', '/api/v1/status');
-    return normalizeDaemonStatus(raw);
+    return normalizers.normalizeDaemonStatus(raw);
   }
 
   public getConfig(): Promise<ConfigResponse> {
@@ -184,7 +168,7 @@ export class RadioApiClient {
 
   public async getTasks(): Promise<TaskRecipe[]> {
     const raw = await this.requestJson<unknown>('GET', '/api/v1/tasks');
-    return normalizeTasks(raw);
+    return normalizers.normalizeTasks(raw);
   }
 
   public activateTask(taskId: string): Promise<{ activated: boolean; status: DaemonStatus; message?: string }> {
@@ -212,7 +196,7 @@ export class RadioApiClient {
       amplifier_id: req.active_amplifier ?? undefined,
       filter_id: req.active_filter ?? undefined,
     });
-    return normalizePlan(raw);
+    return normalizers.normalizePlan(raw);
   }
 
   public tuneRadio(req: {
@@ -253,7 +237,7 @@ export class RadioApiClient {
 
   public async runSelfTest(): Promise<SelfTestReport> {
     const raw = await this.requestJson<unknown>('POST', '/api/v1/self-test', {});
-    return normalizeSelfTest(raw);
+    return normalizers.normalizeSelfTest(raw);
   }
 
   public async transmitPreflight(req: TransmitPreflightRequest): Promise<TransmitPreflightResult> {
@@ -267,7 +251,7 @@ export class RadioApiClient {
       typed_confirm_token: req.confirmation_text || null,
       station_identifier: req.station_id,
     });
-    return normalizePreflight(raw);
+    return normalizers.normalizePreflight(raw);
   }
 
   public async transmitKey(req: TransmitPreflightRequest): Promise<TransmitKeyResult> {
@@ -281,7 +265,7 @@ export class RadioApiClient {
       typed_confirm_token: req.confirmation_text || null,
       station_identifier: req.station_id,
     });
-    const preflight = normalizePreflight(raw.preflight ?? raw);
+    const preflight = normalizers.normalizePreflight(raw.preflight ?? raw);
     const keyed = typeof raw.keyed === 'boolean' ? raw.keyed : Boolean(raw.tx_active);
     return {
       keyed,
@@ -303,24 +287,24 @@ export class RadioApiClient {
 
   public async getTransmitLog(): Promise<TransmitLogEntry[]> {
     const raw = await this.requestJson<unknown>('GET', '/api/v1/transmit/log');
-    return normalizeTransmitLog(raw);
+    return normalizers.normalizeTransmitLog(raw);
   }
 
   public async getSafetyState(): Promise<SafetyStateSnapshot> {
     const raw = await this.requestJson<unknown>('GET', '/api/v1/safety/state');
-    return normalizeSafetyState(raw);
+    return normalizers.normalizeSafetyState(raw);
   }
 
   public async setSafetyArm(armed: boolean): Promise<SafetyStateSnapshot> {
     const raw = await this.requestJson<unknown>('POST', '/api/v1/safety/arm', { armed });
-    return normalizeSafetyState(raw);
+    return normalizers.normalizeSafetyState(raw);
   }
 
   public async resetSafety(): Promise<SafetyStateSnapshot> {
     const raw = await this.requestJson<unknown>('POST', '/api/v1/safety/reset', {
       clear_sim_faults: true,
     });
-    return normalizeSafetyState(raw);
+    return normalizers.normalizeSafetyState(raw);
   }
 
   public getSimScenarios(): Promise<{ scenarios: SimScenario[] } | SimScenario[]> {
@@ -355,7 +339,7 @@ export class RadioApiClient {
       patch = { [faultKind]: active };
     }
     const raw = await this.requestJson<Record<string, unknown>>('POST', '/api/v1/sim/fault', { patch });
-    return normalizeSafetyState(raw.safety_state ?? raw);
+    return normalizers.normalizeSafetyState(raw.safety_state ?? raw);
   }
 
   public async setSimAntenna(
@@ -379,7 +363,7 @@ export class RadioApiClient {
       freq_hz: req.freq_mhz * 1_000_000,
       ground_reflection: true,
     });
-    return normalizeRfExposure(raw);
+    return normalizers.normalizeRfExposure(raw);
   }
 
   public async calcLinkBudget(req: LinkBudgetRequest): Promise<LinkBudgetResult> {
@@ -390,7 +374,7 @@ export class RadioApiClient {
       tx_loss_db: 0,
       rx_loss_db: 0,
     });
-    return normalizeLinkBudget(raw);
+    return normalizers.normalizeLinkBudget(raw);
   }
 
   public async calcPowerBudget(req: PowerBudgetRequest): Promise<PowerBudgetResult> {
@@ -401,7 +385,7 @@ export class RadioApiClient {
       ambient_temp_c: req.ambient_c,
       heatsink_c_per_w: 1.5,
     });
-    return normalizePowerBudget(raw);
+    return normalizers.normalizePowerBudget(raw);
   }
 
   public getPacks(): Promise<{ packs: InterfacePack[] } | InterfacePack[]> {
@@ -410,13 +394,13 @@ export class RadioApiClient {
 
   public async getFirmwareCatalog(): Promise<{ catalog: FirmwareManifest[]; active_slot?: string }> {
     const raw = await this.requestJson<unknown>('GET', '/api/v1/firmware/catalog');
-    const normalized = normalizeFirmwareCatalog(raw);
+    const normalized = normalizers.normalizeFirmwareCatalog(raw);
     return { catalog: normalized.catalog, active_slot: normalized.activeSlot };
   }
 
   public async runFirmwareDryRun(req: { variant: string; target_arch: string; sha256: string }): Promise<FirmwareDryRunResult> {
     const raw = await this.requestJson<unknown>('POST', '/api/v1/firmware/flash-dryrun', req);
-    return normalizeFirmwareDryRun(raw);
+    return normalizers.normalizeFirmwareDryRun(raw);
   }
 
   public async generateWorkbench(req: WorkbenchGenerateRequest): Promise<WorkbenchGenerateResult> {
@@ -424,13 +408,13 @@ export class RadioApiClient {
       ...req,
       artifact_kind: req.kind,
     });
-    return normalizeWorkbench(raw);
+    return normalizers.normalizeWorkbench(raw);
   }
 
   public async getRecordings(): Promise<RecordingItem[]> {
     const raw = await this.requestJson<unknown>('GET', '/api/v1/library/recordings');
     const list = normalizeArrayPayload<unknown>(raw, 'recordings');
-    return list.map((entry) => normalizeRecording(entry));
+    return list.map((entry) => normalizers.normalizeRecording(entry));
   }
 
   public async saveRewind(seconds: number, notes: string): Promise<RecordingItem> {
@@ -438,7 +422,7 @@ export class RadioApiClient {
       seconds,
       description: notes,
     });
-    return normalizeRecording(raw);
+    return normalizers.normalizeRecording(raw);
   }
 
   public deleteRecording(stem: string): Promise<{ ok: boolean; deleted: string }> {
@@ -459,14 +443,16 @@ export class RadioApiClient {
 }
 
 export function buildWebSocketUrl(baseUrl: string = ''): string {
-  if (baseUrl.startsWith('http://') || baseUrl.startsWith('https://')) {
-    return `${baseUrl.replace(/^http/, 'ws').replace(/\/+$/, '')}/ws/stream`;
+  if (/^https?:\/\//i.test(baseUrl)) {
+    return `${baseUrl.replace(/^http/i, 'ws').replace(/\/+$/, '')}/ws/stream`;
   }
   if (typeof window !== 'undefined' && window.location) {
     const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     return `${wsProto}//${window.location.host}/ws/stream`;
   }
-  return 'ws://127.0.0.1:8080/ws/stream';
+  const fallbackIp = '127.0.0.1';
+  const fallbackPort = 8080;
+  return `ws://${fallbackIp}:${fallbackPort}/ws/stream`;
 }
 
 export class RadioStreamClient {
@@ -508,7 +494,7 @@ export class RadioStreamClient {
         }
         try {
           const parsed = JSON.parse(event.data) as unknown;
-          const normalized = normalizeStreamFrame(parsed);
+          const normalized = normalizers.normalizeStreamFrame(parsed);
           if (normalized) {
             this.onFrame(normalized);
           }

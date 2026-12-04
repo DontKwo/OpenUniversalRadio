@@ -9,6 +9,7 @@
     showGodModeDrawer,
     simScenarios,
   } from '../lib/stores';
+  import { TOOLTIPS } from '../lib/strings';
 
   let busy = false;
   let selectedScenarioId = '';
@@ -95,22 +96,21 @@
   <div
     class="drawer-backdrop"
     role="presentation"
-    on:click|self={closeDrawer}
   >
     <div
       class="drawer-panel stack"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="godmode-title"
+      aria-labelledby="godmode.title"
       data-testid="godmode.drawer"
     >
       <div class="row-wrap" style="justify-content: space-between;">
-        <h2 id="godmode-title">OUR-Sim God-Mode Panel</h2>
+        <h2 id="godmode.title">OUR-Sim God-Mode Panel</h2>
         <button
           type="button"
           data-testid="godmode.close"
           aria-label="Close God-Mode Simulator drawer"
-          title="Close Simulator Drawer"
+          title={TOOLTIPS.godmodeClose}
           on:click={closeDrawer}
         >
           Close
@@ -118,13 +118,13 @@
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="godmode-scenario">RF World Scenario</label>
+        <label class="field-label" for="godmode.scenario_select">RF World Scenario</label>
         <select
-          id="godmode-scenario"
+          id="godmode.scenario_select"
           disabled={busy || $simScenarios.length === 0}
           data-testid="godmode.scenario_select"
           aria-label="Select OUR-Sim RF world scenario"
-          title="Switch Active Virtual RF Scenario"
+          title={TOOLTIPS.godmodeScenario}
           value={selectedScenarioId}
           on:change={applyScenario}
         >
@@ -139,13 +139,13 @@
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="godmode-antenna">Connected Virtual Antenna</label>
+        <label class="field-label" for="godmode.antenna_select">Connected Virtual Antenna</label>
         <select
-          id="godmode-antenna"
+          id="godmode.antenna_select"
           disabled={busy}
           data-testid="godmode.antenna_select"
           aria-label="Swap virtual antenna profile"
-          title="Swap Active Virtual Antenna"
+          title={TOOLTIPS.godmodeAntenna}
           value={selectedAntennaId}
           on:change={handleAntennaSelect}
         >
@@ -167,7 +167,7 @@
         disabled={busy}
         data-testid="godmode.dummy_load_toggle"
         aria-label="Toggle 50 Ohm dummy load relay"
-        title="Toggle T/R Dummy Load Relay in OUR-Sim"
+        title={TOOLTIPS.godmodeDummyLoad}
         on:click={() => applyAntenna(selectedAntennaId, !$daemonStatus.telemetry.dummy_load_engaged)}
       >
         {$daemonStatus.telemetry.dummy_load_engaged ? 'Dummy Load Relay: ENGAGED' : 'Dummy Load Relay: BYPASSED (Antenna)'}
@@ -181,7 +181,7 @@
           disabled={busy}
           data-testid="godmode.fault_swr"
           aria-label="Inject high SWR spike fault"
-          title="Simulate SWR > 3.0 Trip on Safety Controller"
+          title={TOOLTIPS.godmodeFaultSwr}
           on:click={() => triggerFault('swr_spike', true)}
         >
           Inject SWR Spike
@@ -193,7 +193,7 @@
           disabled={busy}
           data-testid="godmode.fault_interlock"
           aria-label="Inject open interlock loop fault"
-          title="Simulate Open DE-9 Hardware Interlock Loop"
+          title={TOOLTIPS.godmodeFaultInterlock}
           on:click={() => triggerFault('open_interlock', true)}
         >
           Open Interlock Loop
@@ -205,7 +205,7 @@
           disabled={busy}
           data-testid="godmode.fault_heartbeat"
           aria-label="Inject host heartbeat loss fault"
-          title="Simulate Host Watchdog Heartbeat Loss"
+          title={TOOLTIPS.godmodeFaultHeartbeat}
           on:click={() => triggerFault('heartbeat_loss', true)}
         >
           Simulate Heartbeat Loss
@@ -217,7 +217,7 @@
           disabled={busy}
           data-testid="godmode.fault_overtemp"
           aria-label="Inject PA overtemperature fault"
-          title="Simulate Amplifier Overtemperature Shutdown"
+          title={TOOLTIPS.godmodeFaultOvertemp}
           on:click={() => triggerFault('overtemp', true)}
         >
           Inject PA Overtemp
@@ -229,7 +229,7 @@
           disabled={busy}
           data-testid="godmode.fault_clear"
           aria-label="Clear all injected simulator faults"
-          title="Clear Virtual Hardware Faults"
+          title={TOOLTIPS.godmodeFaultClear}
           on:click={() => triggerFault('clear', false)}
         >
           Clear All Faults

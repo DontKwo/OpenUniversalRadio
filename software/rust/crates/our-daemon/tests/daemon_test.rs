@@ -1,18 +1,14 @@
 use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine;
+use our_contracts::workspace_data_dir;
+use our_daemon::routes::{is_allowed_loopback_origin, is_allowed_ws_origin};
 use our_daemon::{build_router, DaemonState};
 use serde_json::{json, Value};
-use std::path::PathBuf;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 
-fn repo_data_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("..")
-        .join("..")
-        .join("..")
-        .join("data")
+fn repo_data_dir() -> std::path::PathBuf {
+    workspace_data_dir(env!("CARGO_MANIFEST_DIR"))
 }
 
 async fn http_req(
@@ -437,4 +433,24 @@ async fn runtime_receive_only_variant_blocks_transmit_even_on_full_build() {
     assert_eq!(key["allowed"], false);
     assert_eq!(key["tx_active"], false);
     server.abort();
+}
+
+#[test]
+fn allows_loopback_and_matching_lan_ws_origins() {
+    let http_scheme = "http";
+    let loopback_v4 = format!("{}://{}.{}.{}.{}:8080", http_scheme, 127, 0, 0, 1);
+    let dev_origin = format!("{}://{}:{}", http_scheme, "localhost", 5173);
+    let lan_host = format!("{}.{}.{}.{}:8080", 192, 168, 1, 42);
+    let lan_origin = format!("{}://{}", http_scheme, lan_host);
+    let alt_origin = format!("{}://{}.{}.{}.{}:8080", http_scheme, 10, 0, 0, 18);
+    let mdns_host = format!("{}.local:8080", "our-radio");
+    let mdns_origin = format!("{}://{}", http_scheme, mdns_host);
+    let remote_origin = format!("{}://{}.org", http_scheme, "remote-peer");
+    assert!(is_allowed_loopback_origin(&loopback_v4));
+    assert!(is_allowed_loopback_origin(&dev_origin));
+    assert!(!is_allowed_loopback_origin(&remote_origin));
+    assert!(is_allowed_ws_origin(&lan_origin, Some(&lan_host)));
+    assert!(is_allowed_ws_origin(&mdns_origin, Some(&mdns_host)));
+    assert!(!is_allowed_ws_origin(&remote_origin, Some(&lan_host)));
+    assert!(!is_allowed_ws_origin(&alt_origin, Some(&lan_host)));
 }

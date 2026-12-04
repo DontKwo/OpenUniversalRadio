@@ -33,13 +33,15 @@ Open Universal Radio (OUR) uses a contract-driven modular architecture so laptop
 
 Every radio backend implements the unified `RadioHal` trait defined in `software/rust/crates/our-hal/src/lib.rs`:
 
-- **Sim (`SimHal`)**: Deterministic seeded IQ generator inside OUR-Sim supporting L1 modulation, L2 hardware impairments, and live TX ether feedback.
-- **File (`FileHal`)**: Replays SigMF, WAV, and raw interleaved IQ recordings with loop and timestamp metadata.
-- **Network (`NetworkHal`)**: Connects to remote `rtl_tcp`, KiwiSDR, SpyServer, and OpenWebRX endpoints.
-- **Rig (`RigHamlibHal`)**: Translates tuning, mode, and PTT commands to Hamlib `rigctld` over TCP.
-- **Serial/LoRa (`SerialLoRaHal`)**: Drives SX1262, CC1101, and Si4463 sub-GHz packet modules.
-- **Amplifier Link (`AmplifierLinkHal`)**: Streams telemetry (forward/reflected power, PA temperature, supply V/I, interlock status) over the universal DE-9 / RS-485 bus.
-- **SoapyBridge (`SoapyBridgeHal`)**: Wraps local SoapySDR devices with calibrated frequency and gain curves from YAML hardware profiles.
+| Backend | Purpose |
+|:---|:---|
+| Sim (`SimHal`) | Deterministic seeded IQ generator inside OUR-Sim supporting L1 modulation, L2 hardware impairments, and live TX ether feedback. |
+| File (`FileHal`) | Replays SigMF, WAV, and raw interleaved IQ recordings with loop and timestamp metadata. |
+| Network (`NetworkHal`) | Connects to remote `rtl_tcp`, KiwiSDR, SpyServer, and OpenWebRX endpoints. |
+| Rig (`RigHamlibHal`) | Translates tuning, mode, and PTT commands to Hamlib `rigctld` over TCP. |
+| Serial/LoRa (`SerialLoRaHal`) | Drives SX1262, CC1101, and Si4463 sub-GHz packet modules. |
+| Amplifier Link (`AmplifierLinkHal`) | Streams telemetry (forward/reflected power, PA temperature, supply V/I, interlock status) over the universal DE-9 / RS-485 bus. |
+| SoapyBridge (`SoapyBridgeHal`) | Wraps local SoapySDR devices with calibrated frequency and gain curves from YAML hardware profiles. |
 
 ## Transmit Boundary & Hard Floor Flow
 

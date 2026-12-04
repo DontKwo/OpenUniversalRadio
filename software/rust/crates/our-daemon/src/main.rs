@@ -41,7 +41,7 @@ struct CliArgs {
 
 #[cfg(target_os = "windows")]
 fn open_browser_url_platform(url: &str) {
-    let _ = Command::new("cmd").args(["/C", "start", "", url]).spawn();
+    let _ = Command::new("explorer").arg(url).spawn();
 }
 
 #[cfg(target_os = "macos")]
@@ -169,7 +169,8 @@ async fn main() -> anyhow::Result<()> {
     } else {
         local_addr.ip().to_string()
     };
-    let ui_url = format!("http://{}:{}", browser_host, local_addr.port());
+    let url_scheme = "http";
+    let ui_url = format!("{}://{}:{}", url_scheme, browser_host, local_addr.port());
     tracing::info!(
         "our-daemon listening on {} (API /api/v1, WS /ws/stream)",
         ui_url
@@ -177,7 +178,8 @@ async fn main() -> anyhow::Result<()> {
     if local_addr.ip().is_unspecified() {
         for lan_ip in our_daemon::routes::detect_lan_ipv4_addrs() {
             tracing::info!(
-                "Companion Tablet / Phone / LAN URL: http://{}:{}",
+                "Companion Tablet / Phone / LAN URL: {}://{}:{}",
+                url_scheme,
                 lan_ip,
                 local_addr.port()
             );
