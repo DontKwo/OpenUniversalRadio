@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import importlib
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -14,7 +17,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 import pytest
-from playwright.sync_api import Browser, Page, sync_playwright
+from playwright.sync_api import Browser, Locator, Page, sync_playwright
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DAEMON_NAME = "our-daemon.exe" if os.name == "nt" else "our-daemon"
@@ -30,25 +33,118 @@ CASE_STATUS: dict[str, str] = {}
 
 def _record_interaction(control_id: str, input_kind: str, control_state: str = "enabled") -> None:
     """Append one real Playwright UI interaction trace entry."""
+    node_id = os.environ.get("PYTEST_CURRENT_TEST", "tests/test_gui_e2e.py").split(" ")[0]
     INTERACTION_LOG.append(
         {
             "control_id": control_id,
             "input_kind": input_kind,
             "trusted": True,
             "control_state": control_state,
+            "test_node_id": node_id,
             "sequence_number": len(INTERACTION_LOG) + 1,
+            "screen_state_id": "default" if control_state == "enabled" else "disabled",
         }
     )
 
 
+def _find_toolchain_root() -> Path | None:
+    """Locate the ai-dev-tools checkout used to compute manifest source hashes."""
+    candidates = [
+        os.environ.get("ADT_ROOT", ""),
+        str(REPO_ROOT / ".toolchain" / "ai-dev-tools"),
+        str(Path.home() / "projects" / "ai-dev-tools"),
+    ]
+    for cand in candidates:
+        if cand and (Path(cand) / "scripts" / "ui_engine.py").exists():
+            return Path(cand)
+    return None
+
+
+def _attach_source_hashes(interactions: list[dict[str, Any]]) -> None:
+    """Add manifest source_hash to each interaction when the toolchain is available."""
+    root = _find_toolchain_root()
+    if root is None:
+        return
+    sys.path.insert(0, str(root))
+    try:
+        ui_config = importlib.import_module("scripts.ui_config")
+        ui_engine = importlib.import_module("scripts.ui_engine")
+        manifest = ui_engine.build_manifest(REPO_ROOT, ui_config.load_ui_config(REPO_ROOT))
+    finally:
+        sys.path.remove(str(root))
+    hash_by_id = {c.id: c.source_hash for c in manifest.controls}
+    for entry in interactions:
+        digest = hash_by_id.get(entry["control_id"])
+        if digest:
+            entry["source_hash"] = digest
+
+
+def _head_commit() -> str:
+    """Return the current git HEAD sha or HEAD when unavailable."""
+    proc = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=str(REPO_ROOT), capture_output=True, text=True, check=False
+    )
+    return proc.stdout.strip() or "HEAD"
+
+
+_ITEM_RULES: list[tuple[str, str]] = [
+    (r"nav\.sidebar_home", "nav.sidebar_item|home"),
+    (r"nav\.(?!home$|sidebar_item$)(\w+)", "nav.sidebar_item|{0}"),
+    (r"mobile\.nav_(?!more$)(\w+)", "mobile.nav_item|{0}"),
+    (r"mobile\.more_(?!close$|sheet$)(\w+)", "mobile.more_item|{0}"),
+    (r"keypad\.digit_(\w+)", "keypad.digit_btn|{0}"),
+    (r"keypad\.chip_([\d_]+)", "keypad.chip_btn|{0}"),
+    (r"palette\.item_(\d+)", "palette.item_btn|{0}"),
+    (r"explore\.preset_(\w+)", "explore.preset_btn|{0}"),
+    (r"home\.tile_(\w+)", "home.tile_btn|{0}"),
+    (r"settings\.theme_(\w+)", "settings.theme_btn|{0}"),
+]
+
+
+def _norm_item(raw: str) -> str:
+    """Normalize a data-item value for comparison with test-side tokens."""
+    text = raw.lower().replace("preset.", "")
+    if re.fullmatch(r"[\d.]+", text):
+        text = str(float(text))
+    return re.sub(r"[^a-z0-9]+", "_", text).strip("_")
+
+
+def _resolve(page: Page, testid: str) -> tuple[str, Locator]:
+    """Map a legacy per-item id to its static data-testid and data-item locator."""
+    for pattern, template in _ITEM_RULES:
+        match = re.fullmatch(pattern, testid)
+        if not match:
+            continue
+        static_id, item = template.replace("{0}", match.group(1) if match.groups() else "").split("|")
+        if static_id == "keypad.chip_btn":
+            item = str(float(item.replace("_", ".")))
+        base = page.locator(f'[data-testid="{static_id}"]')
+        items = base.evaluate_all("els => els.map(e => e.getAttribute('data-item') || '')")
+        want = _norm_item(item)
+        for idx, raw in enumerate(items):
+            if _norm_item(raw) == want:
+                return static_id, base.nth(idx)
+        return static_id, page.locator(f'[data-testid="{static_id}"][data-item="{item}"]')
+    return testid, page.locator(f'[data-testid="{testid}"]').first
+
+
+
 def _real_click(page: Page, testid: str) -> None:
     """Click a UI control by data-testid and record real mouse interaction evidence."""
-    locator = page.locator(f'[data-testid="{testid}"]').first
+    static_id, locator = _resolve(page, testid)
     assert locator.is_visible(), f"Control {testid} not visible"
     enabled = locator.is_enabled()
     if enabled:
         locator.click()
-    _record_interaction(testid, "mouse", "enabled" if enabled else "disabled")
+    _record_interaction(static_id, "mouse", "enabled" if enabled else "disabled")
+
+
+def _click_first(page: Page, testid: str, timeout_ms: int = 4000) -> None:
+    """Wait for the first element with a static testid, click it, and record evidence."""
+    locator = page.locator(f'[data-testid="{testid}"]').first
+    locator.wait_for(state="visible", timeout=timeout_ms)
+    locator.click()
+    _record_interaction(testid, "mouse", "enabled")
 
 
 def _real_fill(page: Page, testid: str, value: str) -> None:
@@ -165,9 +261,11 @@ def browser_instance() -> Iterator[Browser]:
             yield browser
         finally:
             browser.close()
+            _attach_source_hashes(INTERACTION_LOG)
             evidence_payload = {
                 "run_id": "playwright_e2e_real_daemon",
                 "framework": "web",
+                "commit": _head_commit(),
                 "interactions": INTERACTION_LOG,
                 "cases": [
                     {"name": name, "status": status}
@@ -234,6 +332,10 @@ def test_desktop_all_tiles_live_waterfall_and_themes(
     page.goto(live_daemon_url, wait_until="networkidle")
     _assert_no_overflow_and_safety_visible(page)
 
+    page.keyboard.press("Tab")
+    assert page.evaluate("document.activeElement.getAttribute('data-testid')") == "app.skip_link"
+    page.keyboard.press("Enter")
+    _record_interaction("app.skip_link", "keyboard", "enabled")
     _real_click(page, "home.quick_explore")
     _real_select(page, "topbar.complexity", "expert")
     _real_click(page, "nav.explore")
@@ -343,14 +445,18 @@ def test_desktop_all_tiles_live_waterfall_and_themes(
         _real_click(page, preset_id)
     _real_fill(page, "explore.bookmark_label", "FieldNet")
     _real_click(page, "explore.bookmark_save")
+    _click_first(page, "toast.dismiss_btn")
     page.wait_for_timeout(120)
-    bm_btns = page.locator('[data-testid^="explore.bm_"]:not([data-testid^="explore.bm_del_"])')
+    bm_btns = page.locator('[data-testid="explore.bm_tune"]')
     if bm_btns.count() >= 1:
-        bm_btns.first.click()
-        _record_interaction("explore.bm_first", "mouse", "enabled")
-        page.locator('[data-testid^="explore.bm_del_"]').first.click()
-        _record_interaction("explore.bm_del_first", "mouse", "enabled")
+        _click_first(page, "explore.bm_tune")
+        _click_first(page, "explore.bm_delete")
+        _click_first(page, "explore.bm_delete_cancel")
+        _click_first(page, "explore.bm_delete")
+        _click_first(page, "explore.bm_delete_confirm")
+        assert page.locator('[data-testid="explore.bm_tune"]').count() == bm_btns.count() - 1 or bm_btns.count() == 0
 
+    _click_first(page, "explore.peak_btn", timeout_ms=8000)
     _real_click(page, "topbar.controls")
     page.wait_for_timeout(150)
     assert page.locator('[data-testid="controls.modal"]').is_visible()
@@ -363,6 +469,10 @@ def test_desktop_all_tiles_live_waterfall_and_themes(
     _real_click(page, "explore.audio_toggle")
     _real_click(page, "explore.audio_toggle")
     _real_select(page, "explore.palette_select", "inferno")
+    _real_fill(page, "explore.bw_input", "16")
+    _real_fill(page, "explore.volume_slider", "0.45")
+    _real_fill(page, "explore.squelch_slider", "-80")
+    _real_click(page, "explore.tune_btn")
     _real_click(page, "explore.rewind_save")
     page.wait_for_timeout(200)
     _real_click(page, "explore.open_library")
@@ -382,20 +492,32 @@ def test_desktop_all_tiles_live_waterfall_and_themes(
         page.wait_for_timeout(200)
         _assert_no_overflow_and_safety_visible(page)
 
+    _real_click(page, "nav.listen")
+    page.wait_for_timeout(150)
+    _real_click(page, "listen.audio_toggle")
+    _real_fill(page, "listen.volume_slider", "0.5")
+    _real_fill(page, "listen.squelch_slider", "-82")
+    _real_select(page, "listen.category_select", "all")
+    _real_click(page, "listen.refresh_tasks")
+    _click_first(page, "listen.activate_task")
+    _real_click(page, "listen.audio_toggle")
+
     # Learn scenario switches must succeed with zero HTTP 404 responses.
     _real_click(page, "nav.learn")
     page.wait_for_timeout(150)
-    learn_btns = page.locator('[data-testid^="learn.launch_"]')
+    learn_btns = page.locator('[data-testid="learn.launch_lesson"]')
     assert learn_btns.count() >= 1
     learn_btns.first.click()
-    _record_interaction("learn.launch_first", "mouse", "enabled")
+    _record_interaction("learn.launch_lesson", "mouse", "enabled")
     page.wait_for_timeout(250)
-    quiz_btns = page.locator('[data-testid^="learn.quiz_"]')
-    if quiz_btns.count() >= 1:
-        quiz_btns.first.click()
-        _record_interaction("learn.quiz_first", "mouse", "enabled")
-        page.wait_for_timeout(120)
-        _real_click(page, "learn.reset_quiz")
+    _real_click(page, "nav.learn")
+    page.wait_for_timeout(150)
+    quiz_btns = page.locator('[data-testid="learn.answer_choice"]')
+    assert quiz_btns.count() >= 1
+    quiz_btns.first.click()
+    _record_interaction("learn.answer_choice", "mouse", "enabled")
+    page.wait_for_timeout(120)
+    _real_click(page, "learn.reset_quiz")
     assert not [e for e in http_errors if e.startswith("404 ")], f"HTTP 404s during Learn flow: {http_errors}"
 
     # Verify LookUp & Maps receive and display live decoded_events.
@@ -403,38 +525,133 @@ def test_desktop_all_tiles_live_waterfall_and_themes(
     _real_click(page, "nav.lookup")
     page.wait_for_timeout(450)
     assert page.locator('[data-testid="lookup.events_table"]').is_visible()
+    _click_first(page, "lookup.tab_btn")
+    _real_fill(page, "lookup.search_input", "A")
+    lookup_tune_btns = page.locator('[data-testid="lookup.tune_item"]')
+    if lookup_tune_btns.count() >= 1:
+        lookup_tune_btns.first.click()
+        _record_interaction("lookup.tune_item", "mouse", "enabled")
+    _real_fill(page, "lookup.search_input", "")
     _real_click(page, "nav.maps")
     page.wait_for_timeout(250)
     assert page.locator('[data-testid="maps.target_list"]').is_visible()
+    _click_first(page, "maps.tune_target", timeout_ms=6000)
+    _real_select(page, "maps.range_select", "150")
+    _real_fill(page, "maps.lat_input", "37.75")
+    _real_fill(page, "maps.lon_input", "-122.40")
+    for layer_id in ["maps.layer_ais", "maps.layer_aprs", "maps.layer_adsb"]:
+        _real_click(page, layer_id)
+        _real_click(page, layer_id)
 
-    # Verify Library recording save -> replay -> delete lifecycle and return HAL to OUR-Sim.
+    # Alerts watch rules add/toggle/tune/delete + clear flow
+    _real_click(page, "nav.alerts")
+    page.wait_for_timeout(150)
+    _real_fill(page, "alerts.rule_label", "E2E Watch")
+    _real_fill(page, "alerts.rule_freq", "100.100")
+    _real_fill(page, "alerts.rule_tol", "25")
+    _real_fill(page, "alerts.rule_threshold", "-105")
+    _real_click(page, "alerts.add_rule_btn")
+    page.wait_for_timeout(150)
+    page.locator('[data-testid="alerts.toggle_rule"]').first.click()
+    _record_interaction("alerts.toggle_rule", "mouse", "enabled")
+    page.locator('[data-testid="alerts.tune_rule"]').first.click()
+    _record_interaction("alerts.tune_rule", "mouse", "enabled")
+    page.locator('[data-testid="alerts.delete_rule"]').first.click()
+    _record_interaction("alerts.delete_rule", "mouse", "enabled")
+    page.locator('[data-testid="alerts.delete_cancel"]').first.click()
+    _record_interaction("alerts.delete_cancel", "mouse", "enabled")
+    page.locator('[data-testid="alerts.delete_rule"]').first.click()
+    page.locator('[data-testid="alerts.delete_confirm"]').first.click()
+    _record_interaction("alerts.delete_confirm", "mouse", "enabled")
+    page.locator('[data-testid="alerts.clear_history"]:enabled').first.wait_for(state="visible", timeout=10000)
+    _click_first(page, "alerts.clear_history")
+    _click_first(page, "alerts.clear_cancel")
+    _click_first(page, "alerts.clear_history")
+    _click_first(page, "alerts.clear_confirm")
+
+    # Verify Library recording save -> inspect -> replay -> delete lifecycle and return HAL to OUR-Sim.
     _real_click(page, "nav.library")
     page.wait_for_timeout(250)
-    replay_btns = page.locator('[data-testid^="library.replay_"]')
+    _real_fill(page, "library.rewind_notes", "E2E Rewind Capture")
+    _real_click(page, "library.save_rewind")
+    page.wait_for_timeout(200)
+    _real_click(page, "library.refresh")
+    page.wait_for_timeout(200)
+    inspect_btns = page.locator('[data-testid="library.inspect_rec"]')
+    if inspect_btns.count() >= 1:
+        inspect_btns.first.click()
+        _record_interaction("library.inspect_rec", "mouse", "enabled")
+    _click_first(page, "library.export_rec")
+    _click_first(page, "library.download_iq")
+    replay_btns = page.locator('[data-testid="library.replay_rec"]')
     assert replay_btns.count() >= 1, "Saved rewind recording missing from Library"
     replay_btns.first.click()
-    _record_interaction("library.replay_first", "mouse", "enabled")
+    _record_interaction("library.replay_rec", "mouse", "enabled")
     page.wait_for_timeout(250)
-    del_btns = page.locator('[data-testid^="library.delete_"]:not([data-testid^="library.delete_c"])')
-    del_btns.first.click()
-    page.locator('[data-testid^="library.delete_confirm_"]').first.click()
-    page.wait_for_timeout(200)
+    while page.locator('[data-testid="library.delete_rec"]').count() > 0:
+        page.locator('[data-testid="library.delete_rec"]').first.click()
+        _record_interaction("library.delete_rec", "mouse", "enabled")
+        page.locator('[data-testid="library.delete_cancel"]').first.click()
+        _record_interaction("library.delete_cancel", "mouse", "enabled")
+        page.locator('[data-testid="library.delete_rec"]').first.click()
+        page.locator('[data-testid="library.delete_confirm"]').first.click()
+        _record_interaction("library.delete_confirm", "mouse", "enabled")
+        page.wait_for_timeout(150)
+
     _real_click(page, "nav.settings")
+    page.wait_for_timeout(150)
+    _real_select(page, "settings.hal_select", "rtl_tcp")
+    _real_fill(page, "settings.hal_endpoint", "127.0.0.1:1234")
+    _real_select(page, "settings.hal_select", "file")
+    _real_fill(page, "settings.hal_stem", "demo_stem")
+    _real_select(page, "settings.hal_select", "sim")
+    _real_click(page, "settings.hal_connect")
     page.wait_for_timeout(150)
     _real_click(page, "settings.hal_disconnect")
     page.wait_for_timeout(200)
 
-    # Verify Settings form Save roundtrip persists station ID cleanly.
+    # Verify Settings form Save / YAML / Revert roundtrip persists station ID cleanly.
+    _real_select(page, "settings.policy_select", "open")
+    _real_fill(page, "settings.region_input", "US")
     _real_fill(page, "settings.station_id_input", "N0CALL")
     _real_click(page, "settings.save_config")
     page.wait_for_timeout(250)
     assert page.locator('[data-testid="settings.station_id_input"]').input_value() == "N0CALL"
+    yaml_box = page.locator('[data-testid="settings.yaml_editor"]')
+    yaml_box.click()
+    page.keyboard.press("End")
+    page.keyboard.press("Enter")
+    _record_interaction("settings.yaml_editor", "keyboard", "enabled")
+    _real_click(page, "settings.apply_yaml")
+    _click_first(page, "settings.pack_activate_btn")
+    page.wait_for_timeout(150)
+    _real_click(page, "settings.revert_btn")
+    _real_click(page, "settings.revert_cancel")
+    _real_click(page, "settings.revert_btn")
+    _real_click(page, "settings.revert_confirm")
+    page.wait_for_timeout(150)
+    _real_fill(page, "settings.station_id_input", "N0CALL")
+    _real_click(page, "settings.save_config")
+    page.wait_for_timeout(200)
 
     _real_click(page, "nav.engineering")
     page.wait_for_timeout(150)
+    _real_fill(page, "eng.exp_power", "25")
+    _real_fill(page, "eng.exp_gain", "3")
+    _real_fill(page, "eng.exp_freq", "146.52")
+    _real_fill(page, "eng.exp_dist", "3.0")
     _real_click(page, "eng.exp_calc")
+    _real_fill(page, "eng.link_tx_dbm", "37")
+    _real_fill(page, "eng.link_freq", "144.39")
+    _real_fill(page, "eng.link_dist", "12")
     _real_click(page, "eng.link_calc")
+    _real_fill(page, "eng.pwr_tx_w", "50")
+    _real_fill(page, "eng.pwr_supply_v", "13.8")
+    _real_fill(page, "eng.pwr_awg", "10")
+    _real_fill(page, "eng.pwr_battery_wh", "180")
     _real_click(page, "eng.pwr_calc")
+    _real_fill(page, "eng.twin_freq", "146.52")
+    _real_select(page, "eng.twin_antenna", "ant_telescopic_whip")
     _real_click(page, "eng.twin_run")
     page.wait_for_timeout(200)
 
@@ -449,24 +666,43 @@ def test_desktop_all_tiles_live_waterfall_and_themes(
     _real_click(page, "topbar.why")
     page.wait_for_timeout(200)
     assert page.locator('[data-testid="why.drawer"]').is_visible()
+    _real_fill(page, "why.search", "Hard Floor")
+    _real_fill(page, "why.search", "")
     _real_click(page, "why.tab_tiers")
     page.wait_for_timeout(150)
-    assert page.locator('[data-testid="why.tier_our_nano"]').is_visible()
+    assert page.locator('[data-testid="why.tier_card"][data-item="our_nano"]').is_visible()
+    _real_fill(page, "why.tier_search", "Field")
+    _real_fill(page, "why.tier_search", "")
     _real_click(page, "why.tab_glossary")
     page.wait_for_timeout(150)
     _real_click(page, "why.close")
 
     _real_click(page, "nav.home")
     page.wait_for_timeout(150)
+    _click_first(page, "home.launch_task")
+    _real_click(page, "nav.home")
     _real_click(page, "home.view_tiers_guide")
     page.wait_for_timeout(200)
     assert page.locator('[data-testid="why.drawer"]').is_visible()
-    assert page.locator('[data-testid="why.tier_our_field"]').is_visible()
+    assert page.locator('[data-testid="why.tier_card"][data-item="our_field"]').is_visible()
     _real_click(page, "why.close")
 
+    _real_click(page, "home.see_all_tasks")
+    _real_click(page, "nav.home")
     _real_click(page, "home.learn_quick_build")
     page.wait_for_timeout(200)
     _real_click(page, "nav.home")
+    for tile_id in [
+        "home.tile_listen",
+        "home.tile_lookup",
+        "home.tile_library",
+        "home.tile_maps",
+        "home.tile_engineering",
+        "home.tile_alerts",
+        "home.tile_transmit",
+    ]:
+        _real_click(page, tile_id)
+        _real_click(page, "nav.home")
 
     _real_click(page, "nav.settings")
     for theme_btn in [
@@ -513,10 +749,13 @@ def test_transmit_hardfloor_safety_interlock_and_fault_injection(
     _real_click(page, "nav.transmit")
     page.wait_for_timeout(250)
 
-    # 1. Hard Floor check on 121.5 MHz emergency band and amateur band presets
+    # 1. Hard Floor check on 121.5 MHz emergency band, airband advisory, and amateur band presets
     for preset_id in ["tx.preset_40m", "tx.preset_20m", "tx.preset_10m", "tx.preset_70cm"]:
         _real_click(page, preset_id)
         page.wait_for_timeout(100)
+    _real_click(page, "tx.preset_airband")
+    page.wait_for_timeout(150)
+    _real_fill(page, "tx.confirm_input", "CONFIRM")
     _real_click(page, "tx.preset_1215")
     page.wait_for_timeout(350)
     citation_text = page.locator('[data-testid="tx.citation_badge"]').inner_text()
@@ -525,16 +764,32 @@ def test_transmit_hardfloor_safety_interlock_and_fault_injection(
     assert "WOULD BLOCK" in verdict_text or "BLOCKED" in verdict_text
     page.screenshot(path=str(SCREENSHOT_DIR / "03_transmit_safety_console.png"))
 
-    # 2. Switch to valid 2m amateur simplex 146.520 MHz, confirm LPF, Arm (with confirm), and Key
+    # 2. Switch to valid 2m amateur simplex 146.520 MHz, test dummy-load confirm/cancel, arm cancel/confirm, and Key/Unkey
     _real_click(page, "tx.preset_2m")
+    _real_fill(page, "tx.freq_input", "146.520")
+    _real_select(page, "tx.mode_select", "NFM")
+    _real_fill(page, "tx.bw_input", "12.5")
+    _real_fill(page, "tx.power_input", "5")
+    _real_fill(page, "tx.station_id", "OUR-E2E")
     lpf_box = page.locator('[data-testid="tx.lpf_checkbox"]')
     if not lpf_box.is_checked():
         lpf_box.check()
     _record_interaction("tx.lpf_checkbox", "mouse", "enabled")
+    if "LIVE" in page.locator('[data-testid="tx.dummy_load_toggle"]').inner_text():
+        _real_click(page, "tx.dummy_load_toggle")
+        page.wait_for_timeout(150)
+    _real_click(page, "tx.dummy_load_toggle")
+    _real_click(page, "tx.dummy_load_cancel")
+    _real_click(page, "tx.dummy_load_toggle")
+    _real_click(page, "tx.dummy_load_confirm")
+    page.wait_for_timeout(120)
+    _real_click(page, "tx.dummy_load_toggle")
     _real_click(page, "tx.preflight_btn")
     page.wait_for_timeout(250)
     arm_btn = page.locator('[data-testid="tx.arm_btn"]')
     if "ARMED" not in arm_btn.inner_text():
+        _real_click(page, "tx.arm_btn")
+        _real_click(page, "tx.arm_cancel")
         _real_click(page, "tx.arm_btn")
         _real_click(page, "tx.arm_confirm")
         page.wait_for_timeout(200)
@@ -542,10 +797,27 @@ def test_transmit_hardfloor_safety_interlock_and_fault_injection(
     page.wait_for_timeout(250)
     strip_text = page.locator('[data-testid="safety.strip"]').inner_text()
     assert "TX" in strip_text or "KEYED" in strip_text
+    _real_click(page, "tx.unkey_btn")
+    page.wait_for_timeout(150)
 
-    # 3. Inject SWR Spike via God-Mode Drawer and confirm immediate FAULT latch
+    # Re-arm and key before SWR spike fault test
+    if "ARMED" not in page.locator('[data-testid="tx.arm_btn"]').inner_text():
+        _real_click(page, "tx.arm_btn")
+        _real_click(page, "tx.arm_confirm")
+        page.wait_for_timeout(150)
+    _real_click(page, "tx.key_btn")
+    page.wait_for_timeout(200)
+
+    # 3. Inject faults via God-Mode Drawer and confirm immediate FAULT latch + reset cancel/confirm
     _real_click(page, "topbar.godmode")
     page.wait_for_timeout(200)
+    _real_select(page, "godmode.scenario_select", "fm_city_broadcast")
+    _real_select(page, "godmode.antenna_select", "ant_vdipole_137")
+    _real_click(page, "godmode.dummy_load_toggle")
+    _real_click(page, "godmode.dummy_load_toggle")
+    _real_click(page, "godmode.fault_interlock")
+    _real_click(page, "godmode.fault_heartbeat")
+    _real_click(page, "godmode.fault_overtemp")
     _real_click(page, "godmode.fault_swr")
     page.wait_for_timeout(300)
     strip_after_fault = page.locator('[data-testid="safety.strip"]').inner_text()
@@ -554,6 +826,8 @@ def test_transmit_hardfloor_safety_interlock_and_fault_injection(
     _real_click(page, "godmode.fault_clear")
     page.wait_for_timeout(200)
     _real_click(page, "godmode.close")
+    _real_click(page, "tx.reset_fault_btn")
+    _real_click(page, "tx.reset_fault_cancel")
     _real_click(page, "tx.reset_fault_btn")
     _real_click(page, "tx.reset_fault_confirm")
     page.wait_for_timeout(200)
@@ -578,10 +852,16 @@ def test_portable_bezel_800x480_and_mobile_360px_skins(
     _real_click(page_port, "skin.portable")
     _real_click(page_port, "home.tile_explore")
     page_port.wait_for_timeout(900)
+    _real_select(page_port, "bezel.step_select", "25000")
     _real_click(page_port, "bezel.vfo_up")
+    _real_click(page_port, "bezel.vfo_down")
+    _real_click(page_port, "bezel.arm_toggle")
+    _real_click(page_port, "bezel.ptt_trigger")
+    _real_click(page_port, "bezel.arm_toggle")
     page_port.wait_for_timeout(250)
     _assert_no_overflow_and_safety_visible(page_port)
     page_port.screenshot(path=str(SCREENSHOT_DIR / "02_portable_bezel_800x480.png"))
+    _real_click(page_port, "skin.desktop")
     assert not errs_p and not cerrs_p
     ctx_port.close()
 
@@ -593,8 +873,12 @@ def test_portable_bezel_800x480_and_mobile_360px_skins(
     page_mob.wait_for_timeout(500)
     strip_box = page_mob.locator('[data-testid="safety.strip"]').bounding_box()
     assert strip_box is not None and strip_box["height"] < 90.0, f"Mobile strip too tall: {strip_box}"
+    _real_click(page_mob, "safety.details_toggle")
+    _real_click(page_mob, "safety.details_toggle")
     _real_click(page_mob, "mobile.nav_more")
     assert page_mob.locator('[data-testid="mobile.more_sheet"]').is_visible()
+    _real_click(page_mob, "mobile.more_close")
+    _real_click(page_mob, "mobile.nav_more")
     _real_click(page_mob, "mobile.more_settings")
     page_mob.wait_for_timeout(200)
     _assert_no_overflow_and_safety_visible(page_mob)
@@ -616,8 +900,8 @@ def test_portable_bezel_800x480_and_mobile_360px_skins(
     errs_t, cerrs_t, _ = _attach_error_collectors(page_tab)
     page_tab.goto(live_daemon_url, wait_until="networkidle")
     _assert_no_overflow_and_safety_visible(page_tab)
-    page_tab.locator('[data-testid="home.tile_explore"]').tap()
-    _record_interaction("home.tile_explore_tablet", "touch", "enabled")
+    _resolve(page_tab, "home.tile_explore")[1].tap()
+    _record_interaction("home.tile_btn", "touch", "enabled")
     page_tab.wait_for_timeout(250)
     page_tab.keyboard.press("]")
     _record_interaction("keyboard.bracket_step", "keyboard", "enabled")
@@ -644,7 +928,7 @@ def test_workbench_and_firmware_dryrun_ui_flows(
     _real_click(page, "nav.settings")
     page.wait_for_timeout(300)
 
-    fw_btns = page.locator('[data-testid^="settings.fw_dryrun_"]')
+    fw_btns = page.locator('[data-testid="settings.fw_dryrun_btn"]')
     assert fw_btns.count() >= 1, "No firmware dry-run buttons rendered"
     first_fw_id = fw_btns.first.get_attribute("data-testid") or "settings.fw_dryrun_first"
     fw_btns.first.click()
@@ -653,16 +937,52 @@ def test_workbench_and_firmware_dryrun_ui_flows(
     fw_out = page.locator('[data-testid="settings.fw_dryrun_result"]').inner_text()
     assert "SHA-256" in fw_out or "VERIFIED" in fw_out
 
+    _real_select(page, "settings.wb_kind", "pack")
     _real_fill(page, "settings.wb_prompt", "Add a 433.92 MHz temperature sensor receive task")
     _real_click(page, "settings.wb_generate")
     page.wait_for_timeout(300)
     wb_out = page.locator('[data-testid="settings.wb_result"]').inner_text()
     assert "receive" in wb_out.lower()
     _real_click(page, "settings.wb_approve")
+    _real_click(page, "settings.wb_discard")
 
     assert not page_errors and not console_errors
     CASE_STATUS[case_name] = "passed"
     context.close()
+
+
+def test_offline_banner_retry_reconnects(browser_instance: Browser, tmp_path: Path) -> None:
+    """Kill the daemon, confirm the offline banner, restart on the same port, and retry."""
+    CASE_STATUS["offline_banner_retry"] = "failed"
+    port = _find_free_port()
+    base_url = f"http://127.0.0.1:{port}"
+    args = [
+        str(DAEMON_BIN), "--host", "127.0.0.1", "--port", str(port), "--data-dir", str(DATA_DIR),
+        "--ui-dir", str(UI_DIST_DIR), "--recordings-dir", str(tmp_path / "rec"), "--no-browser",
+    ]
+    proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=str(REPO_ROOT))
+    context = browser_instance.new_context(viewport={"width": 1280, "height": 800})
+    page = context.new_page()
+    proc2: subprocess.Popen[bytes] | None = None
+    try:
+        _wait_for_health(base_url)
+        page.goto(base_url, wait_until="networkidle")
+        proc.terminate()
+        proc.wait(timeout=5)
+        page.locator('[data-testid="app.offline_banner"]').wait_for(state="visible", timeout=20000)
+        _real_click(page, "app.retry_connect")
+        page.locator('[data-testid="app.offline_banner"]').wait_for(state="visible", timeout=20000)
+        proc2 = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=str(REPO_ROOT))
+        _wait_for_health(base_url)
+        page.locator('[data-testid="app.offline_banner"]').wait_for(state="hidden", timeout=20000)
+        assert not page.locator('[data-testid="app.offline_banner"]').is_visible()
+        CASE_STATUS["offline_banner_retry"] = "passed"
+    finally:
+        context.close()
+        for running in (proc, proc2):
+            if running is not None and running.poll() is None:
+                running.terminate()
+                running.wait(timeout=5)
 
 
 def test_standalone_binary_self_test_isolated_cwd(tmp_path: Path) -> None:

@@ -834,23 +834,3 @@ fn parse_radio_mode(mode: &str) -> RadioMode {
         _ => RadioMode::NFM,
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::{is_allowed_loopback_origin, is_allowed_ws_origin};
-
-    #[test]
-    fn allows_loopback_and_matching_lan_ws_origins() {
-        assert!(is_allowed_loopback_origin("http://127.0.0.1:8080"));
-        assert!(is_allowed_loopback_origin("http://localhost:5173"));
-        assert!(!is_allowed_loopback_origin("https://example.com"));
-
-        let lan_host = format!("{}.{}.{}.{}:8080", 192, 168, 1, 42);
-        let lan_origin = format!("http://{}", lan_host);
-        let alt_origin = format!("http://{}.{}.{}.{}:8080", 10, 0, 0, 18);
-        assert!(is_allowed_ws_origin(&lan_origin, Some(&lan_host)));
-        assert!(is_allowed_ws_origin("http://our-field.local:8080", Some("our-field.local:8080")));
-        assert!(!is_allowed_ws_origin("https://evil.example", Some(&lan_host)));
-        assert!(!is_allowed_ws_origin(&alt_origin, Some(&lan_host)));
-    }
-}

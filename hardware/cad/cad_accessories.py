@@ -16,7 +16,7 @@ from hardware.cad.mesh_kernel import (
 )
 
 
-def _add_m3_boss(
+def add_m3_boss(
     builder: RectilinearManifoldBuilder,
     cx_mm: float,
     cy_mm: float,
@@ -171,7 +171,7 @@ def build_lpf_filter_bank() -> SolidMesh:
     lpf_b.add_y_bore(60.0, 20.5, 0.5 * specs.DE9_SCREW_BORE_MM, 0.0, wall_mm, pad_half_mm=2.0)
     lpf_b.add_y_bore(85.0, 20.5, 0.5 * specs.DE9_SCREW_BORE_MM, 0.0, wall_mm, pad_half_mm=2.0)
     for cx_mm, cy_mm in ((8.0, 8.0), (137.0, 8.0), (8.0, 87.0), (137.0, 87.0)):
-        _add_m3_boss(lpf_b, cx_mm, cy_mm, 3.0, 35.0)
+        add_m3_boss(lpf_b, cx_mm, cy_mm, 3.0, 35.0)
     return lpf_b.build()
 
 
@@ -192,7 +192,7 @@ def build_swr_coupler_bridge() -> SolidMesh:
     swr_b.add_y_bore(26.0, 16.0, 3.2, 0.0, wall_mm, pad_half_mm=4.6)
     swr_b.add_y_bore(60.0, 16.0, 3.2, 0.0, wall_mm, pad_half_mm=4.6)
     for cx_mm, cy_mm in ((7.5, 7.5), (78.5, 7.5), (7.5, 46.5), (78.5, 46.5)):
-        _add_m3_boss(swr_b, cx_mm, cy_mm, 3.0, 28.0)
+        add_m3_boss(swr_b, cx_mm, cy_mm, 3.0, 28.0)
     return swr_b.build()
 
 

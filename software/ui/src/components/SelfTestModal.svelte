@@ -2,6 +2,7 @@
   import { apiClient } from '../lib/api';
   import { toFriendlyError } from '../lib/errors';
   import { selfTestReport, showSelfTestModal } from '../lib/stores';
+  import { TOOLTIPS } from '../lib/strings';
 
   let loading = false;
   let errorText = '';
@@ -47,22 +48,21 @@
   <div
     class="modal-backdrop"
     role="presentation"
-    on:click|self={closeModal}
   >
     <div
       class="modal-panel stack"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="selftest-title"
+      aria-labelledby="selftest.title"
       data-testid="selftest.modal"
     >
       <div class="row-wrap" style="justify-content: space-between;">
-        <h2 id="selftest-title">One-Tap System Self-Test</h2>
+        <h2 id="selftest.title">One-Tap System Self-Test</h2>
         <button
           type="button"
           data-testid="selftest.close"
           aria-label="Close self-test modal"
-          title="Close Self-Test Dialog"
+          title={TOOLTIPS.selftestClose}
           on:click={closeModal}
         >
           Close
@@ -76,7 +76,7 @@
           disabled={loading}
           data-testid="selftest.rerun"
           aria-label="Run diagnostic self-test again"
-          title="Re-run Full Diagnostic Self-Test"
+          title={TOOLTIPS.selftestRerun}
           on:click={executeSelfTest}
         >
           {loading ? 'Running Diagnostics...' : 'Re-run Self-Test'}

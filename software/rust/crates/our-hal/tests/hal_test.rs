@@ -1,4 +1,4 @@
-use our_contracts::{from_yaml_str, HardwareProfile, SimScenario};
+use our_contracts::{from_yaml_str, workspace_data_dir, HardwareProfile, SimScenario};
 use our_dsp::{write_sigmf, SigMfCapture, SigMfGlobal, SigMfMeta};
 use our_hal::{
     AmplifierLinkHal, FileHal, NetworkHal, NetworkProtocol, RadioHal, RigHamlibHal, SerialLoRaHal,
@@ -8,16 +8,10 @@ use our_sim::OurSimEngine;
 use std::fs;
 use std::io::{Read, Write};
 use std::net::TcpListener;
-use std::path::PathBuf;
 use std::thread;
 
-fn data_path() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("..")
-        .join("..")
-        .join("..")
-        .join("data")
+fn data_path() -> std::path::PathBuf {
+    workspace_data_dir(env!("CARGO_MANIFEST_DIR"))
 }
 
 fn load_profile(name: &str) -> HardwareProfile {

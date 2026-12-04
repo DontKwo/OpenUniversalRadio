@@ -1,6 +1,9 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+#[cfg(test)]
+use our_contracts::DataBundle;
+
 include!(concat!(env!("OUT_DIR"), "/embedded_assets.rs"));
 
 #[cfg(target_os = "windows")]
@@ -91,20 +94,17 @@ pub fn has_embedded_ui() -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-    use our_contracts::DataBundle;
-
     #[test]
     fn extracts_schema_valid_data_bundle_and_preserves_user_edits() {
-        assert!(!EMBEDDED_DATA_FILES.is_empty());
+        assert!(!super::EMBEDDED_DATA_FILES.is_empty());
         let temp_dir = tempfile::tempdir().expect("create tempdir");
         let target = temp_dir.path().join("our_data");
 
-        let resolved = resolve_or_extract_data_dir(&target).expect("extract embedded data");
+        let resolved = super::resolve_or_extract_data_dir(&target).expect("extract embedded data");
         assert_eq!(resolved, target);
         assert!(resolved.join("hardfloor.yaml").is_file());
 
-        let bundle = DataBundle::load_from_dir(&resolved).expect("load extracted DataBundle");
+        let bundle = super::DataBundle::load_from_dir(&resolved).expect("load extracted DataBundle");
         assert!(bundle.hardfloor.entries.len() >= 50);
         assert!(bundle.profiles.len() >= 18);
         assert!(bundle.tasks.len() >= 12);
@@ -113,24 +113,24 @@ mod tests {
 
         let custom_marker = "# user custom note\n";
         let cfg_path = resolved.join("config").join("default_config.yaml");
-        let mut modified = fs::read_to_string(&cfg_path).expect("read config");
+        let mut modified = super::fs::read_to_string(&cfg_path).expect("read config");
         modified.push_str(custom_marker);
-        fs::write(&cfg_path, &modified).expect("write user edit");
+        super::fs::write(&cfg_path, &modified).expect("write user edit");
 
-        let resolved_again = resolve_or_extract_data_dir(&target).expect("re-resolve existing data dir");
+        let resolved_again = super::resolve_or_extract_data_dir(&target).expect("re-resolve existing data dir");
         assert_eq!(resolved_again, target);
-        let after = fs::read_to_string(&cfg_path).expect("re-read config");
+        let after = super::fs::read_to_string(&cfg_path).expect("re-read config");
         assert!(after.ends_with(custom_marker));
 
         let another_sub = temp_dir.path().join("partial_data");
-        fs::create_dir_all(another_sub.join("config")).expect("create partial dir");
-        fs::write(
+        super::fs::create_dir_all(another_sub.join("config")).expect("create partial dir");
+        super::fs::write(
             another_sub.join("config").join("default_config.yaml"),
             &modified,
         )
         .expect("seed user file without hardfloor");
-        resolve_or_extract_data_dir(&another_sub).expect("extract missing files only");
-        let preserved = fs::read_to_string(another_sub.join("config").join("default_config.yaml"))
+        super::resolve_or_extract_data_dir(&another_sub).expect("extract missing files only");
+        let preserved = super::fs::read_to_string(another_sub.join("config").join("default_config.yaml"))
             .expect("read preserved config");
         assert_eq!(preserved, modified);
     }

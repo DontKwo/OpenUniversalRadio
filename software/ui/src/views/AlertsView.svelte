@@ -1,7 +1,7 @@
 <script lang="ts">
   import { pushToast } from '../lib/errors';
   import { alertEvents, alertRules, daemonStatus, tuneRadio } from '../lib/stores';
-  import { formatFrequencyHz } from '../lib/strings';
+  import { formatFrequencyHz, TOOLTIPS } from '../lib/strings';
   import type { AlertRule } from '../lib/types';
 
   let newLabel = 'Custom Band Watch';
@@ -55,56 +55,59 @@
     <strong>Add Frequency Occupancy Watch Rule</strong>
     <form class="row-wrap" on:submit|preventDefault={addWatchRule}>
       <div class="field-group">
-        <label class="field-label" for="alerts-label">Rule Name</label>
+        <label class="field-label" for="alerts.rule_label">Rule Name</label>
         <input
-          id="alerts-label"
+          id="alerts.rule_label"
           type="text"
           data-testid="alerts.rule_label"
           aria-label="Alert watch rule label"
-          title="Watch Rule Description"
+          title={TOOLTIPS.alertsRuleLabel}
           bind:value={newLabel}
         />
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="alerts-freq">Frequency (MHz)</label>
+        <label class="field-label" for="alerts.rule_freq">Frequency (MHz)</label>
         <input
-          id="alerts-freq"
+          id="alerts.rule_freq"
           type="number"
-          step="0.001"
+          step="any"
           min="0.001"
           data-testid="alerts.rule_freq"
           aria-label="Watch center frequency in MHz"
-          title="Target Watch Frequency (MHz)"
+          title={TOOLTIPS.alertsRuleFreq}
           bind:value={newFreqMhz}
+          on:wheel|preventDefault={(evt) => evt.currentTarget.blur()}
         />
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="alerts-tol">Window (+/- kHz)</label>
+        <label class="field-label" for="alerts.rule_tol">Window (+/- kHz)</label>
         <input
-          id="alerts-tol"
+          id="alerts.rule_tol"
           type="number"
           min="1"
           max="500"
           data-testid="alerts.rule_tol"
           aria-label="Watch tolerance window in kHz"
-          title="Tolerance Bandwidth (kHz)"
+          title={TOOLTIPS.alertsRuleTol}
           bind:value={newToleranceKhz}
+          on:wheel|preventDefault={(evt) => evt.currentTarget.blur()}
         />
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="alerts-thresh">Threshold (dBFS)</label>
+        <label class="field-label" for="alerts.rule_threshold">Threshold (dBFS)</label>
         <input
-          id="alerts-thresh"
+          id="alerts.rule_threshold"
           type="number"
           min="-120"
           max="0"
           data-testid="alerts.rule_threshold"
           aria-label="Signal trigger threshold in dBFS"
-          title="Trigger Level (dBFS)"
+          title={TOOLTIPS.alertsRuleThreshold}
           bind:value={newThresholdDbfs}
+          on:wheel|preventDefault={(evt) => evt.currentTarget.blur()}
         />
       </div>
 
@@ -113,7 +116,7 @@
         class="btn-primary"
         data-testid="alerts.add_rule_btn"
         aria-label="Create frequency occupancy watch rule"
-        title="Add Watch Rule"
+        title={TOOLTIPS.alertsAddRule}
       >
         Add Watch Rule
       </button>
@@ -140,18 +143,20 @@
                   type="button"
                   class={rule.enabled ? 'btn-active' : ''}
                   aria-pressed={rule.enabled}
-                  data-testid={`alerts.toggle_${rule.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                  data-testid="alerts.toggle_rule"
+                  data-item={rule.id}
                   aria-label={`Toggle watch rule ${rule.label}`}
-                  title="Enable or Pause Watch Rule"
+                  title={TOOLTIPS.alertsToggleRule}
                   on:click={() => toggleRule(rule.id)}
                 >
                   {rule.enabled ? 'Enabled' : 'Paused'}
                 </button>
                 <button
                   type="button"
-                  data-testid={`alerts.tune_${rule.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                  data-testid="alerts.tune_rule"
+                  data-item={rule.id}
                   aria-label={`Tune spectrum to ${rule.label}`}
-                  title="Tune to Watch Frequency"
+                  title={TOOLTIPS.alertsTuneRule}
                   on:click={() => tuneRadio(rule.freq_hz)}
                 >
                   Tune
@@ -160,18 +165,20 @@
                   <button
                     type="button"
                     class="btn-danger"
-                    data-testid={`alerts.delete_confirm_${rule.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                    data-testid="alerts.delete_confirm"
+                    data-item={rule.id}
                     aria-label={`Confirm delete rule ${rule.label}`}
-                    title="Confirm Remove Rule"
+                    title={TOOLTIPS.alertsDeleteConfirm}
                     on:click={() => removeRule(rule.id)}
                   >
                     Confirm
                   </button>
                   <button
                     type="button"
-                    data-testid={`alerts.delete_cancel_${rule.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                    data-testid="alerts.delete_cancel"
+                    data-item={rule.id}
                     aria-label={`Cancel deleting rule ${rule.label}`}
-                    title="Keep Rule"
+                    title={TOOLTIPS.alertsDeleteCancel}
                     on:click={() => (confirmRemoveRuleId = '')}
                   >
                     Cancel
@@ -180,9 +187,10 @@
                   <button
                     type="button"
                     class="btn-danger"
-                    data-testid={`alerts.delete_${rule.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                    data-testid="alerts.delete_rule"
+                    data-item={rule.id}
                     aria-label={`Delete watch rule ${rule.label}`}
-                    title="Delete Rule"
+                    title={TOOLTIPS.alertsDeleteRule}
                     on:click={() => (confirmRemoveRuleId = rule.id)}
                   >
                     Remove
@@ -204,7 +212,7 @@
             disabled={$alertEvents.length === 0}
             data-testid="alerts.clear_history"
             aria-label="Clear occupancy alert history"
-            title="Clear Trigger Log"
+            title={TOOLTIPS.alertsClearHistory}
             on:click={() => (confirmClearLogPending = true)}
           >
             Clear Log
@@ -216,7 +224,7 @@
               class="btn-danger"
               data-testid="alerts.clear_confirm"
               aria-label="Confirm clearing occupancy alert history"
-              title="Confirm Clear Log"
+              title={TOOLTIPS.alertsClearConfirm}
               on:click={clearHistory}
             >
               Confirm Clear
@@ -225,7 +233,7 @@
               type="button"
               data-testid="alerts.clear_cancel"
               aria-label="Cancel clearing alert history"
-              title="Keep History"
+              title={TOOLTIPS.alertsClearCancel}
               on:click={() => (confirmClearLogPending = false)}
             >
               Cancel

@@ -103,15 +103,15 @@ const DEFAULT_STATUS: DaemonStatus = {
 };
 
 export const BAND_PRESETS: BookmarkItem[] = [
-  { id: 'preset_fm', label: 'FM Broadcast', freq_hz: 100_100_000, mode: 'FM', bandwidth_hz: 200_000 },
-  { id: 'preset_noaa', label: 'NOAA WX', freq_hz: 162_550_000, mode: 'NFM', bandwidth_hz: 16_000 },
-  { id: 'preset_air', label: 'Airband', freq_hz: 124_850_000, mode: 'AM', bandwidth_hz: 12_500 },
-  { id: 'preset_2m', label: '2m Simplex', freq_hz: 146_520_000, mode: 'NFM', bandwidth_hz: 12_500 },
-  { id: 'preset_aprs', label: 'APRS 2m', freq_hz: 144_390_000, mode: 'APRS', bandwidth_hz: 16_000 },
-  { id: 'preset_70cm', label: '70cm Simplex', freq_hz: 446_000_000, mode: 'NFM', bandwidth_hz: 12_500 },
-  { id: 'preset_ism915', label: 'ISM 915', freq_hz: 915_000_000, mode: 'NFM', bandwidth_hz: 250_000 },
-  { id: 'preset_adsb', label: 'ADS-B 1090', freq_hz: 1_090_000_000, mode: 'AM', bandwidth_hz: 2_000_000 },
-  { id: 'preset_20m_ft8', label: '20m FT8', freq_hz: 14_074_000, mode: 'FT8', bandwidth_hz: 3_000 },
+  { id: 'preset.fm', label: 'FM Broadcast', freq_hz: 100_100_000, mode: 'FM', bandwidth_hz: 200_000 },
+  { id: 'preset.noaa', label: 'NOAA WX', freq_hz: 162_550_000, mode: 'NFM', bandwidth_hz: 16_000 },
+  { id: 'preset.air', label: 'Airband', freq_hz: 124_850_000, mode: 'AM', bandwidth_hz: 12_500 },
+  { id: 'preset.2m', label: '2m Simplex', freq_hz: 146_520_000, mode: 'NFM', bandwidth_hz: 12_500 },
+  { id: 'preset.aprs', label: 'APRS 2m', freq_hz: 144_390_000, mode: 'APRS', bandwidth_hz: 16_000 },
+  { id: 'preset.70cm', label: '70cm Simplex', freq_hz: 446_000_000, mode: 'NFM', bandwidth_hz: 12_500 },
+  { id: 'preset.ism915', label: 'ISM 915', freq_hz: 915_000_000, mode: 'NFM', bandwidth_hz: 250_000 },
+  { id: 'preset.adsb', label: 'ADS-B 1090', freq_hz: 1_090_000_000, mode: 'AM', bandwidth_hz: 2_000_000 },
+  { id: 'preset.20m_ft8', label: '20m FT8', freq_hz: 14_074_000, mode: 'FT8', bandwidth_hz: 3_000 },
 ];
 
 const initialSkin: DeviceSkin =
@@ -139,8 +139,8 @@ export const showVfoKeypad = writable<boolean>(false);
 export const showControlsModal = writable<boolean>(false);
 export const whyDrawerTab = writable<'glossary' | 'tiers'>('glossary');
 
-export type InputDeviceKind = 'pointer' | 'touch' | 'keyboard' | 'gamepad';
-export const activeInputKind = writable<InputDeviceKind>('pointer');
+export type PointerDeviceKind = 'pointer' | 'touch' | 'keyboard' | 'gamepad';
+export const activeInputKind = writable<PointerDeviceKind>('pointer');
 export const connectedGamepads = writable<string[]>([]);
 export const lastInputSummary = writable<string>('Mouse & Keyboard ready');
 export const companionLanIps = writable<string[]>([]);
@@ -172,7 +172,7 @@ export const bookmarks = writable<BookmarkItem[]>(readStored<BookmarkItem[]>('ou
 export const alertRules = writable<AlertRule[]>(
   readStored<AlertRule[]>('our.alert_rules', [
     {
-      id: 'rule_noaa_wx',
+      id: 'rule.noaa_wx',
       label: 'NOAA Weather Carrier Watch',
       freq_hz: 162_550_000,
       tolerance_hz: 25_000,
@@ -180,7 +180,7 @@ export const alertRules = writable<AlertRule[]>(
       enabled: true,
     },
     {
-      id: 'rule_aprs_2m',
+      id: 'rule.aprs_2m',
       label: 'APRS National Packet Burst',
       freq_hz: 144_390_000,
       tolerance_hz: 15_000,

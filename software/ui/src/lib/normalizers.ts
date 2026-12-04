@@ -30,15 +30,15 @@ function asNumber(value: unknown, fallback: number): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
 }
 
-function asString(value: unknown, fallback = ''): string {
+function asString(value: unknown, fallback: string = ''): string {
   return typeof value === 'string' ? value : fallback;
 }
 
-function asBool(value: unknown, fallback = false): boolean {
+function asBool(value: unknown, fallback: boolean = false): boolean {
   return typeof value === 'boolean' ? value : fallback;
 }
 
-export function normalizeSafetyState(raw: unknown, fallbackDummyLoad = true): SafetyStateSnapshot {
+export function normalizeSafetyState(raw: unknown, fallbackDummyLoad: boolean = true): SafetyStateSnapshot {
   const rec = asRecord(raw);
   const rawState = asString(rec.state, 'IDLE');
   const reasonVal = typeof rec.reason === 'string'
@@ -77,7 +77,7 @@ export function normalizeSafetyState(raw: unknown, fallbackDummyLoad = true): Sa
   };
 }
 
-export function normalizeTelemetry(raw: unknown, fallbackNoiseFloor = -96): TelemetrySnapshot {
+export function normalizeTelemetry(raw: unknown, fallbackNoiseFloor: number = -96): TelemetrySnapshot {
   const rec = asRecord(raw);
   return {
     forward_power_w: asNumber(rec.forward_power_w, 0),
@@ -363,11 +363,8 @@ export function normalizePreflight(raw: unknown): TransmitPreflightResult {
       ? (rec.warnings as string[])
       : [];
   const blockedBy = typeof rec.blocked_by === 'string' ? rec.blocked_by : null;
-  const hardfloorBlocked = typeof rec.hardfloor_blocked === 'boolean'
-    ? rec.hardfloor_blocked
-    : Boolean(hf.blocked_by_hardfloor)
-      || blockedBy === 'hard_floor'
-      || (hf.allowed === false && !asBool(hf.would_block, false));
+  const inferredBlocked = Boolean(hf.blocked_by_hardfloor) || blockedBy === 'hard_floor' || (hf.allowed === false && !asBool(hf.would_block, false));
+  const hardfloorBlocked = typeof rec.hardfloor_blocked === 'boolean' ? rec.hardfloor_blocked : inferredBlocked;
   const reasons = [...rawReasons];
   const blockedLabel = blockedBy ? (BLOCK_REASON_LABELS[blockedBy] ?? blockedBy) : null;
   if (blockedLabel && !reasons.some((r) => r.includes(blockedLabel))) {
@@ -444,9 +441,8 @@ export function normalizeRfExposure(raw: unknown): RfExposureResult {
   const rec = asRecord(raw);
   const mpeCtrl = asNumber(rec.mpe_controlled_w_m2, 50) / 10;
   const mpeUnctrl = asNumber(rec.mpe_uncontrolled_w_m2, 10) / 10;
-  const pdMw = typeof rec.power_density_mw_cm2 === 'number'
-    ? rec.power_density_mw_cm2
-    : asNumber(rec.power_density_at_1m_w_m2, 0) / 10;
+  const fallbackPdMw = asNumber(rec.power_density_at_1m_w_m2, 0) / 10;
+  const pdMw = typeof rec.power_density_mw_cm2 === 'number' ? rec.power_density_mw_cm2 : fallbackPdMw;
   const safeUnctrl = asNumber(rec.safe_distance_uncontrolled_m ?? rec.uncontrolled_safe_distance_m, 0);
   const safeCtrl = asNumber(rec.safe_distance_controlled_m ?? rec.controlled_safe_distance_m, 0);
   return {

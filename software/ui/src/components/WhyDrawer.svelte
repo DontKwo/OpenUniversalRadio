@@ -1,6 +1,6 @@
 <script lang="ts">
   import { activeView, showWhyDrawer, whyDrawerTab } from '../lib/stores';
-  import { GLOSSARY_ENTRIES, RADIO_TIER_ITEMS, VIEW_TITLES } from '../lib/strings';
+  import { GLOSSARY_ENTRIES, RADIO_TIER_ITEMS, TOOLTIPS, VIEW_TITLES } from '../lib/strings';
 
   let searchTerm = '';
 
@@ -45,22 +45,21 @@
   <div
     class="drawer-backdrop"
     role="presentation"
-    on:click|self={closeDrawer}
   >
     <div
       class="drawer-panel stack"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="why-title"
+      aria-labelledby="why.title"
       data-testid="why.drawer"
     >
       <div class="row-wrap" style="justify-content: space-between;">
-        <h2 id="why-title">Why? Guide &amp; Reference</h2>
+        <h2 id="why.title">Why? Guide &amp; Reference</h2>
         <button
           type="button"
           data-testid="why.close"
           aria-label="Close Why glossary drawer"
-          title="Close Why Drawer"
+          title={TOOLTIPS.whyClose}
           on:click={closeDrawer}
         >
           Close
@@ -75,7 +74,7 @@
           class={$whyDrawerTab === 'glossary' ? 'btn-active' : ''}
           data-testid="why.tab_glossary"
           aria-label="Open RF glossary and screen explanation"
-          title="RF Glossary & Screen Context"
+          title={TOOLTIPS.whyTabGlossary}
           on:click={() => whyDrawerTab.set('glossary')}
         >
           RF Glossary
@@ -87,7 +86,7 @@
           class={$whyDrawerTab === 'tiers' ? 'btn-active' : ''}
           data-testid="why.tab_tiers"
           aria-label="Open hardware tiers and zero-dead-end upgrade guide"
-          title="Hardware Tiers & Upgrade Guide"
+          title={TOOLTIPS.whyTabTiers}
           on:click={() => whyDrawerTab.set('tiers')}
         >
           Hardware Tiers &amp; Upgrades
@@ -101,13 +100,13 @@
         </div>
 
         <div class="field-group">
-          <label class="field-label" for="why-search">Filter RF Glossary</label>
+          <label class="field-label" for="why.search">Filter RF Glossary</label>
           <input
-            id="why-search"
+            id="why.search"
             type="search"
             data-testid="why.search"
             aria-label="Search RF glossary terms"
-            title="Search RF Glossary"
+            title={TOOLTIPS.whySearchGlossary}
             placeholder="Search Hard Floor, LPF, OET-65..."
             bind:value={searchTerm}
           />
@@ -136,13 +135,13 @@
         </div>
 
         <div class="field-group">
-          <label class="field-label" for="why-tier-search">Filter Hardware Tiers</label>
+          <label class="field-label" for="why.tier_search">Filter Hardware Tiers</label>
           <input
-            id="why-tier-search"
+            id="why.tier_search"
             type="search"
             data-testid="why.tier_search"
             aria-label="Search hardware tiers"
-            title="Search Hardware Tiers"
+            title={TOOLTIPS.whySearchTiers}
             placeholder="Search Nano, Field, Pocket, Pro..."
             bind:value={searchTerm}
           />
@@ -153,7 +152,7 @@
         {:else}
           <div class="stack" data-testid="why.tiers_list">
             {#each filteredTiers as tier (tier.id)}
-              <article class="card-elevated stack" data-testid={`why.tier_${tier.id}`}>
+              <article class="card-elevated stack" data-testid="why.tier_card" data-item={tier.id}>
                 <div class="row-wrap" style="justify-content: space-between;">
                   <strong>{tier.name}</strong>
                   <div class="row-wrap" style="gap: 0.35rem;">

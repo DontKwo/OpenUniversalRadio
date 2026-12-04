@@ -74,9 +74,9 @@
   </div>
 
   <div class="topbar-cluster">
-    <label class="field-label" for="complexity-select">Mode:</label>
+    <label class="field-label" for="topbar.complexity">Mode:</label>
     <select
-      id="complexity-select"
+      id="topbar.complexity"
       data-testid="topbar.complexity"
       aria-label="Adaptive interface complexity level"
       title={TOOLTIPS.complexitySelect}
