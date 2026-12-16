@@ -22,7 +22,7 @@ authors = ["Open Universal Radio Contributors"]
 [workspace.dependencies]
 anyhow = "1.0"
 axum = "0.8"
-base64 = "0.22"
+base64 = "0.23"
 bytes = "1.11"
 clap = { version = "4.6", features = ["derive"] }
 futures-util = "0.3"
