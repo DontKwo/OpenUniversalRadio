@@ -367,7 +367,7 @@ export function installInputController(): () => void {
     return () => undefined;
   }
 
-  const prevButtons = new Map<number, boolean[]>();
+  let prevButtons = new Map<number, boolean[]>();
   let lastStickStepMs = 0;
   let lastDpadRepeatMs = 0;
   let gamepadPollTimer: ReturnType<typeof setInterval> | null = null;
@@ -383,7 +383,7 @@ export function installInputController(): () => void {
     } else if (pads.length === 0 && gamepadPollTimer !== null) {
       clearInterval(gamepadPollTimer);
       gamepadPollTimer = null;
-      prevButtons.clear();
+      prevButtons = new Map<number, boolean[]>();
     }
   }
 

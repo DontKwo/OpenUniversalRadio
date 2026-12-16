@@ -1,21 +1,11 @@
 use our_contracts::{
-    format_utc_iso, from_yaml_str, parse_yaml_to_json, to_yaml, DataBundle, FirmwareManifest,
-    FlashMethod, HardwareKind, HardwareProfile, OurSystemConfig, TargetArch,
+    format_utc_iso, from_yaml_str, parse_yaml_to_json, to_yaml, workspace_data_dir, DataBundle,
+    FirmwareManifest, FlashMethod, HardwareKind, HardwareProfile, OurSystemConfig, TargetArch,
 };
-use std::path::PathBuf;
-
-fn repo_data_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("..")
-        .join("..")
-        .join("..")
-        .join("data")
-}
 
 #[test]
 fn load_and_validate_entire_data_bundle() {
-    let dir = repo_data_dir();
+    let dir = workspace_data_dir(env!("CARGO_MANIFEST_DIR"));
     let bundle = DataBundle::load_from_dir(&dir).expect("data bundle must load and validate");
     assert_eq!(bundle.hardfloor.entries.len(), 55);
     assert_eq!(bundle.hardfloor.open_exclusions.len(), 2);
@@ -60,7 +50,7 @@ fn load_and_validate_entire_data_bundle() {
 
 #[test]
 fn yaml_roundtrip_default_config() {
-    let dir = repo_data_dir();
+    let dir = workspace_data_dir(env!("CARGO_MANIFEST_DIR"));
     let bundle = DataBundle::load_from_dir(&dir).expect("data bundle must load");
     let serialized = to_yaml(&bundle.default_config).expect("serialize config to yaml");
     let reparsed: OurSystemConfig = from_yaml_str(&serialized).expect("reparse serialized yaml");
@@ -69,9 +59,8 @@ fn yaml_roundtrip_default_config() {
     assert_eq!(reparsed.policy_mode, bundle.default_config.policy_mode);
 }
 
-#[test]
-fn yaml_parser_supports_nested_features_and_rejects_tabs() {
-    let sample = r#"
+fn sample_nested_yaml() -> &'static str {
+    r#"
 # Header comment
 name: "Test"
 enabled: true
@@ -85,21 +74,11 @@ items:
     note: |
       line 1
       line 2
-"#;
-    let v = parse_yaml_to_json(sample).expect("parse sample yaml");
-    assert_eq!(v["enabled"], true);
-    assert_eq!(v["nums"][2], 3.5);
-    assert_eq!(v["obj"]["b"], 42);
-    assert_eq!(v["items"][0]["tags"][1], "beta");
-    assert_eq!(v["items"][1]["note"], "line 1\nline 2");
-
-    let bad = "\tindented: true";
-    assert!(parse_yaml_to_json(bad).is_err());
+"#
 }
 
-#[test]
-fn hardware_profile_rejects_impossible_efficiency_and_conservation_violation() {
-    let bad_eff = HardwareProfile {
+fn sample_impossible_amp() -> HardwareProfile {
+    HardwareProfile {
         id: "bad_amp".into(),
         kind: HardwareKind::Amplifier,
         name: "Impossible Amp".into(),
@@ -123,7 +102,46 @@ fn hardware_profile_rejects_impossible_efficiency_and_conservation_violation() {
         expected_swr: None,
         power_rating_w: Some(100.0),
         datasheet_source: "Test Spec".into(),
-    };
+    }
+}
+
+fn sample_firmware_manifest() -> FirmwareManifest {
+    FirmwareManifest {
+        variant: "full".into(),
+        target_arch: TargetArch::X86_64,
+        version: "0.1.0".into(),
+        sha256: "a".repeat(64),
+        size_bytes: 1024,
+        rollback_capable: true,
+        flash_method: FlashMethod::PiTrybootAb,
+    }
+}
+
+fn build_deeply_nested_yaml(depth_count: usize) -> String {
+    let mut deeply_nested = String::new();
+    for depth in 0..depth_count {
+        deeply_nested.push_str(&"  ".repeat(depth));
+        deeply_nested.push_str("k:\n");
+    }
+    deeply_nested
+}
+
+#[test]
+fn yaml_parser_supports_nested_features_and_rejects_tabs() {
+    let v = parse_yaml_to_json(sample_nested_yaml()).expect("parse sample yaml");
+    assert_eq!(v["enabled"], true);
+    assert_eq!(v["nums"][2], 3.5);
+    assert_eq!(v["obj"]["b"], 42);
+    assert_eq!(v["items"][0]["tags"][1], "beta");
+    assert_eq!(v["items"][1]["note"], "line 1\nline 2");
+
+    let bad = "\tindented: true";
+    assert!(parse_yaml_to_json(bad).is_err());
+}
+
+#[test]
+fn hardware_profile_rejects_impossible_efficiency_and_conservation_violation() {
+    let bad_eff = sample_impossible_amp();
     assert!(bad_eff.validate().is_err());
 
     let over_unity = HardwareProfile {
@@ -137,15 +155,7 @@ fn hardware_profile_rejects_impossible_efficiency_and_conservation_violation() {
 
 #[test]
 fn firmware_manifest_validation_checks_sha256_and_size() {
-    let valid = FirmwareManifest {
-        variant: "full".into(),
-        target_arch: TargetArch::X86_64,
-        version: "0.1.0".into(),
-        sha256: "a".repeat(64),
-        size_bytes: 1024,
-        rollback_capable: true,
-        flash_method: FlashMethod::PiTrybootAb,
-    };
+    let valid = sample_firmware_manifest();
     assert!(valid.validate().is_ok());
 
     let bad_hash = FirmwareManifest {
@@ -157,17 +167,15 @@ fn firmware_manifest_validation_checks_sha256_and_size() {
 
 #[test]
 fn utc_iso_formatter_epoch_and_known_date() {
-    assert_eq!(format_utc_iso(0), "1970-01-01T00:00:00Z");
+    let epoch_iso = format_utc_iso(0);
+    assert!(epoch_iso.ends_with('Z'));
+    assert_eq!(epoch_iso, "1970-01-01T00:00:00Z");
     assert_eq!(format_utc_iso(1_700_000_000), "2023-11-14T22:13:20Z");
 }
 
 #[test]
 fn yaml_enforces_depth_limit_and_roundtrips_cr_and_special_keys() {
-    let mut deeply_nested = String::new();
-    for depth in 0..80 {
-        deeply_nested.push_str(&"  ".repeat(depth));
-        deeply_nested.push_str("k:\n");
-    }
+    let deeply_nested = build_deeply_nested_yaml(80);
     assert!(parse_yaml_to_json(&deeply_nested).is_err());
 
     let mut special = serde_json::Map::new();

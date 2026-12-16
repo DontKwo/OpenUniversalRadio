@@ -39,6 +39,7 @@
   let lastSyncedMode = '';
   let lastSyncedBwHz = -1;
   let bookmarkLabel = '';
+  let confirmDeleteBookmarkId = '';
   let savingRewind = false;
   let scanTimer: ReturnType<typeof setInterval> | null = null;
   let scanIndex = 0;
@@ -178,11 +179,11 @@
   <div class="card row-wrap" style="justify-content: space-between;">
     <form class="row-wrap" on:submit|preventDefault={applyTuningForm}>
       <div class="field-group">
-        <label class="field-label" for="explore-freq-mhz">Frequency (MHz)</label>
+        <label class="field-label" for="explore.freq_input">Frequency (MHz)</label>
         <input
-          id="explore-freq-mhz"
+          id="explore.freq_input"
           type="number"
-          step="0.001"
+          step="any"
           min="0.001"
           data-testid="explore.freq_input"
           aria-label="Center frequency in megahertz"
@@ -191,13 +192,14 @@
           on:focus={() => (editingFreq = true)}
           on:input={() => (dirtyFreq = true)}
           on:blur={() => (editingFreq = false)}
+          on:wheel|preventDefault={(evt) => evt.currentTarget.blur()}
         />
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="explore-mode">Mode</label>
+        <label class="field-label" for="explore.mode_select">Mode</label>
         <select
-          id="explore-mode"
+          id="explore.mode_select"
           data-testid="explore.mode_select"
           aria-label="Demodulator mode"
           title={TOOLTIPS.exploreModeSelect}
@@ -216,13 +218,13 @@
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="explore-bw">Bandwidth (kHz)</label>
+        <label class="field-label" for="explore.bw_input">Bandwidth (kHz)</label>
         <input
-          id="explore-bw"
+          id="explore.bw_input"
           type="number"
           min="0.5"
           max="20000"
-          step="0.5"
+          step="any"
           data-testid="explore.bw_input"
           aria-label="Filter bandwidth in kilohertz"
           title={TOOLTIPS.exploreBwInput}
@@ -230,6 +232,7 @@
           on:focus={() => (editingBw = true)}
           on:input={() => (dirtyBw = true)}
           on:blur={() => (editingBw = false)}
+          on:wheel|preventDefault={(evt) => evt.currentTarget.blur()}
         />
       </div>
 
@@ -294,9 +297,9 @@
 
     <div class="row-wrap">
       <div class="field-group">
-        <label class="field-label" for="explore-palette">Waterfall Palette</label>
+        <label class="field-label" for="explore.palette_select">Waterfall Palette</label>
         <select
-          id="explore-palette"
+          id="explore.palette_select"
           data-testid="explore.palette_select"
           aria-label="Select color-blind-safe waterfall palette"
           title={TOOLTIPS.explorePaletteSelect}
@@ -389,9 +392,9 @@
       </button>
 
       <div class="field-group">
-        <label class="field-label" for="explore-volume">Vol ({Math.round($audioVolume * 100)}%)</label>
+        <label class="field-label" for="explore.volume_slider">Vol ({Math.round($audioVolume * 100)}%)</label>
         <input
-          id="explore-volume"
+          id="explore.volume_slider"
           type="range"
           min="0"
           max="1"
@@ -405,9 +408,9 @@
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="explore-squelch">Squelch ({$squelchDb} dB)</label>
+        <label class="field-label" for="explore.squelch_slider">Squelch ({$squelchDb} dB)</label>
         <input
-          id="explore-squelch"
+          id="explore.squelch_slider"
           type="range"
           min="-125"
           max="-40"
@@ -456,7 +459,8 @@
         <button
           type="button"
           class={Math.abs($daemonStatus.center_hz - preset.freq_hz) < 1500 ? 'btn-active' : ''}
-          data-testid={`explore.${preset.id}`}
+          data-testid="explore.preset_btn"
+          data-item={preset.id}
           aria-label={`Tune preset ${preset.label}`}
           title={`${preset.label} (${formatFrequencyHz(preset.freq_hz)} ${preset.mode})`}
           on:click={() => tuneRadio(preset.freq_hz, preset.mode, preset.bandwidth_hz)}
@@ -472,23 +476,52 @@
           <div class="row-wrap card-elevated" style="padding: 0.35rem 0.55rem;">
             <button
               type="button"
-              data-testid={`explore.bm_${bm.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+              data-testid="explore.bm_tune"
+              data-item={bm.id}
               aria-label={`Tune bookmark ${bm.label}`}
               title={`${bm.label} (${formatFrequencyHz(bm.freq_hz)})`}
               on:click={() => tuneRadio(bm.freq_hz, bm.mode, bm.bandwidth_hz)}
             >
               {bm.label} ({formatFrequencyHz(bm.freq_hz)})
             </button>
-            <button
-              type="button"
-              class="btn-danger"
-              data-testid={`explore.bm_del_${bm.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
-              aria-label={`Remove bookmark ${bm.label}`}
-              title={TOOLTIPS.exploreBookmarkDelete}
-              on:click={() => removeBookmark(bm.id)}
-            >
-              X
-            </button>
+            {#if confirmDeleteBookmarkId === bm.id}
+              <button
+                type="button"
+                class="btn-danger"
+                data-testid="explore.bm_delete_confirm"
+                data-item={bm.id}
+                aria-label={`Confirm delete bookmark ${bm.label}`}
+                title={TOOLTIPS.exploreBookmarkDeleteConfirm}
+                on:click={() => {
+                  confirmDeleteBookmarkId = '';
+                  removeBookmark(bm.id);
+                }}
+              >
+                Confirm
+              </button>
+              <button
+                type="button"
+                data-testid="explore.bm_delete_cancel"
+                data-item={bm.id}
+                aria-label={`Cancel deleting bookmark ${bm.label}`}
+                title={TOOLTIPS.exploreBookmarkDeleteCancel}
+                on:click={() => (confirmDeleteBookmarkId = '')}
+              >
+                Cancel
+              </button>
+            {:else}
+              <button
+                type="button"
+                class="btn-danger"
+                data-testid="explore.bm_delete"
+                data-item={bm.id}
+                aria-label={`Remove bookmark ${bm.label}`}
+                title={TOOLTIPS.exploreBookmarkDelete}
+                on:click={() => (confirmDeleteBookmarkId = bm.id)}
+              >
+                X
+              </button>
+            {/if}
           </div>
         {/each}
       </div>
@@ -518,7 +551,8 @@
         {#each $spectrumPeaks as peak (peak.index)}
           <button
             type="button"
-            data-testid={`explore.peak_${peak.index}`}
+            data-testid="explore.peak_btn"
+            data-item={peak.index}
             aria-label={`Tune to signal peak at ${peak.label}`}
             title={`Click to center on ${peak.label}`}
             on:click={() => tuneRadio(peak.freq_hz)}

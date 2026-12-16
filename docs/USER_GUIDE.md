@@ -8,7 +8,7 @@ Open Universal Radio (OUR) runs locally on Windows, macOS, Linux, Raspberry Pi t
 
 ## Your First 5 Minutes (Zero Hardware Required)
 
-1. **Launch & Verify Health**: Open the downloaded desktop app (see [Desktop Installation Guide](INSTALLATION.md)); your browser opens `http://127.0.0.1:8080` automatically. Click **Self-Test** in the top bar and confirm all diagnostic checks display **PASS**.
+1. **Launch & Verify Health**: From a source checkout, run `npm start` from the repo root (or open the downloaded desktop binary per [Desktop Installation Guide](INSTALLATION.md)); your browser opens `http://127.0.0.1:8080` automatically. For tablets or phones on Wi-Fi, run `npm run lan`. Click **Self-Test** in the top bar and confirm all diagnostic checks display **PASS**.
 2. **Start a Receiver Task**: Click **Listen** (or pick a recommended starter card on the Home screen) and select **Listen to FM Broadcast Radio** (`100.1 MHz` `KOUR Stereo` in the starter `fm_city_broadcast` world).
 3. **Explore Live Spectrum & Save IQ**: Switch to **Explore** to view the live spectrum plot and scrolling waterfall. Click any visible peak to tune directly to it, switch color palettes (`Inferno`, `Viridis`, etc.), and click **Save Last 30s IQ** to capture an active signal into your SigMF **Library**.
 4. **Practice Transmit Safety Safely**: Open **Transmit**, click the **121.5 MHz** test preset to watch the **ITU RR 2024 Hard Floor** flag `WOULD BLOCK ON ANTENNA` with citation `ITU RR 5.200; Appendix 15`, then switch to **146.520 MHz 2m Simplex**, engage LPF check + Arm toggle + Key, and inject a fault from the **God Mode** drawer to see hardware trip latches in action.

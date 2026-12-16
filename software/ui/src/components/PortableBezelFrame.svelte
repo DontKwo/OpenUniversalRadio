@@ -2,7 +2,7 @@
   import { apiClient } from '../lib/api';
   import { pushToast, toFriendlyError } from '../lib/errors';
   import { daemonStatus, refreshAllDaemonData, tuneRadio, tuningStepHz } from '../lib/stores';
-  import { formatFrequencyHz } from '../lib/strings';
+  import { formatFrequencyHz, TOOLTIPS } from '../lib/strings';
 
   let dialAngleDeg = 0;
   let dragging = false;
@@ -137,7 +137,7 @@
         aria-valuemin={500}
         aria-valuemax={6000000000}
         aria-valuenow={$daemonStatus.center_hz}
-        title="Drag, scroll wheel, or use arrow keys to tune frequency"
+        title={TOOLTIPS.bezelKnob}
         on:wheel={handleKnobWheel}
         on:keydown={handleKnobKeyDown}
         on:pointerdown={handleKnobPointerDown}
@@ -154,7 +154,7 @@
           type="button"
           data-testid="bezel.vfo_down"
           aria-label="Step frequency down"
-          title="Tune Down One Step"
+          title={TOOLTIPS.bezelVfoDown}
           on:click={() => stepFrequency(-1)}
         >
           - Step
@@ -163,7 +163,7 @@
           type="button"
           data-testid="bezel.vfo_up"
           aria-label="Step frequency up"
-          title="Tune Up One Step"
+          title={TOOLTIPS.bezelVfoUp}
           on:click={() => stepFrequency(1)}
         >
           + Step
@@ -171,12 +171,12 @@
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="bezel-step-select">VFO Step</label>
+        <label class="field-label" for="bezel.step_select">VFO Step</label>
         <select
-          id="bezel-step-select"
+          id="bezel.step_select"
           data-testid="bezel.step_select"
           aria-label="Select rotary VFO tuning step size"
-          title="Rotary Tuning Step Size"
+          title={TOOLTIPS.bezelStepSelect}
           value={$tuningStepHz}
           on:change={handleStepSelect}
         >
@@ -195,7 +195,7 @@
         disabled={busyArm}
         data-testid="bezel.arm_toggle"
         aria-label="Toggle guarded hardware safety arm switch"
-        title="Guarded Safety Controller Arm Switch"
+        title={TOOLTIPS.bezelArmToggle}
         on:click={toggleHardwareArm}
       >
         {safety.armed ? 'ARMED (Disarm)' : 'SAFE (Arm TX)'}
@@ -208,7 +208,7 @@
         disabled={busyPtt}
         data-testid="bezel.ptt_trigger"
         aria-label="Hardware PTT transmit toggle trigger"
-        title="Push-To-Talk Hardware Trigger via TransmitService"
+        title={TOOLTIPS.bezelPttTrigger}
         on:click={toggleHardwarePtt}
       >
         {$daemonStatus.tx_active ? 'UNKEY PTT' : 'KEY PTT'}

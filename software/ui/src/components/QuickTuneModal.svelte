@@ -213,7 +213,8 @@
               type="button"
               class={idx === 0 ? 'btn-active row-wrap' : 'row-wrap'}
               style="justify-content: space-between; text-align: left;"
-              data-testid={`palette.item_${idx}`}
+              data-testid="palette.item_btn"
+              data-item={idx}
               aria-label={`Run command ${item.label}`}
               title={item.subtitle}
               on:click={item.run}

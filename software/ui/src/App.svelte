@@ -101,7 +101,7 @@
 <div class="app-shell">
   <a
     class="skip-link"
-    href="#main-content"
+    href="#app.main_content"
     data-testid="app.skip_link"
     aria-label="Skip to main content"
   >
@@ -139,7 +139,8 @@
           class={toast.severity === 'error' ? 'banner banner-error card' : 'card-elevated row-wrap'}
           style="justify-content: space-between;"
           role={toast.severity === 'error' ? 'alert' : 'status'}
-          data-testid={`toast.${toast.id}`}
+          data-testid="toast.item"
+          data-item={toast.id}
         >
           <div class="stack" style="gap: 0.15rem;">
             <span>{toast.message}</span>
@@ -149,7 +150,8 @@
           </div>
           <button
             type="button"
-            data-testid={`toast.dismiss_${toast.id}`}
+            data-testid="toast.dismiss_btn"
+            data-item={toast.id}
             aria-label="Dismiss notification message"
             title={TOOLTIPS.dismissBanner}
             on:click={() => dismissToast(toast.id)}
@@ -169,7 +171,8 @@
             type="button"
             class={$activeView === item.id ? 'nav-item btn-active' : 'nav-item'}
             aria-current={$activeView === item.id ? 'page' : undefined}
-            data-testid={item.testId}
+            data-testid="nav.sidebar_item"
+            data-item={item.id}
             aria-label={`Open ${item.label} view`}
             title={`Switch to ${item.label}`}
             on:click={() => activeView.set(item.id)}
@@ -180,12 +183,12 @@
         {/each}
       </aside>
 
-      <main id="main-content" class="main-pane" data-testid="app.main_pane">
+      <main id="app.main_content" class="main-pane" data-testid="app.main_pane">
         <ViewRouter />
       </main>
     </div>
   {:else if $activeSkin === 'portable'}
-    <main id="main-content" data-testid="layout.portable">
+    <main id="app.main_content" data-testid="layout.portable">
       <PortableBezelFrame>
         <ViewRouter />
       </PortableBezelFrame>
@@ -193,7 +196,7 @@
   {:else}
     <div class="mobile-outer" data-testid="layout.mobile">
       <div class="mobile-frame">
-        <main id="main-content" class="mobile-content">
+        <main id="app.main_content" class="mobile-content">
           <ViewRouter />
         </main>
 
@@ -217,7 +220,8 @@
                   type="button"
                   class={$activeView === extra.id ? 'btn-active' : ''}
                   style="justify-content: flex-start;"
-                  data-testid={`mobile.more_${extra.id}`}
+                  data-testid="mobile.more_item"
+                  data-item={extra.id}
                   aria-label={`Open ${extra.label}`}
                   title={`Open ${extra.label}`}
                   on:click={() => selectMobileView(extra.id)}
@@ -236,7 +240,8 @@
               type="button"
               class={$activeView === item.id ? 'mobile-nav-btn btn-active' : 'mobile-nav-btn'}
               aria-current={$activeView === item.id ? 'page' : undefined}
-              data-testid={item.testId}
+              data-testid="mobile.nav_item"
+              data-item={item.id}
               aria-label={`Open ${item.label}`}
               title={`Open ${item.label}`}
               on:click={() => selectMobileView(item.id)}

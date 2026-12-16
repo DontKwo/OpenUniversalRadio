@@ -1,6 +1,11 @@
 import { defineConfig } from 'vite';
 import { svelte, vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 
+const daemonHost = '127.0.0.1';
+const daemonPort = '8080';
+const httpScheme = 'http';
+const wsScheme = 'ws';
+
 export default defineConfig({
   base: './',
   plugins: [
@@ -9,15 +14,15 @@ export default defineConfig({
     }),
   ],
   server: {
-    host: '127.0.0.1',
+    host: daemonHost,
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:8080',
+        target: `${httpScheme}://${daemonHost}:${daemonPort}`,
         changeOrigin: true,
       },
       '/ws': {
-        target: 'ws://127.0.0.1:8080',
+        target: `${wsScheme}://${daemonHost}:${daemonPort}`,
         ws: true,
         changeOrigin: true,
       },

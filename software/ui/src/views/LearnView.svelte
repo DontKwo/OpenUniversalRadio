@@ -2,7 +2,7 @@
   import { apiClient } from '../lib/api';
   import { pushToast, toFriendlyError } from '../lib/errors';
   import { activeView, refreshAllDaemonData, tuneRadio } from '../lib/stores';
-  import { formatFrequencyHz, RF_LESSONS, type LessonItem } from '../lib/strings';
+  import { formatFrequencyHz, RF_LESSONS, TOOLTIPS, type LessonItem } from '../lib/strings';
 
   let selectedAnswers: Record<string, number> = {};
   let launchingId = '';
@@ -52,7 +52,7 @@
           type="button"
           data-testid="learn.reset_quiz"
           aria-label="Reset RF Quiz Answers"
-          title="Reset Quiz"
+          title={TOOLTIPS.learnResetQuiz}
           on:click={() => (selectedAnswers = {})}
         >
           Reset Quiz
@@ -73,7 +73,8 @@
             type="button"
             class="btn-primary"
             disabled={launchingId === lesson.id}
-            data-testid={`learn.launch_${lesson.id}`}
+            data-testid="learn.launch_lesson"
+            data-item={lesson.id}
             aria-label={`Launch OUR-Sim practice lab for ${lesson.title}`}
             title={`Run ${lesson.title} in OUR-Sim`}
             on:click={() => launchLabExercise(lesson)}
@@ -94,9 +95,10 @@
                 type="button"
                 class={selectedAnswers[lesson.id] === choiceIdx ? 'btn-active' : ''}
                 style="justify-content: flex-start; text-align: left;"
-                data-testid={`learn.answer_${lesson.id}_${choiceIdx}`}
+                data-testid="learn.answer_choice"
+                data-item={`${lesson.id}_${choiceIdx}`}
                 aria-label={`Select quiz option ${choiceIdx + 1} for ${lesson.title}`}
-                title="Select Quiz Answer"
+                title={TOOLTIPS.learnSelectAnswer}
                 on:click={() => pickAnswer(lesson.id, choiceIdx)}
               >
                 {choiceText}
@@ -107,7 +109,8 @@
           {#if selectedAnswers[lesson.id] !== undefined}
             <div
               class={selectedAnswers[lesson.id] === lesson.correctIndex ? 'badge badge-rx' : 'badge badge-warn'}
-              data-testid={`learn.feedback_${lesson.id}`}
+              data-testid="learn.feedback_box"
+              data-item={lesson.id}
             >
               {selectedAnswers[lesson.id] === lesson.correctIndex ? 'Correct: ' : 'Review: '}
               {lesson.explanation}

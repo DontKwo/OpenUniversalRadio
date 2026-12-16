@@ -11,8 +11,9 @@
     wakeLockActive,
   } from '../lib/stores';
 
-  $: currentOrigin = typeof window !== 'undefined' ? window.location.origin : 'http://127.0.0.1:8080';
   $: currentPort = typeof window !== 'undefined' && window.location.port ? window.location.port : '8080';
+  $: defaultOrigin = `${typeof window !== 'undefined' ? window.location.protocol : 'http:'}//${typeof window !== 'undefined' ? window.location.hostname : '127.0.0.1'}:${currentPort}`;
+  $: currentOrigin = typeof window !== 'undefined' ? window.location.origin : defaultOrigin;
   $: lanUrls = $companionLanIps.map((ip) => `http://${ip}:${currentPort}`);
 
   function copyUrl(urlText: string): void {

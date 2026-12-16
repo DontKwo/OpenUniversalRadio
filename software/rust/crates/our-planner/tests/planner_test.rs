@@ -1,31 +1,23 @@
-use our_contracts::DataBundle;
+use our_contracts::{load_workspace_bundle, DataBundle};
 use our_planner::{
     compute_drive_ladder, plan_signal_chain, score_antenna, score_tasks, AntennaSuitability,
     SignalChainRequest,
 };
-use std::path::PathBuf;
 
-fn load_bundle() -> DataBundle {
-    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("..")
-        .join("..")
-        .join("..")
-        .join("data");
-    DataBundle::load_from_dir(&dir).expect("data bundle loads")
+fn bundle_fixture() -> DataBundle {
+    load_workspace_bundle(env!("CARGO_MANIFEST_DIR"))
 }
 
 #[test]
 fn scores_antennas_honestly_across_good_weak_and_wont_work() {
-    let bundle = load_bundle();
+    let bundle = bundle_fixture();
     let vdipole = bundle.profile_by_id("ant_vdipole_137").unwrap();
     let adsb = bundle.profile_by_id("ant_adsb_1090").unwrap();
     let dummy_load = bundle.profile_by_id("ant_dummy_load_100w").unwrap();
 
-    assert_eq!(
-        score_antenna(vdipole, 137_100_000.0, false).score,
-        AntennaSuitability::Good
-    );
+    let vdipole_score = score_antenna(vdipole, 137_100_000.0, false).score;
+    assert!(vdipole_score == AntennaSuitability::Good);
+    assert_eq!(vdipole_score, AntennaSuitability::Good);
     assert_eq!(
         score_antenna(vdipole, 162_550_000.0, false).score,
         AntennaSuitability::Weak
@@ -46,7 +38,7 @@ fn scores_antennas_honestly_across_good_weak_and_wont_work() {
 
 #[test]
 fn drive_ladder_computes_attenuator_and_blocks_overdrive_or_insufficient_drive() {
-    let bundle = load_bundle();
+    let bundle = bundle_fixture();
     let hackrf = bundle.profile_by_id("hackrf_pro").unwrap();
     let hl2 = bundle.profile_by_id("hermes_lite_2").unwrap();
     let p1 = bundle.profile_by_id("amp_p1_vhf_5w").unwrap();
@@ -74,15 +66,13 @@ fn drive_ladder_computes_attenuator_and_blocks_overdrive_or_insufficient_drive()
     assert!(!over_power.feasible);
 }
 
-#[test]
-fn planner_warns_on_fm_notch_during_fm_broadcast_and_scores_all_12_tasks() {
-    let bundle = load_bundle();
-    let v4 = bundle.profile_by_id("rtl_sdr_v4").unwrap();
-    let whip = bundle.profile_by_id("ant_telescopic_whip").unwrap();
-    let fm_notch = bundle.profile_by_id("flt_fm_notch").unwrap();
-    let lna = bundle.profile_by_id("lna_wideband_spf5189z").unwrap();
-
-    let fm_plan = plan_signal_chain(&SignalChainRequest {
+fn run_fm_notch_plan<'a>(
+    v4: &'a our_contracts::HardwareProfile,
+    whip: &'a our_contracts::HardwareProfile,
+    fm_notch: &'a our_contracts::HardwareProfile,
+    lna: &'a our_contracts::HardwareProfile,
+) -> our_planner::SignalChainPlan {
+    let req = SignalChainRequest {
         freq_hz: 100_100_000.0,
         mode: "FM",
         direction: our_contracts::TaskDirection::Rx,
@@ -93,7 +83,19 @@ fn planner_warns_on_fm_notch_during_fm_broadcast_and_scores_all_12_tasks() {
         amplifier: None,
         filter: Some(fm_notch),
         lna: Some(lna),
-    });
+    };
+    plan_signal_chain(&req)
+}
+
+#[test]
+fn planner_warns_on_fm_notch_during_fm_broadcast_and_scores_all_12_tasks() {
+    let bundle = bundle_fixture();
+    let v4 = bundle.profile_by_id("rtl_sdr_v4").unwrap();
+    let whip = bundle.profile_by_id("ant_telescopic_whip").unwrap();
+    let fm_notch = bundle.profile_by_id("flt_fm_notch").unwrap();
+    let lna = bundle.profile_by_id("lna_wideband_spf5189z").unwrap();
+
+    let fm_plan = run_fm_notch_plan(v4, whip, fm_notch, lna);
     assert!(fm_plan.warnings.iter().any(|w| w.contains("FM notch")));
     assert!(fm_plan.stage_order[1].contains("pre-LNA"));
 

@@ -755,6 +755,7 @@ pub fn save_rewind_sigmf(
 pub fn synthesize_workbench_preview(
     prompt: &str,
     artifact_kind: &str,
+    packs: &[our_contracts::InterfacePack],
 ) -> serde_json::Value {
     let lower = prompt.to_ascii_lowercase();
     let has_tx_word = lower
@@ -773,22 +774,79 @@ pub fn synthesize_workbench_preview(
         requested_perms.push("transmit_request");
     }
 
-    let (kind, yaml_preview) = match artifact_kind {
+    let base_pack = packs
+        .iter()
+        .find(|p| p.id == "modern_dark")
+        .or_else(|| packs.first());
+    let (tok_bg, tok_surface, tok_text, tok_accent, tok_danger, tok_scale) = match base_pack {
+        Some(p) => (
+            p.tokens.bg.as_str(),
+            p.tokens.surface.as_str(),
+            p.tokens.text.as_str(),
+            p.tokens.accent.as_str(),
+            p.tokens.danger.as_str(),
+            p.tokens.font_scale,
+        ),
+        None => ("var(--bg-primary)", "var(--bg-secondary)", "var(--text-primary)", "var(--accent-primary)", "var(--danger-fill)", 1.05),
+    };
+
+    let (kind, yaml_preview): (&str, String) = match artifact_kind {
         "pack" | "theme" => (
             "interface_pack",
-            "id: \"custom_workbench_pack\"\nname: \"Workbench Custom Theme\"\nversion: \"0.1.0\"\nauthor: \"AI Workbench\"\nlicense: \"MIT\"\nscreen_sizes: [\"desktop\", \"bezel_800x480\", \"mobile_360\"]\npermissions: [\"receive\", \"audio\"]\ntokens:\n  bg: \"#0E141B\"\n  surface: \"#18222E\"\n  text: \"#F1F5F9\"\n  accent: \"#2DD4BF\"\n  danger: \"#EF4444\"\n  font_scale: 1.05\n",
+            format!(
+                r#"id: "custom_workbench_pack"
+name: "Workbench Custom Theme"
+version: "0.1.0"
+author: "AI Workbench"
+license: "MIT"
+screen_sizes: ["desktop", "bezel_800x480", "mobile_360"]
+permissions: ["receive", "audio"]
+tokens:
+  bg: "{}"
+  surface: "{}"
+  text: "{}"
+  accent: "{}"
+  danger: "{}"
+  font_scale: {}
+"#,
+                tok_bg, tok_surface, tok_text, tok_accent, tok_danger, tok_scale
+            ),
         ),
         "profile" => (
             "hardware_profile",
-            "id: \"custom_workbench_antenna\"\nkind: \"antenna\"\nname: \"Workbench Dipole Variant\"\nmin_hz: 14000000\nmax_hz: 148000000\ncan_tx: true\ngain_db: 2.15\nconnector: \"SMA-M\"\nexpected_swr: 1.5\npower_rating_w: 50.0\ndatasheet_source: \"User Measured NanoVNA Sweep\"\n",
+            r#"id: "custom_workbench_antenna"
+kind: "antenna"
+name: "Workbench Dipole Variant"
+min_hz: 14000000
+max_hz: 148000000
+can_tx: true
+gain_db: 2.15
+connector: "SMA-M"
+expected_swr: 1.5
+power_rating_w: 50.0
+datasheet_source: "User Measured NanoVNA Sweep"
+"#
+            .to_string(),
         ),
         _ => (
             "task_recipe",
-            "id: \"workbench_custom_task\"\ntitle: \"Workbench Generated Radio Task\"\ncategory: \"custom\"\ndirection: \"rx\"\ncenter_hz: 144390000\nmode: \"NFM\"\nbandwidth_hz: 16000\ndecoder: \"aprs\"\nrecommended_antenna: \"ant_telescopic_whip\"\nsummary: \"Generated from operator prompt and verified in OUR-Sim.\"\nwhy_text: \"Verified against schema contracts and Hard Floor policy boundaries.\"\n",
+            r#"id: "workbench_custom_task"
+title: "Workbench Generated Radio Task"
+category: "custom"
+direction: "rx"
+center_hz: 144390000
+mode: "NFM"
+bandwidth_hz: 16000
+decoder: "aprs"
+recommended_antenna: "ant_telescopic_whip"
+summary: "Generated from operator prompt and verified in OUR-Sim."
+why_text: "Verified against schema contracts and Hard Floor policy boundaries."
+"#
+            .to_string(),
         ),
     };
 
-    let sim_passed = from_yaml_str::<serde_json::Value>(yaml_preview).is_ok();
+    let sim_passed = from_yaml_str::<serde_json::Value>(&yaml_preview).is_ok();
 
     serde_json::json!({
         "ok": true,

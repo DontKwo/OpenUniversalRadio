@@ -504,8 +504,12 @@ pub async fn post_hal_disconnect(State(state): State<DaemonState>) -> Json<Value
     }))
 }
 
-pub async fn post_workbench_generate(Json(req): Json<WorkbenchRequest>) -> Json<Value> {
-    Json(synthesize_workbench_preview(&req.prompt, &req.artifact_kind))
+pub async fn post_workbench_generate(
+    State(state): State<DaemonState>,
+    Json(req): Json<WorkbenchRequest>,
+) -> Json<Value> {
+    let guard = state.inner.read().await;
+    Json(synthesize_workbench_preview(&req.prompt, &req.artifact_kind, &guard.data.packs))
 }
 
 pub async fn get_recording_meta(

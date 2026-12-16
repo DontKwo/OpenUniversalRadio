@@ -16,6 +16,7 @@ if str(_REPO_ROOT) not in sys.path:
 from hardware.cad import cad_accessories as accessories
 from hardware.cad import cad_radios as radios
 from hardware.cad import cad_specs as specs
+from hardware.cad import generate_cad
 from hardware.cad import mesh_kernel as mk
 
 SCAD_DIR = _REPO_ROOT / "hardware" / "cad" / "scad"
@@ -359,3 +360,9 @@ def test_png_sheets_valid_high_dpi_and_non_blank(png_name: str) -> None:
         assert width_px >= 2000 and height_px >= 1400
         arr = np.asarray(img.convert("RGB"), dtype=np.float32)
     assert float(arr.std()) > 12.0, f"Sheet {png_name} appears nearly blank"
+
+
+def test_generate_cad_entrypoint_symbols() -> None:
+    """Ensure hardware.cad.generate_cad exposes generate_all and main entrypoints."""
+    assert callable(generate_cad.generate_all)
+    assert callable(generate_cad.main)

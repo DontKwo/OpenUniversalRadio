@@ -1,0 +1,15 @@
+{
+  "name": "open-universal-radio",
+  "private": true,
+  "version": "0.1.0",
+  "description": "One-command launcher scripts for Open Universal Radio",
+  "scripts": {
+    "start": "node software/ui/scripts/launch.mjs",
+    "lan": "node software/ui/scripts/launch.mjs --lan",
+    "dev": "node software/ui/scripts/launch.mjs --dev",
+    "build": "node software/ui/scripts/launch.mjs --build-only",
+    "self-test": "node software/ui/scripts/launch.mjs --self-test",
+    "verify": "node software/ui/scripts/verify.mjs",
+    "verify:fast": "node software/ui/scripts/verify.mjs --fast"
+  }
+}

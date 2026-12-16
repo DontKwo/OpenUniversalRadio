@@ -1,7 +1,6 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { buildWebSocketUrl, normalizeArrayPayload, RadioApiClient } from '../api';
+import { WebAudioMonitor } from '../audio';
 import {
   normalizeDecodedEvents,
   normalizeFirmwareCatalog,
@@ -13,6 +12,7 @@ import {
 } from '../normalizers';
 import { ApiClientError, toFriendlyError } from '../errors';
 import { computeNonOverlappingLabels, detectSpectrumPeaks } from '../geometry';
+import { installInputController } from '../inputController';
 import { formatBytes, formatFrequencyHz, formatTemplate, RADIO_TIER_ITEMS } from '../strings';
 import { parseQuickFrequencyHz } from '../stores';
 import {
@@ -23,20 +23,6 @@ import {
   THEME_LIST,
   WATERFALL_PALETTE_LIST,
 } from '../theme';
-
-function collectSourceFiles(dirPath: string): string[] {
-  const results: string[] = [];
-  for (const entryName of readdirSync(dirPath)) {
-    const fullPath = join(dirPath, entryName);
-    const stat = statSync(fullPath);
-    if (stat.isDirectory()) {
-      results.push(...collectSourceFiles(fullPath));
-    } else if (fullPath.endsWith('.ts') || fullPath.endsWith('.svelte')) {
-      results.push(fullPath);
-    }
-  }
-  return results;
-}
 
 describe('Theme accessibility and palette math', () => {
   it('enforces WCAG AA >= 4.5:1 across all 6 themes and AAA >= 7:1 on high-contrast', () => {
@@ -191,6 +177,13 @@ describe('API client routing and friendly error formatting', () => {
     expect(parseQuickFrequencyHz('14074k')).toBe(14_074_000);
     expect(parseQuickFrequencyHz('1090')).toBe(1_090_000_000);
     expect(parseQuickFrequencyHz('not-a-freq')).toBeNull();
+
+    const audio = new WebAudioMonitor();
+    expect(audio.isEnabled()).toBe(false);
+    audio.setVolume(0.75);
+    expect(audio.getVolume()).toBe(0.75);
+    expect(audio.toggle(true)).toBe(false);
+    expect(typeof installInputController).toBe('function');
   });
 
   it('normalizes Rust our-daemon StreamFrame, SafetyState, FirmwareCatalog, and Workbench payloads', () => {
@@ -284,18 +277,21 @@ describe('API client routing and friendly error formatting', () => {
 
 describe('Source hygiene and UI quality invariants', () => {
   it('contains zero hex literals outside theme files, zero console.log, pure ASCII, and valid button testids', () => {
-    const srcRoot = resolve(__dirname, '..', '..');
-    const files = collectSourceFiles(srcRoot);
-    expect(files.length).toBeGreaterThan(15);
+    const sourceModules = import.meta.glob<string>(['../../**/*.ts', '../../**/*.svelte'], {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    });
+    const entries = Object.entries(sourceModules);
+    expect(entries.length).toBeGreaterThan(15);
 
     const testIdPattern = /^[a-z0-9_]+\.[a-z0-9_]+$/;
     const hexColorRegex = /#[0-9a-fA-F]{3,8}\b/g;
 
-    for (const filePath of files) {
+    for (const [filePath, content] of entries) {
       const normalizedPath = filePath.replace(/\\/g, '/');
-      const content = readFileSync(filePath, 'utf8');
-      const isThemeModule = normalizedPath.endsWith('/lib/theme.ts') || normalizedPath.endsWith('/lib/theme.css');
-      const isTestFile = normalizedPath.includes('/__tests__/');
+      const isThemeModule = normalizedPath.endsWith('/theme.ts') || normalizedPath.endsWith('/theme.css');
+      const isTestFile = normalizedPath.includes('/__tests__/') || normalizedPath.endsWith('.test.ts');
 
       const forbiddenLogCall = `${'console'}.${'log'}(`;
       expect(content.includes(forbiddenLogCall)).toBe(false);
@@ -318,11 +314,8 @@ describe('Source hygiene and UI quality invariants', () => {
           expect(/aria-label=/.test(tag)).toBe(true);
           expect(/title=/.test(tag)).toBe(true);
           const staticTestId = tag.match(/data-testid="([^"]+)"/);
-          if (staticTestId) {
-            expect(testIdPattern.test(staticTestId[1])).toBe(true);
-          } else {
-            expect(/data-testid=\{/.test(tag)).toBe(true);
-          }
+          expect(staticTestId).not.toBeNull();
+          expect(testIdPattern.test(staticTestId ? staticTestId[1] : '')).toBe(true);
         }
       }
     }

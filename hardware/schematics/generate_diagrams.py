@@ -3,23 +3,18 @@
 import argparse
 import logging
 from pathlib import Path
-import sys
 import textwrap
 from typing import Any
 
-import matplotlib
-matplotlib.use("Agg")
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 from matplotlib.text import Text
 import yaml
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
-
 from hardware.schematics import diagram_theme
 
+plt.switch_backend("Agg")
+REPO_ROOT = Path(__file__).resolve().parents[2]
 logger = logging.getLogger(__name__)
 
 WORKSPACE_MIN_X = 4.0

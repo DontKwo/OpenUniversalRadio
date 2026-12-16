@@ -3,6 +3,7 @@
   import { pushToast, toFriendlyError } from '../lib/errors';
   import { computeNonOverlappingLabels } from '../lib/geometry';
   import { daemonStatus, profileList } from '../lib/stores';
+  import { TOOLTIPS } from '../lib/strings';
   import type {
     LinkBudgetResult,
     PlanResult,
@@ -146,51 +147,55 @@
       <strong>FCC OET-65 RF Exposure Calculator</strong>
       <div class="row-wrap">
         <div class="field-group">
-          <label class="field-label" for="eng-exp-p">Power (W)</label>
+          <label class="field-label" for="eng.exp_power">Power (W)</label>
           <input
-            id="eng-exp-p"
+            id="eng.exp_power"
             type="number"
-            step="0.5"
+            step="any"
             data-testid="eng.exp_power"
             aria-label="RF output power in watts"
-            title="Output Power (W)"
+            title={TOOLTIPS.engExpPower}
             bind:value={expPowerW}
+            on:wheel|preventDefault={(evt) => evt.currentTarget.blur()}
           />
         </div>
         <div class="field-group">
-          <label class="field-label" for="eng-exp-g">Gain (dBi)</label>
+          <label class="field-label" for="eng.exp_gain">Gain (dBi)</label>
           <input
-            id="eng-exp-g"
+            id="eng.exp_gain"
             type="number"
-            step="0.5"
+            step="any"
             data-testid="eng.exp_gain"
             aria-label="Antenna gain in dBi"
-            title="Antenna Gain (dBi)"
+            title={TOOLTIPS.engExpGain}
             bind:value={expGainDbi}
+            on:wheel|preventDefault={(evt) => evt.currentTarget.blur()}
           />
         </div>
         <div class="field-group">
-          <label class="field-label" for="eng-exp-f">Freq (MHz)</label>
+          <label class="field-label" for="eng.exp_freq">Freq (MHz)</label>
           <input
-            id="eng-exp-f"
+            id="eng.exp_freq"
             type="number"
-            step="0.1"
+            step="any"
             data-testid="eng.exp_freq"
             aria-label="Frequency in MHz"
-            title="Frequency (MHz)"
+            title={TOOLTIPS.engExpFreq}
             bind:value={expFreqMhz}
+            on:wheel|preventDefault={(evt) => evt.currentTarget.blur()}
           />
         </div>
         <div class="field-group">
-          <label class="field-label" for="eng-exp-d">Test Dist (m)</label>
+          <label class="field-label" for="eng.exp_dist">Test Dist (m)</label>
           <input
-            id="eng-exp-d"
+            id="eng.exp_dist"
             type="number"
-            step="0.5"
+            step="any"
             data-testid="eng.exp_dist"
             aria-label="Evaluation distance in meters"
-            title="Distance (m)"
+            title={TOOLTIPS.engExpDist}
             bind:value={expDistanceM}
+            on:wheel|preventDefault={(evt) => evt.currentTarget.blur()}
           />
         </div>
       </div>
@@ -200,7 +205,7 @@
         disabled={busyTool}
         data-testid="eng.exp_calc"
         aria-label="Compute FCC OET-65 safe distance"
-        title="Calculate Safe Distance"
+        title={TOOLTIPS.engExpCalc}
         on:click={computeExposure}
       >
         Compute Safe Distance
@@ -219,36 +224,42 @@
       <strong>Link Budget &amp; Path Loss</strong>
       <div class="row-wrap">
         <div class="field-group">
-          <label class="field-label" for="eng-link-tx">TX (dBm)</label>
+          <label class="field-label" for="eng.link_tx_dbm">TX (dBm)</label>
           <input
-            id="eng-link-tx"
+            id="eng.link_tx_dbm"
             type="number"
+            step="any"
             data-testid="eng.link_tx_dbm"
             aria-label="Transmit power in dBm"
-            title="TX Power (dBm)"
+            title={TOOLTIPS.engLinkTxDbm}
             bind:value={linkTxDbm}
+            on:wheel|preventDefault={(evt) => evt.currentTarget.blur()}
           />
         </div>
         <div class="field-group">
-          <label class="field-label" for="eng-link-freq">Freq (MHz)</label>
+          <label class="field-label" for="eng.link_freq">Freq (MHz)</label>
           <input
-            id="eng-link-freq"
+            id="eng.link_freq"
             type="number"
+            step="any"
             data-testid="eng.link_freq"
             aria-label="Link frequency in MHz"
-            title="Link Frequency (MHz)"
+            title={TOOLTIPS.engLinkFreq}
             bind:value={linkFreqMhz}
+            on:wheel|preventDefault={(evt) => evt.currentTarget.blur()}
           />
         </div>
         <div class="field-group">
-          <label class="field-label" for="eng-link-dist">Distance (km)</label>
+          <label class="field-label" for="eng.link_dist">Distance (km)</label>
           <input
-            id="eng-link-dist"
+            id="eng.link_dist"
             type="number"
+            step="any"
             data-testid="eng.link_dist"
             aria-label="Path distance in kilometers"
-            title="Distance (km)"
+            title={TOOLTIPS.engLinkDist}
             bind:value={linkDistKm}
+            on:wheel|preventDefault={(evt) => evt.currentTarget.blur()}
           />
         </div>
       </div>
@@ -258,7 +269,7 @@
         disabled={busyTool}
         data-testid="eng.link_calc"
         aria-label="Compute free space path loss and link margin"
-        title="Calculate Link Budget"
+        title={TOOLTIPS.engLinkCalc}
         on:click={computeLink}
       >
         Compute Link Budget
@@ -276,48 +287,54 @@
       <strong>DC Power, AWG Voltage Drop &amp; Runtime</strong>
       <div class="row-wrap">
         <div class="field-group">
-          <label class="field-label" for="eng-pwr-w">RF Out (W)</label>
+          <label class="field-label" for="eng.pwr_tx_w">RF Out (W)</label>
           <input
-            id="eng-pwr-w"
+            id="eng.pwr_tx_w"
             type="number"
+            step="any"
             data-testid="eng.pwr_tx_w"
             aria-label="RF output power in watts"
-            title="RF Output (W)"
+            title={TOOLTIPS.engPwrTxW}
             bind:value={pwrTxW}
+            on:wheel|preventDefault={(evt) => evt.currentTarget.blur()}
           />
         </div>
         <div class="field-group">
-          <label class="field-label" for="eng-pwr-v">Supply (V)</label>
+          <label class="field-label" for="eng.pwr_supply_v">Supply (V)</label>
           <input
-            id="eng-pwr-v"
+            id="eng.pwr_supply_v"
             type="number"
-            step="0.1"
+            step="any"
             data-testid="eng.pwr_supply_v"
             aria-label="DC supply voltage"
-            title="Supply Voltage (V)"
+            title={TOOLTIPS.engPwrSupplyV}
             bind:value={pwrSupplyV}
+            on:wheel|preventDefault={(evt) => evt.currentTarget.blur()}
           />
         </div>
         <div class="field-group">
-          <label class="field-label" for="eng-pwr-awg">Cable AWG</label>
+          <label class="field-label" for="eng.pwr_awg">Cable AWG</label>
           <input
-            id="eng-pwr-awg"
+            id="eng.pwr_awg"
             type="number"
             data-testid="eng.pwr_awg"
             aria-label="Wire gauge AWG"
-            title="Wire Gauge (AWG)"
+            title={TOOLTIPS.engPwrAwg}
             bind:value={pwrAwg}
+            on:wheel|preventDefault={(evt) => evt.currentTarget.blur()}
           />
         </div>
         <div class="field-group">
-          <label class="field-label" for="eng-pwr-wh">Battery (Wh)</label>
+          <label class="field-label" for="eng.pwr_battery_wh">Battery (Wh)</label>
           <input
-            id="eng-pwr-wh"
+            id="eng.pwr_battery_wh"
             type="number"
+            step="any"
             data-testid="eng.pwr_battery_wh"
             aria-label="Battery usable watt hours"
-            title="Battery Capacity (Wh)"
+            title={TOOLTIPS.engPwrBatteryWh}
             bind:value={pwrBatteryWh}
+            on:wheel|preventDefault={(evt) => evt.currentTarget.blur()}
           />
         </div>
       </div>
@@ -327,7 +344,7 @@
         disabled={busyTool}
         data-testid="eng.pwr_calc"
         aria-label="Compute DC current, voltage drop, and runtime"
-        title="Calculate Power Budget"
+        title={TOOLTIPS.engPwrCalc}
         on:click={computePower}
       >
         Compute Power Budget
@@ -345,24 +362,25 @@
       <strong>Station Digital Twin &amp; Virtual SWR Sweep</strong>
       <div class="row-wrap">
         <div class="field-group">
-          <label class="field-label" for="eng-twin-freq">Test Freq (MHz)</label>
+          <label class="field-label" for="eng.twin_freq">Test Freq (MHz)</label>
           <input
-            id="eng-twin-freq"
+            id="eng.twin_freq"
             type="number"
-            step="0.1"
+            step="any"
             data-testid="eng.twin_freq"
             aria-label="Digital twin test frequency MHz"
-            title="Test Frequency (MHz)"
+            title={TOOLTIPS.engTwinFreq}
             bind:value={twinFreqMhz}
+            on:wheel|preventDefault={(evt) => evt.currentTarget.blur()}
           />
         </div>
         <div class="field-group">
-          <label class="field-label" for="eng-twin-ant">Antenna Profile</label>
+          <label class="field-label" for="eng.twin_antenna">Antenna Profile</label>
           <select
-            id="eng-twin-ant"
+            id="eng.twin_antenna"
             data-testid="eng.twin_antenna"
             aria-label="Select antenna profile for digital twin check"
-            title="Antenna Profile"
+            title={TOOLTIPS.engTwinAntenna}
             bind:value={twinAntennaId}
           >
             {#if antennas.length === 0}
@@ -383,7 +401,7 @@
         disabled={busyTool}
         data-testid="eng.twin_run"
         aria-label="Run Station Digital Twin signal chain plan"
-        title="Evaluate Station Signal Chain"
+        title={TOOLTIPS.engTwinRun}
         on:click={runDigitalTwin}
       >
         Evaluate Station Twin
@@ -401,7 +419,7 @@
       <svg
         width="100%"
         viewBox="0 0 360 150"
-        style="border: 1px solid var(--border-subtle); border-radius: 8px; background-color: var(--bg-input);"
+        class="swr-chart-svg"
         role="img"
         aria-label="Virtual SWR analyzer sweep chart"
         data-testid="eng.swr_svg"

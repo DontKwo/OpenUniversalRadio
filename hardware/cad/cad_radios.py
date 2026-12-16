@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from hardware.cad import cad_specs as specs
 from hardware.cad import cad_theme as theme
+from hardware.cad.cad_accessories import add_m3_boss, build_usb_pd_battery_sled
 from hardware.cad.mesh_kernel import (
     RectilinearManifoldBuilder,
     SolidMesh,
@@ -21,28 +22,6 @@ class RadioModelSet:
 
     assembly: SolidMesh
     printable_parts: dict[str, SolidMesh]
-
-
-def _add_m3_boss(
-    builder: RectilinearManifoldBuilder,
-    cx_mm: float,
-    cy_mm: float,
-    z_floor_mm: float,
-    z_top_mm: float,
-) -> None:
-    """Add a square M3 brass heat-set boss with a blind 4.0 mm circular bore."""
-    half_outer = 0.5 * specs.M3_BOSS_OUTER_MM
-    bore_rad = 0.5 * specs.M3_INSERT_BORE_MM
-    bore_bot = z_top_mm - specs.M3_INSERT_DEPTH_MM
-    builder.fill_box(
-        cx_mm - half_outer,
-        cx_mm + half_outer,
-        cy_mm - half_outer,
-        cy_mm + half_outer,
-        z_floor_mm,
-        z_top_mm,
-    )
-    builder.add_z_bore(cx_mm, cy_mm, bore_rad, bore_bot, z_top_mm, pad_half_mm=3.0)
 
 
 def build_our_nano() -> RadioModelSet:
@@ -69,7 +48,7 @@ def build_our_nano() -> RadioModelSet:
     sled_b.fill_box(56.0, 72.0, 31.0, 47.0, 0.0, 8.5)
     sled_b.add_z_bore(64.0, 39.0, 0.5 * specs.TRIPOD_INSERT_BORE_MM, 0.0, 6.5, pad_half_mm=5.6)
     for cx_mm, cy_mm in ((10.5, 10.5), (117.5, 10.5), (10.5, 67.5), (117.5, 67.5)):
-        _add_m3_boss(sled_b, cx_mm, cy_mm, 3.0, 15.5)
+        add_m3_boss(sled_b, cx_mm, cy_mm, 3.0, 15.5)
     sled_b.add_x_bore(26.0, 10.0, 0.5 * specs.SMA_BULKHEAD_BORE_MM, 0.0, wall_mm, pad_half_mm=4.6)
     sled_b.add_x_bore(52.0, 10.0, 0.5 * specs.SMA_BULKHEAD_BORE_MM, width_mm - wall_mm, width_mm, pad_half_mm=4.6)
     sled_b.carve_box(30.0, 44.0, depth_mm - wall_mm, depth_mm, 7.0, 13.0)
@@ -142,7 +121,7 @@ def build_our_pocket() -> RadioModelSet:
         sy0 = 20.0 + slot_idx * 11.0
         front_b.carve_box(6.0, 11.0, sy0, sy0 + 4.0, 0.0, 3.0)
     for cx_mm, cy_mm in ((8.0, 8.0), (110.0, 8.0), (8.0, 60.0), (110.0, 60.0)):
-        _add_m3_boss(front_b, cx_mm, cy_mm, 3.0, 11.0)
+        add_m3_boss(front_b, cx_mm, cy_mm, 3.0, 11.0)
     front_shell = front_b.build()
 
     # Rear shell: 118 x 68 x 21 mm (103450 LiPo clearance) + 4 matching M3 holes + PTT/Kill/Audio cutouts.
@@ -252,7 +231,7 @@ def _build_our_field_components() -> tuple[
         (10.0, 10.0), (108.0, 10.0), (206.0, 10.0),
         (10.0, 136.0), (108.0, 136.0), (206.0, 136.0),
     ):
-        _add_m3_boss(bezel_b, cx_mm, cy_mm, 3.2, 18.0)
+        add_m3_boss(bezel_b, cx_mm, cy_mm, 3.2, 18.0)
     front_bezel = bezel_b.build()
 
     # Rear chassis (216 x 146 x 40 mm: Z=0..5 dovetail, Z=5..40 deep body + 6 aligned M3 holes).
@@ -359,7 +338,6 @@ def build_our_field() -> RadioModelSet:
 def build_our_field_exploded_items() -> list[tuple[str, SolidMesh]]:
     """Return Z-exploded components of OUR-Field plus mating battery sled."""
     front_bezel, rear_chassis, kickstand, vfo_knob, internals = _build_our_field_components()
-    from hardware.cad.cad_accessories import build_usb_pd_battery_sled
 
     sled_part = (
         build_usb_pd_battery_sled()
@@ -395,7 +373,7 @@ def build_our_pro() -> RadioModelSet:
     panel_b.add_z_bore(187.0, 46.0, 6.2, 0.0, 4.0, pad_half_mm=8.5)
     panel_b.carve_box(174.0, 199.0, 15.0, 28.0, 0.0, 4.0)
     for cx_mm, cy_mm in ((8.0, 8.0), (200.0, 8.0), (8.0, 118.0), (200.0, 118.0)):
-        _add_m3_boss(panel_b, cx_mm, cy_mm, 4.0, 22.0)
+        add_m3_boss(panel_b, cx_mm, cy_mm, 4.0, 22.0)
     front_panel = panel_b.build()
 
     # Forced-air 100W PA cooling duct (196 x 142 x 72 mm <= 215 mm).

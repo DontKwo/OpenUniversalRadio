@@ -1,6 +1,6 @@
 <script lang="ts">
   import { connectionState, daemonStatus } from '../lib/stores';
-  import { formatFrequencyHz, UI_STRINGS } from '../lib/strings';
+  import { formatFrequencyHz, TOOLTIPS, UI_STRINGS } from '../lib/strings';
   import SvgIcon from './SvgIcon.svelte';
 
   let showExtraMobile = false;
@@ -57,7 +57,7 @@
       aria-expanded={showExtraMobile}
       data-testid="safety.details_toggle"
       aria-label="Toggle extra telemetry details on narrow screens"
-      title="Expand or Collapse Safety Telemetry Badges"
+      title={TOOLTIPS.safetyDetailsToggle}
       on:click={() => (showExtraMobile = !showExtraMobile)}
     >
       {showExtraMobile ? 'Hide' : 'More'}

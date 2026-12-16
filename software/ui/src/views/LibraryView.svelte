@@ -2,7 +2,7 @@
   import { apiClient, normalizeArrayPayload } from '../lib/api';
   import { pushToast, toFriendlyError } from '../lib/errors';
   import { daemonStatus, recordingsList } from '../lib/stores';
-  import { formatBytes, formatFrequencyHz } from '../lib/strings';
+  import { formatBytes, formatFrequencyHz, TOOLTIPS } from '../lib/strings';
   import type { RecordingItem } from '../lib/types';
 
   let selectedRecording: RecordingItem | null = null;
@@ -127,13 +127,13 @@
   <div class="card row-wrap" style="justify-content: space-between;">
     <div class="row-wrap">
       <div class="field-group">
-        <label class="field-label" for="library-notes">Rewind Capture Label</label>
+        <label class="field-label" for="library.rewind_notes">Rewind Capture Label</label>
         <input
-          id="library-notes"
+          id="library.rewind_notes"
           type="text"
           data-testid="library.rewind_notes"
           aria-label="Notes label for saved rewind capture"
-          title="Capture Metadata Description"
+          title={TOOLTIPS.libraryNotes}
           bind:value={rewindNotes}
         />
       </div>
@@ -144,7 +144,7 @@
         disabled={saving}
         data-testid="library.save_rewind"
         aria-label="Save rolling 30 second IQ rewind buffer"
-        title="Persist Last 30s IQ Rewind Buffer"
+        title={TOOLTIPS.librarySaveRewind}
         on:click={saveRewindBuffer}
       >
         {saving ? 'Saving Buffer...' : `Save Rewind Buffer (${formatFrequencyHz($daemonStatus.center_hz)})`}
@@ -156,7 +156,7 @@
       disabled={loading}
       data-testid="library.refresh"
       aria-label="Refresh recorded captures list"
-      title="Refresh Recording Catalog"
+      title={TOOLTIPS.libraryRefresh}
       on:click={refreshLibrary}
     >
       {loading ? 'Loading...' : 'Refresh Library'}
@@ -192,9 +192,10 @@
                   <td class="row-wrap">
                     <button
                       type="button"
-                      data-testid={`library.inspect_${rec.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                      data-testid="library.inspect_rec"
+                      data-item={rec.id}
                       aria-label={`Inspect SigMF metadata for ${rec.filename}`}
-                      title="Inspect Recording Metadata"
+                      title={TOOLTIPS.libraryInspect}
                       on:click={() => (selectedRecording = rec)}
                     >
                       Inspect
@@ -203,18 +204,20 @@
                       type="button"
                       class="btn-primary"
                       disabled={busyStem === rec.id}
-                      data-testid={`library.replay_${rec.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                      data-testid="library.replay_rec"
+                      data-item={rec.id}
                       aria-label={`Replay ${rec.filename} through waterfall`}
-                      title="Replay Recording in Live Waterfall"
+                      title={TOOLTIPS.libraryReplay}
                       on:click={() => replayInWaterfall(rec)}
                     >
                       Replay
                     </button>
                     <button
                       type="button"
-                      data-testid={`library.export_${rec.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                      data-testid="library.export_rec"
+                      data-item={rec.id}
                       aria-label={`Download SigMF metadata JSON for ${rec.filename}`}
-                      title="Download SigMF Metadata (.sigmf-meta)"
+                      title={TOOLTIPS.libraryExportMeta}
                       on:click={() => downloadSigmfMetadata(rec)}
                     >
                       Meta
@@ -223,9 +226,10 @@
                       class="badge badge-neutral"
                       href={apiClient.recordingDataUrl(rec.id)}
                       download={`${rec.id}.sigmf-data`}
-                      data-testid={`library.download_iq_${rec.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                      data-testid="library.download_iq"
+                      data-item={rec.id}
                       aria-label={`Download raw IQ samples for ${rec.filename}`}
-                      title="Download SigMF IQ Data (.sigmf-data)"
+                      title={TOOLTIPS.libraryDownloadIq}
                     >
                       IQ
                     </a>
@@ -234,18 +238,20 @@
                         type="button"
                         class="btn-danger"
                         disabled={busyStem === rec.id}
-                        data-testid={`library.delete_confirm_${rec.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                        data-testid="library.delete_confirm"
+                        data-item={rec.id}
                         aria-label={`Confirm deletion of ${rec.filename}`}
-                        title="Confirm Delete Recording"
+                        title={TOOLTIPS.libraryDeleteConfirm}
                         on:click={() => confirmDeleteRecording(rec)}
                       >
                         Confirm Delete
                       </button>
                       <button
                         type="button"
-                        data-testid={`library.delete_cancel_${rec.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                        data-testid="library.delete_cancel"
+                        data-item={rec.id}
                         aria-label={`Cancel deletion of ${rec.filename}`}
-                        title="Keep Recording"
+                        title={TOOLTIPS.libraryDeleteCancel}
                         on:click={() => (confirmDeleteStem = '')}
                       >
                         Cancel
@@ -255,9 +261,10 @@
                         type="button"
                         class="btn-danger"
                         disabled={busyStem === rec.id}
-                        data-testid={`library.delete_${rec.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                        data-testid="library.delete_rec"
+                        data-item={rec.id}
                         aria-label={`Delete recording ${rec.filename}`}
-                        title="Delete Recording"
+                        title={TOOLTIPS.libraryDelete}
                         on:click={() => (confirmDeleteStem = rec.id)}
                       >
                         Delete

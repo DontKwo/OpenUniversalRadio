@@ -15,6 +15,18 @@ This guide covers building, running, testing, and extending Open Universal Radio
 
 ## Building and Running Locally
 
+From the repository root, run the unified 1-command launcher:
+
+```bash
+npm start      # Build UI + daemon if missing and launch http://127.0.0.1:8080
+npm run lan    # Serve on 0.0.0.0:8080 for companion phones and tablets
+npm run dev    # Run our-daemon (:8080) + Vite hot-reload (:5173)
+npm run verify       # Full local CI: UI, Rust, C++, Python + Playwright E2E, linter, links
+npm run verify:fast  # Same without the Playwright E2E
+```
+
+`verify` reads `OUR_PYTHON` (Python 3.12 with the test packages) and `ADT_ROOT` (ai-dev-tools checkout) when they are not auto-detected.
+
 ### 1. Build the Web Interface (`software/ui`)
 
 ```bash

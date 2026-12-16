@@ -1,6 +1,6 @@
 <script lang="ts">
   import { connectionState, decodedEvents, tuneRadio } from '../lib/stores';
-  import { formatFrequencyHz } from '../lib/strings';
+  import { formatFrequencyHz, TOOLTIPS } from '../lib/strings';
   import type { DecodedEvent } from '../lib/types';
 
   type LookupCategory = 'all' | 'adsb' | 'ais' | 'weather_sat' | 'aprs';
@@ -52,7 +52,8 @@
           role="tab"
           aria-selected={activeCategory === tab.id}
           class={activeCategory === tab.id ? 'btn-active' : ''}
-          data-testid={tab.testId}
+          data-testid="lookup.tab_btn"
+          data-item={tab.id}
           aria-label={`Filter decoded events by ${tab.label}`}
           title={`Show ${tab.label}`}
           on:click={() => (activeCategory = tab.id)}
@@ -63,13 +64,13 @@
     </div>
 
     <div class="field-group">
-      <label class="field-label" for="lookup-search">Filter ID or Summary</label>
+      <label class="field-label" for="lookup.search_input">Filter ID or Summary</label>
       <input
-        id="lookup-search"
+        id="lookup.search_input"
         type="search"
         data-testid="lookup.search_input"
         aria-label="Search decoded callsigns, aircraft, vessels, or satellites"
-        title="Search Decoded Traffic"
+        title={TOOLTIPS.lookupSearch}
         placeholder="Search flight, MMSI, NOAA, APRS..."
         bind:value={searchText}
       />
@@ -110,7 +111,8 @@
                 <td>
                   <button
                     type="button"
-                    data-testid={`lookup.tune_${item.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                    data-testid="lookup.tune_item"
+                    data-item={item.id}
                     aria-label={`Tune radio to ${item.callsign_or_id}`}
                     title={`Tune to ${formatFrequencyHz(item.freq_hz)}`}
                     on:click={() => tuneRadio(item.freq_hz)}

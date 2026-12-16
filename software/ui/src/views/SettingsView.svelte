@@ -14,7 +14,7 @@
     refreshAllDaemonData,
     systemConfig,
   } from '../lib/stores';
-  import { formatBytes } from '../lib/strings';
+  import { formatBytes, TOOLTIPS } from '../lib/strings';
   import { normalizeThemeId, THEME_LIST } from '../lib/theme';
   import type {
     FirmwareDryRunResult,
@@ -56,10 +56,6 @@
     regionCode = $systemConfig.region;
     stationIdent = $systemConfig.station_identifier ?? '';
     configSynced = true;
-  }
-
-  function themeTestId(themeId: ThemeId): string {
-    return `settings.theme_${themeId.replace(/-/g, '_')}`;
   }
 
   function selectTheme(themeId: ThemeId): void {
@@ -301,12 +297,12 @@
     </div>
     <div class="row-wrap">
       <div class="field-group">
-        <label class="field-label" for="hal-backend">Backend Driver</label>
+        <label class="field-label" for="settings.hal_select">Backend Driver</label>
         <select
-          id="hal-backend"
+          id="settings.hal_select"
           data-testid="settings.hal_select"
           aria-label="Select live hardware or simulator HAL backend"
-          title="Select Radio Hardware Backend"
+          title={TOOLTIPS.settingsHalSelect}
           bind:value={halBackendInput}
           on:change={() => {
             if (halBackendInput === 'rtl_tcp') halEndpointInput = '127.0.0.1:1234';
@@ -322,27 +318,27 @@
 
       {#if halBackendInput === 'rtl_tcp' || halBackendInput === 'rig_hamlib'}
         <div class="field-group" style="flex: 1;">
-          <label class="field-label" for="hal-endpoint">Host : Port Endpoint</label>
+          <label class="field-label" for="settings.hal_endpoint">Host : Port Endpoint</label>
           <input
-            id="hal-endpoint"
+            id="settings.hal_endpoint"
             type="text"
             class="mono"
             data-testid="settings.hal_endpoint"
             aria-label="Network host and port for radio hardware server"
-            title="TCP Endpoint (host:port)"
+            title={TOOLTIPS.settingsHalEndpoint}
             bind:value={halEndpointInput}
           />
         </div>
       {:else if halBackendInput === 'file'}
         <div class="field-group" style="flex: 1;">
-          <label class="field-label" for="hal-stem">Recording Stem</label>
+          <label class="field-label" for="settings.hal_stem">Recording Stem</label>
           <input
-            id="hal-stem"
+            id="settings.hal_stem"
             type="text"
             class="mono"
             data-testid="settings.hal_stem"
             aria-label="Saved SigMF recording stem name"
-            title="SigMF Recording Stem"
+            title={TOOLTIPS.settingsHalStem}
             placeholder="rewind_2026..."
             bind:value={halStemInput}
           />
@@ -355,7 +351,7 @@
         disabled={halBusy}
         data-testid="settings.hal_connect"
         aria-label="Connect selected hardware radio backend"
-        title="Connect Radio Source"
+        title={TOOLTIPS.settingsHalConnect}
         on:click={connectHalBackend}
       >
         {halBusy ? 'Connecting...' : 'Switch Radio Source'}
@@ -366,7 +362,7 @@
         disabled={halBusy || $daemonStatus.hal_backend === 'our_sim'}
         data-testid="settings.hal_disconnect"
         aria-label="Disconnect live radio hardware and return to OUR-Sim"
-        title="Return to OUR-Sim"
+        title={TOOLTIPS.settingsHalDisconnect}
         on:click={disconnectHalBackend}
       >
         Return to OUR-Sim
@@ -383,7 +379,8 @@
           class={$activeTheme === pack.id ? 'btn-active stack' : 'stack'}
           style="align-items: flex-start; text-align: left;"
           aria-pressed={$activeTheme === pack.id}
-          data-testid={themeTestId(pack.id)}
+          data-testid="settings.theme_btn"
+          data-item={pack.id}
           aria-label={`Activate ${pack.name} interface theme`}
           title={pack.description}
           on:click={() => selectTheme(pack.id)}
@@ -400,12 +397,12 @@
       <strong>Single-Config Policy &amp; YAML Editor</strong>
       <div class="row-wrap">
         <div class="field-group">
-          <label class="field-label" for="settings-policy">Policy Mode</label>
+          <label class="field-label" for="settings.policy_select">Policy Mode</label>
           <select
-            id="settings-policy"
+            id="settings.policy_select"
             data-testid="settings.policy_select"
             aria-label="Select regulatory policy enforcement mode"
-            title="Policy Mode"
+            title={TOOLTIPS.settingsPolicySelect}
             bind:value={policyMode}
           >
             <option value="open">Open (Hard Floor + Advisory)</option>
@@ -416,39 +413,39 @@
         </div>
 
         <div class="field-group">
-          <label class="field-label" for="settings-region">Region</label>
+          <label class="field-label" for="settings.region_input">Region</label>
           <input
-            id="settings-region"
+            id="settings.region_input"
             type="text"
             data-testid="settings.region_input"
             aria-label="Regulatory region code"
-            title="Region Band Plan Code"
+            title={TOOLTIPS.settingsRegionInput}
             bind:value={regionCode}
           />
         </div>
 
         <div class="field-group">
-          <label class="field-label" for="settings-station-id">Station ID</label>
+          <label class="field-label" for="settings.station_id_input">Station ID</label>
           <input
-            id="settings-station-id"
+            id="settings.station_id_input"
             type="text"
             data-testid="settings.station_id_input"
             aria-label="Optional station callsign identifier"
-            title="Station Identifier"
+            title={TOOLTIPS.settingsStationId}
             bind:value={stationIdent}
           />
         </div>
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="settings-yaml">Live YAML Configuration</label>
+        <label class="field-label" for="settings.yaml_editor">Live YAML Configuration</label>
         <textarea
-          id="settings-yaml"
+          id="settings.yaml_editor"
           rows="8"
           class="mono"
           data-testid="settings.yaml_editor"
           aria-label="Raw YAML single system configuration editor"
-          title="Edit Active System Configuration YAML"
+          title={TOOLTIPS.settingsYamlEditor}
           bind:value={yamlText}
         ></textarea>
       </div>
@@ -460,7 +457,7 @@
           disabled={savingConfig}
           data-testid="settings.save_config"
           aria-label="Save policy, region, station ID, and active theme"
-          title="Save Form Settings"
+          title={TOOLTIPS.settingsSaveConfig}
           on:click={saveConfiguration}
         >
           {savingConfig ? 'Saving...' : 'Save Configuration'}
@@ -471,7 +468,7 @@
           disabled={savingConfig || yamlText.trim().length === 0}
           data-testid="settings.apply_yaml"
           aria-label="Validate and apply raw YAML configuration editor contents"
-          title="Apply Raw YAML"
+          title={TOOLTIPS.settingsApplyYaml}
           on:click={applyRawYaml}
         >
           Apply Raw YAML
@@ -484,7 +481,7 @@
             disabled={savingConfig}
             data-testid="settings.revert_btn"
             aria-label="Revert to last known good configuration"
-            title="Revert to Last Good Config"
+            title={TOOLTIPS.settingsRevertBtn}
             on:click={() => (confirmRevertPending = true)}
           >
             Revert to Last Good Config
@@ -496,7 +493,7 @@
             disabled={savingConfig}
             data-testid="settings.revert_confirm"
             aria-label="Confirm revert to last good configuration"
-            title="Confirm Configuration Rollback"
+            title={TOOLTIPS.settingsRevertConfirm}
             on:click={executeRevertConfig}
           >
             Confirm Rollback
@@ -505,7 +502,7 @@
             type="button"
             data-testid="settings.revert_cancel"
             aria-label="Cancel configuration rollback"
-            title="Cancel Rollback"
+            title={TOOLTIPS.settingsRevertCancel}
             on:click={() => (confirmRevertPending = false)}
           >
             Cancel
@@ -544,9 +541,10 @@
                 type="button"
                 class="btn-primary"
                 disabled={runningFwDryRun}
-                data-testid={`settings.fw_dryrun_${fw.variant.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}_${fw.target_arch.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                data-testid="settings.fw_dryrun_btn"
+                data-item={`${fw.variant}_${fw.target_arch}`}
                 aria-label={`Verify SHA-256 and simulate A/B flash dry-run for ${fw.variant}`}
-                title="Verify SHA-256 and Simulate Flash Transition"
+                title={TOOLTIPS.settingsFwDryRun}
                 on:click={() => runFirmwareDryRun(fw)}
               >
                 {runningFwDryRun ? 'Verifying...' : 'Dry-Run Flash'}
@@ -578,23 +576,23 @@
       <strong>AI Workbench (Prompt-to-Artifact with Permissions Diff)</strong>
       <div class="row-wrap">
         <div class="field-group" style="flex: 1;">
-          <label class="field-label" for="wb-prompt">Plain-Language Prompt</label>
+          <label class="field-label" for="settings.wb_prompt">Plain-Language Prompt</label>
           <input
-            id="wb-prompt"
+            id="settings.wb_prompt"
             type="text"
             data-testid="settings.wb_prompt"
             aria-label="Describe radio decoder, pack, theme, or profile to generate"
-            title="Enter AI Workbench Generation Prompt"
+            title={TOOLTIPS.settingsWbPrompt}
             bind:value={wbPrompt}
           />
         </div>
         <div class="field-group">
-          <label class="field-label" for="wb-kind">Artifact Kind</label>
+          <label class="field-label" for="settings.wb_kind">Artifact Kind</label>
           <select
-            id="wb-kind"
+            id="settings.wb_kind"
             data-testid="settings.wb_kind"
             aria-label="Select artifact category to generate"
-            title="Artifact Type"
+            title={TOOLTIPS.settingsWbKind}
             bind:value={wbKind}
           >
             <option value="pack">Task / Interface Pack</option>
@@ -612,7 +610,7 @@
         disabled={generatingWb}
         data-testid="settings.wb_generate"
         aria-label="Generate artifact and inspect permissions diff in OUR-Sim"
-        title="Generate & Verify in OUR-Sim"
+        title={TOOLTIPS.settingsWbGenerate}
         on:click={runWorkbenchGenerate}
       >
         {generatingWb ? 'Generating & Simulating...' : 'Generate & Sim-Verify'}
@@ -650,7 +648,7 @@
               disabled={wbApproved}
               data-testid="settings.wb_approve"
               aria-label="Approve permissions diff and stage artifact"
-              title="Approve Permissions and Stage"
+              title={TOOLTIPS.settingsWbApprove}
               on:click={approveWorkbenchArtifact}
             >
               {wbApproved ? 'Permissions Approved' : 'Approve Permissions Diff'}
@@ -659,7 +657,7 @@
               type="button"
               data-testid="settings.wb_discard"
               aria-label="Discard generated workbench preview"
-              title="Discard Preview"
+              title={TOOLTIPS.settingsWbDiscard}
               on:click={() => {
                 wbResult = null;
                 wbApproved = false;
@@ -691,7 +689,8 @@
                   type="button"
                   class={activePackId === pack.id ? 'btn-active' : ''}
                   aria-pressed={activePackId === pack.id}
-                  data-testid={`settings.pack_activate_${pack.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                  data-testid="settings.pack_activate_btn"
+                  data-item={pack.id}
                   aria-label={`Activate interface pack ${pack.name}`}
                   title={`Activate ${pack.name}`}
                   on:click={() => activatePack(pack)}

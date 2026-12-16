@@ -7,20 +7,50 @@ use our_dsp::{
 };
 use std::f32::consts::PI;
 
+fn generate_complex_tone(n_samples: usize, sample_rate_hz: f32, freq_hz: f32, amplitude: f32) -> Vec<[f32; 2]> {
+    (0..n_samples)
+        .map(|idx| {
+            let phase = 2.0 * PI * freq_hz * (idx as f32) / sample_rate_hz;
+            [amplitude * phase.cos(), amplitude * phase.sin()]
+        })
+        .collect()
+}
+
+fn compute_rmse(a_vals: &[f32], b_vals: &[f32], skip_count: usize) -> f32 {
+    let mut err_sq = 0.0_f32;
+    let mut count = 0_usize;
+    for (&lhs, &rhs) in a_vals.iter().zip(b_vals.iter()).skip(skip_count) {
+        err_sq += (lhs - rhs) * (lhs - rhs);
+        count += 1;
+    }
+    (err_sq / (count.max(1) as f32)).sqrt()
+}
+
+fn make_sigmf_meta(sample_rate: f64, frequency: f64, datetime: &str, description: &str) -> SigMfMeta {
+    SigMfMeta {
+        global: SigMfGlobal {
+            datatype: "cf32_le".into(),
+            sample_rate,
+            version: "1.0.0".into(),
+            description: description.into(),
+            author: "our-dsp".into(),
+        },
+        captures: vec![SigMfCapture {
+            sample_start: 0,
+            frequency,
+            datetime: datetime.into(),
+        }],
+        annotations: vec![],
+    }
+}
+
 #[test]
 fn fft_radix2_forward_inverse_and_psd_peak_accuracy() {
     let n = 1024;
     let fs = 48_000.0_f32;
     let tone_bin = 64isize; // +64 bins above center = +3000 Hz
     let f_tone = (tone_bin as f32) * fs / (n as f32);
-
-    let iq: Vec<[f32; 2]> = (0..n)
-        .map(|i| {
-            let t = (i as f32) / fs;
-            let phase = 2.0 * PI * f_tone * t;
-            [phase.cos(), phase.sin()]
-        })
-        .collect();
+    let iq = generate_complex_tone(n, fs, f_tone, 1.0);
 
     // Forward + Inverse roundtrip
     let mut cpx: Vec<Complex32> = iq.iter().map(|&s| Complex32::new(s[0], s[1])).collect();
@@ -56,11 +86,7 @@ fn fm_mod_demod_recovers_audio_tone() {
     let mut fm_rx = FmDemodulator::new(fs, 5_000.0);
     let recovered = fm_rx.demodulate(&iq);
 
-    let mut err_sq = 0.0_f32;
-    for (&a, &b) in audio.iter().zip(recovered.iter()).skip(32) {
-        err_sq += (a - b) * (a - b);
-    }
-    let rmse = (err_sq / ((n - 32) as f32)).sqrt();
+    let rmse = compute_rmse(&audio, &recovered, 32);
     assert!(rmse < 0.02, "FM demod RMSE too high: {}", rmse);
 }
 
@@ -158,21 +184,7 @@ fn rewindable_iq_buffer_and_sigmf_roundtrip() {
     assert_eq!(last_2s[1999], [4999.0, -4999.0]);
 
     let temp_dir = tempfile::tempdir().expect("tempdir");
-    let meta = SigMfMeta {
-        global: SigMfGlobal {
-            datatype: "cf32_le".into(),
-            sample_rate: 1000.0,
-            version: "1.0.0".into(),
-            description: "Rewind test capture".into(),
-            author: "our-dsp".into(),
-        },
-        captures: vec![SigMfCapture {
-            sample_start: 0,
-            frequency: 100_100_000.0,
-            datetime: "2026-11-28T00:00:00Z".into(),
-        }],
-        annotations: vec![],
-    };
+    let meta = make_sigmf_meta(1000.0, 100_100_000.0, "2026-11-28T00:00:00Z", "Rewind test capture");
     let (meta_path, _data_path) =
         write_sigmf(temp_dir.path(), "test_capture", &meta, &last_2s).expect("write sigmf");
     let (read_meta, read_iq) = read_sigmf(&meta_path).expect("read sigmf");
@@ -188,13 +200,9 @@ fn rewindable_iq_buffer_and_sigmf_roundtrip() {
 #[test]
 fn classifier_distinguishes_cw_tone_and_noise() {
     let fs = 48_000.0_f32;
-    let cw: Vec<[f32; 2]> = (0..1024)
-        .map(|i| {
-            let p = 2.0 * PI * 1_200.0 * (i as f32) / fs;
-            [0.8 * p.cos(), 0.8 * p.sin()]
-        })
-        .collect();
+    let cw = generate_complex_tone(1024, fs, 1_200.0, 0.8);
     let res_cw = classify_iq(&cw, fs as f64);
+    assert!(res_cw.label == SignalClass::CwTone && res_cw.confidence > 0.5);
     assert_eq!(res_cw.label, SignalClass::CwTone);
 }
 
@@ -218,21 +226,7 @@ fn demodulate_pcm16_squelch_invalid_fft_and_sigmf_stem_guards() {
     assert!(compute_psd_dbfs(&iq, 1000).is_err());
 
     let temp_dir = tempfile::tempdir().expect("tempdir");
-    let meta = SigMfMeta {
-        global: SigMfGlobal {
-            datatype: "cf32_le".into(),
-            sample_rate: 48_000.0,
-            version: "1.0.0".into(),
-            description: "Stem guard".into(),
-            author: "our-dsp".into(),
-        },
-        captures: vec![SigMfCapture {
-            sample_start: 0,
-            frequency: 100_100_000.0,
-            datetime: "2026-11-29T00:00:00Z".into(),
-        }],
-        annotations: vec![],
-    };
+    let meta = make_sigmf_meta(48_000.0, 100_100_000.0, "2026-11-29T00:00:00Z", "Stem guard");
     assert!(write_sigmf(temp_dir.path(), "../escape", &meta, &iq[..8]).is_err());
     assert!(write_sigmf(temp_dir.path(), "CON", &meta, &iq[..8]).is_err());
     write_sigmf(temp_dir.path(), "valid_rec", &meta, &iq[..8]).expect("valid write");

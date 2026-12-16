@@ -1,16 +1,9 @@
-use our_contracts::{from_yaml_str, HardFloorData};
+use our_contracts::{from_yaml_str, workspace_data_dir, HardFloorData};
 use our_hardfloor::{evaluate_hardfloor, ExemptReason, HardFloorQuery, HitReason};
 use std::fs;
-use std::path::PathBuf;
 
 fn load_repo_hardfloor() -> HardFloorData {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("..")
-        .join("..")
-        .join("..")
-        .join("data")
-        .join("hardfloor.yaml");
+    let path = workspace_data_dir(env!("CARGO_MANIFEST_DIR")).join("hardfloor.yaml");
     let raw = fs::read_to_string(path).expect("hardfloor.yaml must exist");
     let data: HardFloorData = from_yaml_str(&raw).expect("hardfloor.yaml must parse");
     data.validate().expect("hardfloor.yaml must validate");

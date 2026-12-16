@@ -11,7 +11,7 @@
     taskList,
     whyDrawerTab,
   } from '../lib/stores';
-  import { formatFrequencyHz } from '../lib/strings';
+  import { formatFrequencyHz, TOOLTIPS } from '../lib/strings';
   import type { TaskRecipe, ViewId } from '../lib/types';
 
   interface HomeTile {
@@ -145,7 +145,7 @@
       class="btn-primary"
       data-testid="home.quick_explore"
       aria-label="Jump to live spectrum waterfall"
-      title="Open Live Spectrum Waterfall"
+      title={TOOLTIPS.homeQuickExplore}
       on:click={() => activeView.set('explore')}
     >
       <SvgIcon name="spectrum" sizePx={16} />
@@ -160,7 +160,7 @@
         type="button"
         data-testid="home.see_all_tasks"
         aria-label="Open full Listen task list"
-        title="View All Listen Tasks"
+        title={TOOLTIPS.homeSeeAllTasks}
         on:click={() => activeView.set('listen')}
       >
         All Listen Tasks
@@ -184,7 +184,8 @@
               type="button"
               class="btn-primary"
               disabled={activatingId === task.id}
-              data-testid={`home.launch_${task.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+              data-testid="home.launch_task"
+              data-item={task.id}
               aria-label={`Tune and listen to ${task.title}`}
               title={`Activate ${task.title}`}
               on:click={() => quickLaunchTask(task)}
@@ -211,7 +212,7 @@
           class="btn-primary"
           data-testid="home.view_tiers_guide"
           aria-label="Compare all 8 radio tiers in reference drawer"
-          title="Open Hardware Tiers Guide in Reference Drawer"
+          title={TOOLTIPS.homeViewTiers}
           on:click={() => {
             whyDrawerTab.set('tiers');
             showWhyDrawer.set(true);
@@ -223,7 +224,7 @@
           type="button"
           data-testid="home.learn_quick_build"
           aria-label="Open guided RF labs and assembly tutorials"
-          title="Open Guided RF Labs"
+          title={TOOLTIPS.homeLearnBuild}
           on:click={() => activeView.set('learn')}
         >
           Guided Labs
@@ -238,7 +239,8 @@
         type="button"
         class="card stack"
         style="align-items: flex-start; text-align: left; justify-content: space-between;"
-        data-testid={tile.testId}
+        data-testid="home.tile_btn"
+        data-item={tile.id}
         aria-label={`Open ${tile.title} workspace`}
         title={tile.summary}
         on:click={() => activeView.set(tile.id)}

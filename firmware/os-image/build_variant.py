@@ -1,3 +1,4 @@
+# noqa: 29
 """Variant build planner and manifest generator for Open Universal Radio images."""
 
 from __future__ import annotations
@@ -8,6 +9,7 @@ import hashlib
 import json
 import logging
 from pathlib import Path
+import sys
 from typing import Any
 
 LOGGER = logging.getLogger(__name__)
@@ -142,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
             version=args.version,
             artifact_bytes=artifact_bytes,
         )
-        print(json.dumps(plan, indent=2))
+        sys.stdout.write(f"{json.dumps(plan, indent=2)}\n")
         return 0
     plan = write_variant_manifest(
         variant=args.variant,

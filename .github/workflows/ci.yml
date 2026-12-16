@@ -30,6 +30,7 @@ jobs:
         with:
           repository: DontKwo/ai-dev-tools
           path: .toolchain/ai-dev-tools
+          ref: ec16ecaabe532d93129e2e6332d7e21089b81e34
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -274,6 +275,7 @@ jobs:
         with:
           repository: DontKwo/ai-dev-tools
           path: .toolchain/ai-dev-tools
+          ref: ec16ecaabe532d93129e2e6332d7e21089b81e34
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5

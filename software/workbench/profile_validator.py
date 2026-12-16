@@ -8,6 +8,7 @@ import json
 import logging
 from pathlib import Path
 import re
+import sys
 from typing import Any
 
 import yaml
@@ -391,7 +392,7 @@ def main(argv: list[str] | None = None) -> int:
                 LOGGER.error("VALIDATION FAILED: %s", item)
             return 1
         sys_stdout = f"Validated {checked_count} files under {args.all_dir}: all valid."
-        print(sys_stdout)
+        sys.stdout.write(f"{sys_stdout}\n")
         return 0
 
     if not args.kind or args.file is None:
@@ -402,7 +403,7 @@ def main(argv: list[str] | None = None) -> int:
         for err_line in result.errors:
             LOGGER.error("%s: %s", args.file, err_line)
         return 1
-    print(f"Valid ({result.artifact_kind}): {args.file}")
+    sys.stdout.write(f"Valid ({result.artifact_kind}): {args.file}\n")
     return 0
 
 

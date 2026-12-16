@@ -9,6 +9,7 @@ import hashlib
 import logging
 from pathlib import Path
 import struct
+import sys
 from typing import Any
 
 from software.workbench.profile_validator import validate_artifact
@@ -333,9 +334,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.verify_uf2 is not None:
         result = verify_uf2_image(args.verify_uf2.read_bytes(), expected_family_id=RP2040_FAMILY_ID)
         if not result.valid:
-            print(f"UF2 INVALID: {result.errors}")
+            sys.stdout.write(f"UF2 INVALID: {result.errors}\n")
             return 1
-        print(f"UF2 VALID: {result.block_count} blocks, family={hex(result.family_id or 0)}")
+        sys.stdout.write(
+            f"UF2 VALID: {result.block_count} blocks, family={hex(result.family_id or 0)}\n"
+        )
         return 0
 
     if args.build_uf2 is not None:
@@ -343,7 +346,7 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("--out is required with --build-uf2")
         uf2_blob = build_uf2_image(args.build_uf2.read_bytes())
         args.out.write_bytes(uf2_blob)
-        print(f"Wrote {len(uf2_blob)} bytes to {args.out}")
+        sys.stdout.write(f"Wrote {len(uf2_blob)} bytes to {args.out}\n")
         return 0
 
     parser.print_help()

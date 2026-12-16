@@ -3,7 +3,7 @@
   import { apiClient, normalizeArrayPayload } from '../lib/api';
   import { pushToast, toFriendlyError } from '../lib/errors';
   import { daemonStatus, refreshAllDaemonData, transmitLog } from '../lib/stores';
-  import { formatFrequencyHz } from '../lib/strings';
+  import { formatFrequencyHz, TOOLTIPS } from '../lib/strings';
   import type { TransmitPreflightResult } from '../lib/types';
 
   let txFreqMhz = '146.520';
@@ -201,7 +201,7 @@
         type="button"
         data-testid="tx.preset_40m"
         aria-label="Preset 7.030 MHz 40m QRP CW calling frequency"
-        title="Preset 7.030 MHz CW"
+        title={TOOLTIPS.txPreset40m}
         on:click={() => applyPreset('7.030', 'CW', 0.5)}
       >
         7.030 MHz (40m)
@@ -210,7 +210,7 @@
         type="button"
         data-testid="tx.preset_20m"
         aria-label="Preset 14.074 MHz 20m FT8 digital frequency"
-        title="Preset 14.074 MHz FT8"
+        title={TOOLTIPS.txPreset20m}
         on:click={() => applyPreset('14.074', 'FT8', 3.0)}
       >
         14.074 MHz (20m)
@@ -219,7 +219,7 @@
         type="button"
         data-testid="tx.preset_10m"
         aria-label="Preset 28.400 MHz 10m USB calling frequency"
-        title="Preset 28.400 MHz USB"
+        title={TOOLTIPS.txPreset10m}
         on:click={() => applyPreset('28.400', 'USB', 2.8)}
       >
         28.400 MHz (10m)
@@ -228,7 +228,7 @@
         type="button"
         data-testid="tx.preset_2m"
         aria-label="Test 146.520 MHz 2m simplex frequency"
-        title="Preset 146.520 MHz NFM"
+        title={TOOLTIPS.txPreset2m}
         on:click={() => applyPreset('146.520', 'NFM', 12.5)}
       >
         146.520 MHz (2m)
@@ -237,7 +237,7 @@
         type="button"
         data-testid="tx.preset_70cm"
         aria-label="Preset 446.000 MHz 70cm simplex calling frequency"
-        title="Preset 446.000 MHz NFM"
+        title={TOOLTIPS.txPreset70cm}
         on:click={() => applyPreset('446.000', 'NFM', 12.5)}
       >
         446.000 MHz (70cm)
@@ -246,7 +246,7 @@
         type="button"
         data-testid="tx.preset_1215"
         aria-label="Test 121.500 MHz emergency Hard Floor check"
-        title="Test Hard Floor 121.5 MHz"
+        title={TOOLTIPS.txPreset1215}
         on:click={() => applyPreset('121.500', 'AM', 12.5)}
       >
         121.5 MHz (Hard Floor)
@@ -255,7 +255,7 @@
         type="button"
         data-testid="tx.preset_airband"
         aria-label="Test 124.850 MHz sensitive band confirmation"
-        title="Test 124.850 MHz Sensitive Band"
+        title={TOOLTIPS.txPresetAirband}
         on:click={() => applyPreset('124.850', 'AM', 12.5)}
       >
         124.850 MHz (Advisory)
@@ -268,27 +268,28 @@
       <strong>Emission Parameters &amp; Safeguards</strong>
       <div class="row-wrap">
         <div class="field-group">
-          <label class="field-label" for="tx-freq-mhz">TX Frequency (MHz)</label>
+          <label class="field-label" for="tx.freq_input">TX Frequency (MHz)</label>
           <input
-            id="tx-freq-mhz"
+            id="tx.freq_input"
             type="number"
-            step="0.001"
+            step="any"
             min="0.001"
             data-testid="tx.freq_input"
             aria-label="Transmit frequency in megahertz"
-            title="Enter Transmit Frequency in MHz"
+            title={TOOLTIPS.txFreqInput}
             bind:value={txFreqMhz}
             on:change={runPreflight}
+            on:wheel|preventDefault={(evt) => evt.currentTarget.blur()}
           />
         </div>
 
         <div class="field-group">
-          <label class="field-label" for="tx-mode">Mode</label>
+          <label class="field-label" for="tx.mode_select">Mode</label>
           <select
-            id="tx-mode"
+            id="tx.mode_select"
             data-testid="tx.mode_select"
             aria-label="Transmit modulation mode"
-            title="Select Transmit Mode"
+            title={TOOLTIPS.txModeSelect}
             bind:value={txMode}
             on:change={runPreflight}
           >
@@ -304,58 +305,60 @@
         </div>
 
         <div class="field-group">
-          <label class="field-label" for="tx-bw-khz">Bandwidth (kHz)</label>
+          <label class="field-label" for="tx.bw_input">Bandwidth (kHz)</label>
           <input
-            id="tx-bw-khz"
+            id="tx.bw_input"
             type="number"
-            step="0.5"
+            step="any"
             min="0.1"
             max="200"
             data-testid="tx.bw_input"
             aria-label="Occupied transmit bandwidth in kilohertz"
-            title="Occupied Transmit Bandwidth (kHz)"
+            title={TOOLTIPS.txBwInput}
             bind:value={txBandwidthKhz}
             on:change={runPreflight}
+            on:wheel|preventDefault={(evt) => evt.currentTarget.blur()}
           />
         </div>
 
         <div class="field-group">
-          <label class="field-label" for="tx-power-w">Requested Power (W)</label>
+          <label class="field-label" for="tx.power_input">Requested Power (W)</label>
           <input
-            id="tx-power-w"
+            id="tx.power_input"
             type="number"
-            step="0.5"
+            step="any"
             min="0.01"
             max="1500"
             data-testid="tx.power_input"
             aria-label="Requested transmit power in watts"
-            title="Requested Output Power (W)"
+            title={TOOLTIPS.txPowerInput}
             bind:value={txPowerW}
             on:change={runPreflight}
+            on:wheel|preventDefault={(evt) => evt.currentTarget.blur()}
           />
         </div>
 
         <div class="field-group">
-          <label class="field-label" for="tx-station-id">Station ID (Optional Label)</label>
+          <label class="field-label" for="tx.station_id">Station ID (Optional Label)</label>
           <input
-            id="tx-station-id"
+            id="tx.station_id"
             type="text"
             data-testid="tx.station_id"
             aria-label="Optional station identifier label for audit log"
-            title="Optional Station Callsign or Identifier"
+            title={TOOLTIPS.txStationId}
             bind:value={stationId}
           />
         </div>
       </div>
 
       <div class="row-wrap">
-        <label class="check-label" for="tx-lpf-check">
+        <label class="check-label" for="tx.lpf_checkbox">
           <input
-            id="tx-lpf-check"
+            id="tx.lpf_checkbox"
             type="checkbox"
             data-testid="tx.lpf_checkbox"
             aria-label="Confirm matching low-pass filter is engaged"
-            title="Confirm Band Low-Pass Filter Installed"
+            title={TOOLTIPS.txLpfCheck}
             bind:checked={lpfEngaged}
             on:change={runPreflight}
           />
@@ -370,7 +373,7 @@
             aria-pressed={!dummyLoad}
             data-testid="tx.dummy_load_toggle"
             aria-label="Toggle between 50 Ohm dummy load and antenna"
-            title="Switch Output Between Dummy Load and Antenna"
+            title={TOOLTIPS.txDummyLoadToggle}
             on:click={requestToggleDummyLoad}
           >
             {dummyLoad ? 'Route: 50 Ohm Dummy Load' : 'Route: LIVE ANTENNA'}
@@ -383,7 +386,7 @@
               disabled={busySafety}
               data-testid="tx.dummy_load_confirm"
               aria-label="Confirm switching transmit route to live antenna"
-              title="Confirm Live Antenna Route"
+              title={TOOLTIPS.txDummyLoadConfirm}
               on:click={() => applyDummyLoad(false)}
             >
               Confirm Live Antenna
@@ -393,7 +396,7 @@
               disabled={busySafety}
               data-testid="tx.dummy_load_cancel"
               aria-label="Cancel switching to live antenna"
-              title="Keep 50 Ohm Dummy Load"
+              title={TOOLTIPS.txDummyLoadCancel}
               on:click={() => (confirmLiveAntennaPending = false)}
             >
               Keep Dummy Load
@@ -410,15 +413,15 @@
 
       {#if needsConfirm}
         <div class="field-group">
-          <label class="field-label" for="tx-confirm-box">
+          <label class="field-label" for="tx.confirm_input">
             Sensitive Band Confirmation: type <strong class="mono">CONFIRM</strong>
           </label>
           <input
-            id="tx-confirm-box"
+            id="tx.confirm_input"
             type="text"
             data-testid="tx.confirm_input"
             aria-label="Type CONFIRM for sensitive band transmit acknowledgment"
-            title="Type CONFIRM to acknowledge sensitive band advisory"
+            title={TOOLTIPS.txConfirmInput}
             placeholder="Type CONFIRM"
             bind:value={confirmText}
             on:input={runPreflight}
@@ -432,7 +435,7 @@
           disabled={checkingPreflight}
           data-testid="tx.preflight_btn"
           aria-label="Evaluate transmit preflight compliance"
-          title="Run TransmitService Preflight Check"
+          title={TOOLTIPS.txPreflightBtn}
           on:click={runPreflight}
         >
           {checkingPreflight ? 'Checking Preflight...' : 'Check Preflight'}
@@ -446,7 +449,7 @@
             aria-pressed={safety.armed}
             data-testid="tx.arm_btn"
             aria-label="Toggle Safety Controller Arm switch"
-            title="Toggle Hardware Safety Controller Arm Switch"
+            title={TOOLTIPS.txArmBtn}
             on:click={requestArmToggle}
           >
             {safety.armed ? 'Safety: ARMED' : 'Safety: SAFE (Arm)'}
@@ -458,7 +461,7 @@
             disabled={busySafety}
             data-testid="tx.arm_confirm"
             aria-label="Confirm arming Safety Controller for RF output"
-            title="Confirm Arm Safety Controller"
+            title={TOOLTIPS.txArmConfirm}
             on:click={() => applyArmState(true)}
           >
             Confirm Arm TX
@@ -468,7 +471,7 @@
             disabled={busySafety}
             data-testid="tx.arm_cancel"
             aria-label="Cancel arming Safety Controller"
-            title="Stay Safe"
+            title={TOOLTIPS.txArmCancel}
             on:click={() => (confirmArmPending = false)}
           >
             Cancel
@@ -481,7 +484,7 @@
             disabled={busySafety}
             data-testid="tx.reset_fault_btn"
             aria-label="Reset latched Safety Controller fault"
-            title="Manual Reset of Latched Safety Fault"
+            title={TOOLTIPS.txResetFaultBtn}
             on:click={() => (confirmResetPending = true)}
           >
             Reset Fault
@@ -493,7 +496,7 @@
             disabled={busySafety}
             data-testid="tx.reset_fault_confirm"
             aria-label="Confirm clearing latched Safety Controller fault"
-            title="Confirm Fault Reset"
+            title={TOOLTIPS.txResetFaultConfirm}
             on:click={executeResetFault}
           >
             Confirm Reset
@@ -503,7 +506,7 @@
             disabled={busySafety}
             data-testid="tx.reset_fault_cancel"
             aria-label="Cancel fault reset"
-            title="Keep Fault State"
+            title={TOOLTIPS.txResetFaultCancel}
             on:click={() => (confirmResetPending = false)}
           >
             Cancel
@@ -518,7 +521,7 @@
           disabled={busyKey || preflightBlocked || $daemonStatus.tx_active}
           data-testid="tx.key_btn"
           aria-label="Key transmitter through TransmitService"
-          title="Key Transmitter (PTT)"
+          title={TOOLTIPS.txKeyBtn}
           on:click={handleKeyPtt}
         >
           {$daemonStatus.tx_active ? 'TRANSMITTING' : 'KEY TRANSMIT (PTT)'}
@@ -530,7 +533,7 @@
           disabled={busyKey}
           data-testid="tx.unkey_btn"
           aria-label="Immediately drop transmission"
-          title="Unkey Transmitter Immediately"
+          title={TOOLTIPS.txUnkeyBtn}
           on:click={handleUnkeyPtt}
         >
           UNKEY IMMEDIATELY

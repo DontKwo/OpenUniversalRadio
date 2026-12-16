@@ -1,7 +1,7 @@
 #include "hal_drivers.hpp"
-#include "builtin_apps.hpp"
+#include "../apps/builtin_apps.hpp"
 
-#include "example_custom_app.hpp"
+#include "../apps/example_custom_app.hpp"
 #include <cstddef>
 
 #if defined(ARDUINO) // noqa: 17

@@ -130,6 +130,17 @@ def draft_contract(prompt_text: str, artifact_kind: str) -> ContractDraft:
     )
 
 
+DEFAULT_PACK_PATH = Path(__file__).resolve().parents[2] / "data" / "packs" / "modern_dark.yaml"
+
+
+def _load_default_pack_tokens() -> dict[str, Any]:
+    """Load default UI color tokens from the canonical modern_dark pack YAML."""
+    data = yaml.safe_load(DEFAULT_PACK_PATH.read_text(encoding="utf-8"))
+    if isinstance(data, dict) and isinstance(data.get("tokens"), dict):
+        return dict(data["tokens"])
+    raise ValueError(f"Missing tokens mapping in {DEFAULT_PACK_PATH}")
+
+
 def synthesize_artifact(
     contract: ContractDraft,
     custom_generator: Callable[[ContractDraft], dict[str, Any] | str] | None = None,
@@ -149,14 +160,7 @@ def synthesize_artifact(
             "license": "MIT",
             "screen_sizes": ["desktop", "800x480", "mobile_360"],
             "permissions": list(contract.requested_permissions),
-            "tokens": {
-                "bg": "#0F141A",
-                "surface": "#18202A",
-                "text": "#F2F5F9",
-                "accent": "#38BDF8",
-                "danger": "#EF4444",
-                "font_scale": 1.0,
-            },
+            "tokens": _load_default_pack_tokens(),
         }
 
     if kind == "task_recipe":

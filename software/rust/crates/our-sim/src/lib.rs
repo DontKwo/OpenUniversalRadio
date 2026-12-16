@@ -248,11 +248,8 @@ impl OurSimEngine {
         if let Some(tx) = self.virtual_tx.clone() {
             if tx.active && tx.power_w > 0.0 {
                 let base_dbfs = (-12.0 + 10.0 * tx.power_w.max(1e-4).log10()).min(-2.0);
-                let lpf_ok = tx.lpf_engaged
-                    && tx
-                        .lpf_cutoff_hz
-                        .map(|c| c <= tx.freq_hz * 1.5)
-                        .unwrap_or(false);
+                let cutoff_ok = tx.lpf_cutoff_hz.map(|c| c <= tx.freq_hz * 1.5).unwrap_or(false);
+                let lpf_ok = tx.lpf_engaged && cutoff_ok;
                 let harm_atten_db = if lpf_ok { -58.0 } else { 0.0 };
                 let components = [
                     (tx.freq_hz, base_dbfs, "tx_h1"),

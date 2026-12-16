@@ -12,7 +12,7 @@
     updateAudioVolume,
     updateSquelch,
   } from '../lib/stores';
-  import { formatFrequencyHz } from '../lib/strings';
+  import { formatFrequencyHz, TOOLTIPS } from '../lib/strings';
   import type { TaskRecipe } from '../lib/types';
 
   let activatingTaskId = '';
@@ -103,39 +103,39 @@
         aria-pressed={$audioEnabled}
         data-testid="listen.audio_toggle"
         aria-label="Toggle live demodulated Web Audio monitor"
-        title="Enable or Mute Web Audio Monitor"
+        title={TOOLTIPS.listenAudioToggle}
         on:click={() => toggleAudioMonitor(!$audioEnabled)}
       >
         {$audioEnabled ? 'Audio Monitor: ON' : 'Audio Monitor: OFF'}
       </button>
 
       <div class="field-group">
-        <label class="field-label" for="listen-volume">Volume ({Math.round($audioVolume * 100)}%)</label>
+        <label class="field-label" for="listen.volume_slider">Volume ({Math.round($audioVolume * 100)}%)</label>
         <input
-          id="listen-volume"
+          id="listen.volume_slider"
           type="range"
           min="0"
           max="1"
           step="0.05"
           data-testid="listen.volume_slider"
           aria-label="Receiver audio monitor volume"
-          title="Adjust Audio Volume"
+          title={TOOLTIPS.listenVolume}
           value={$audioVolume}
           on:input={handleVolumeInput}
         />
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="listen-squelch">Squelch ({$squelchDb} dB)</label>
+        <label class="field-label" for="listen.squelch_slider">Squelch ({$squelchDb} dB)</label>
         <input
-          id="listen-squelch"
+          id="listen.squelch_slider"
           type="range"
           min="-125"
           max="-40"
           step="1"
           data-testid="listen.squelch_slider"
           aria-label="Receiver audio squelch threshold in dB"
-          title="Adjust Audio Squelch Gate"
+          title={TOOLTIPS.listenSquelch}
           value={$squelchDb}
           on:input={handleSquelchInput}
         />
@@ -145,12 +145,12 @@
 
   <div class="row-wrap" style="justify-content: space-between;">
     <div class="field-group">
-      <label class="field-label" for="listen-category-filter">Category</label>
+      <label class="field-label" for="listen.category_select">Category</label>
       <select
-        id="listen-category-filter"
+        id="listen.category_select"
         data-testid="listen.category_select"
         aria-label="Filter listening tasks by category"
-        title="Filter Tasks by Category"
+        title={TOOLTIPS.listenCategory}
         bind:value={categoryFilter}
       >
         {#each categories as catName (catName)}
@@ -163,7 +163,7 @@
       type="button"
       data-testid="listen.refresh_tasks"
       aria-label="Refresh task recommendations from daemon"
-      title="Refresh Task List and Antenna Suitability"
+      title={TOOLTIPS.listenRefresh}
       on:click={() => refreshAllDaemonData()}
     >
       Refresh Recommendations
@@ -199,7 +199,8 @@
             type="button"
             class="btn-primary"
             disabled={activatingTaskId === task.id}
-            data-testid={`listen.activate_${task.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+            data-testid="listen.activate_task"
+            data-item={task.id}
             aria-label={`Activate listening task ${task.title}`}
             title={`Plan and tune ${task.title}`}
             on:click={() => handleActivate(task)}

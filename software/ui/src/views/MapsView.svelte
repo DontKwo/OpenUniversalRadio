@@ -1,6 +1,7 @@
 <script lang="ts">
   import { computeNonOverlappingLabels, type LabelCandidate } from '../lib/geometry';
   import { decodedEvents, tuneRadio } from '../lib/stores';
+  import { TOOLTIPS } from '../lib/strings';
 
   let rangeKm = 200;
   let stationLat = 37.7749;
@@ -107,12 +108,12 @@
   <div class="card row-wrap" style="justify-content: space-between;">
     <div class="row-wrap">
       <div class="field-group">
-        <label class="field-label" for="maps-range">Range Radius (km)</label>
+        <label class="field-label" for="maps.range_select">Range Radius (km)</label>
         <select
-          id="maps-range"
+          id="maps.range_select"
           data-testid="maps.range_select"
           aria-label="Select radar map range ring radius in kilometers"
-          title="Radar Range Scale"
+          title={TOOLTIPS.mapsRange}
           bind:value={rangeKm}
         >
           <option value={50}>50 km</option>
@@ -123,64 +124,66 @@
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="maps-lat">Station Lat</label>
+        <label class="field-label" for="maps.lat_input">Station Lat</label>
         <input
-          id="maps-lat"
+          id="maps.lat_input"
           type="number"
-          step="0.01"
+          step="any"
           data-testid="maps.lat_input"
           aria-label="Station center latitude"
-          title="Reference Station Latitude"
+          title={TOOLTIPS.mapsLat}
           bind:value={stationLat}
           on:change={persistCoordinates}
+          on:wheel|preventDefault={(evt) => evt.currentTarget.blur()}
         />
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="maps-lon">Station Lon</label>
+        <label class="field-label" for="maps.lon_input">Station Lon</label>
         <input
-          id="maps-lon"
+          id="maps.lon_input"
           type="number"
-          step="0.01"
+          step="any"
           data-testid="maps.lon_input"
           aria-label="Station center longitude"
-          title="Reference Station Longitude"
+          title={TOOLTIPS.mapsLon}
           bind:value={stationLon}
           on:change={persistCoordinates}
+          on:wheel|preventDefault={(evt) => evt.currentTarget.blur()}
         />
       </div>
     </div>
 
     <div class="row-wrap">
-      <label class="check-label" for="maps-adsb">
+      <label class="check-label" for="maps.layer_adsb">
         <input
-          id="maps-adsb"
+          id="maps.layer_adsb"
           type="checkbox"
           data-testid="maps.layer_adsb"
           aria-label="Toggle ADS-B aircraft tracks on map"
-          title="Show ADS-B Aircraft"
+          title={TOOLTIPS.mapsShowAdsb}
           bind:checked={showAdsb}
         />
         <span>ADS-B</span>
       </label>
-      <label class="check-label" for="maps-ais">
+      <label class="check-label" for="maps.layer_ais">
         <input
-          id="maps-ais"
+          id="maps.layer_ais"
           type="checkbox"
           data-testid="maps.layer_ais"
           aria-label="Toggle AIS marine vessels on map"
-          title="Show AIS Vessels"
+          title={TOOLTIPS.mapsShowAis}
           bind:checked={showAis}
         />
         <span>AIS</span>
       </label>
-      <label class="check-label" for="maps-aprs">
+      <label class="check-label" for="maps.layer_aprs">
         <input
-          id="maps-aprs"
+          id="maps.layer_aprs"
           type="checkbox"
           data-testid="maps.layer_aprs"
           aria-label="Toggle APRS packet stations on map"
-          title="Show APRS Stations"
+          title={TOOLTIPS.mapsShowAprs}
           bind:checked={showAprs}
         />
         <span>APRS</span>
@@ -254,9 +257,10 @@
               </div>
               <button
                 type="button"
-                data-testid={`maps.tune_${target.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`}
+                data-testid="maps.tune_target"
+                data-item={target.id}
                 aria-label={`Tune to ${target.label}`}
-                title="Tune Frequency"
+                title={TOOLTIPS.mapsTuneTarget}
                 on:click={() => tuneRadio(target.freqHz)}
               >
                 Tune
