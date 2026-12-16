@@ -2,7 +2,7 @@
 
 > **For Everyday Users**: You do **not** need `uv`, Python, Rust, or any command-line tool to run Open Universal Radio. Download the standalone desktop executable from the [Download Table](../README.md#download).
 
-Developers working on Python CAD generators, wiring schematic builders, AI Workbench tooling, or executing the strict repository linter use [Astral `uv`](https://docs.astral.sh/uv/) for deterministic Python command invocation.
+Developers working on Python CAD generators, wiring schematic builders, Template Workbench tooling, or executing the strict repository linter use [Astral `uv`](https://docs.astral.sh/uv/) for deterministic Python command invocation.
 
 ---
 

@@ -1,5 +1,7 @@
 # Build Guide: OUR-Sim (Tier 0 Virtual Simulator)
 
+> **Status: design study.** Nothing in this document has been built or measured by the project. Prices and build times are estimates. Do not build or operate the transmit tiers from this document.
+
 Experience software-defined radio on any computer or phone with zero hardware and zero cost.
 
 ![Desktop Explore Waterfall](../../assets/screenshots/01_desktop_explore.png)

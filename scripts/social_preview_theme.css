@@ -1,0 +1,27 @@
+:root {
+  --sp-width: 1280px;
+  --sp-height: 640px;
+  --sp-stripe: 8px;
+  --sp-left-w: 520px;
+  --sp-pad-left: 70px 30px 40px 46px;
+  --sp-pad-right: 60px 40px 60px 10px;
+  --sp-gap-brand: 18px;
+  --sp-icon: 70px;
+  --sp-icon-radius: 14px;
+  --sp-title-size: 44px;
+  --sp-hero-size: 22px;
+  --sp-hero-margin: 28px 0;
+  --sp-chip-gap: 10px;
+  --sp-chip-pad: 6px 14px;
+  --sp-chip-size: 16px;
+  --sp-pill-radius: 999px;
+  --sp-url-top: 26px;
+  --sp-url-pad: 8px 18px;
+  --sp-url-size: 17px;
+  --sp-win-radius: 12px;
+  --sp-border-w: 1px;
+  --sp-dot-gap: 7px;
+  --sp-dot-pad: 10px 12px;
+  --sp-dot-size: 11px;
+  --sp-dot-radius: 50%;
+}

@@ -81,6 +81,7 @@
 
   function selectMobileView(viewId: ViewId): void {
     activeView.set(viewId);
+    window.scrollTo(0, 0);
     showMobileMore = false;
   }
 

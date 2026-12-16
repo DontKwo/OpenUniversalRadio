@@ -117,7 +117,7 @@ fn parse_block(
     } else if split_mapping_kv(&first.text).is_some() {
         parse_mapping(lines, start, expected_indent, depth + 1)
     } else {
-        let scalar = parse_scalar(&first.text, first.line_num)?;
+        let scalar = parse_scalar(&first.text, first.line_num, depth)?;
         Ok((scalar, start + 1))
     }
 }
@@ -203,7 +203,7 @@ fn parse_sequence(
             items.push(map_val);
             idx = look;
         } else {
-            let scalar = parse_scalar(rest, line.line_num)?;
+            let scalar = parse_scalar(rest, line.line_num, depth)?;
             items.push(scalar);
             idx += 1;
         }
@@ -280,7 +280,7 @@ fn parse_mapping(
             };
             map.insert(key, Value::String(joined));
         } else {
-            let scalar_val = parse_scalar(val_raw, line.line_num)?;
+            let scalar_val = parse_scalar(val_raw, line.line_num, depth)?;
             map.insert(key, scalar_val);
             idx += 1;
         }
@@ -335,13 +335,21 @@ fn unquote_key(raw: &str, line_num: usize) -> Result<String, ContractError> {
     }
 }
 
-fn parse_scalar(raw: &str, line_num: usize) -> Result<Value, ContractError> {
+fn parse_scalar(raw: &str, line_num: usize, depth: usize) -> Result<Value, ContractError> {
     let s = raw.trim();
-    if s.starts_with('[') && s.ends_with(']') {
-        return parse_flow_array(&s[1..s.len() - 1], line_num);
+    let is_flow_array = s.starts_with('[') && s.ends_with(']');
+    let is_flow_object = s.starts_with('{') && s.ends_with('}');
+    if (is_flow_array || is_flow_object) && depth >= MAX_YAML_DEPTH {
+        return Err(ContractError::YamlParse {
+            line: line_num,
+            message: format!("YAML nesting exceeds maximum depth of {}", MAX_YAML_DEPTH),
+        });
     }
-    if s.starts_with('{') && s.ends_with('}') {
-        return parse_flow_object(&s[1..s.len() - 1], line_num);
+    if is_flow_array {
+        return parse_flow_array(&s[1..s.len() - 1], line_num, depth + 1);
+    }
+    if is_flow_object {
+        return parse_flow_object(&s[1..s.len() - 1], line_num, depth + 1);
     }
     if s.starts_with('"') || s.starts_with('\'') {
         return parse_quoted_string(s, line_num);
@@ -449,15 +457,15 @@ fn split_flow_items(inner: &str) -> Vec<&str> {
     out
 }
 
-fn parse_flow_array(inner: &str, line_num: usize) -> Result<Value, ContractError> {
+fn parse_flow_array(inner: &str, line_num: usize, depth: usize) -> Result<Value, ContractError> {
     let mut items = Vec::new();
     for raw in split_flow_items(inner) {
-        items.push(parse_scalar(raw, line_num)?);
+        items.push(parse_scalar(raw, line_num, depth)?);
     }
     Ok(Value::Array(items))
 }
 
-fn parse_flow_object(inner: &str, line_num: usize) -> Result<Value, ContractError> {
+fn parse_flow_object(inner: &str, line_num: usize, depth: usize) -> Result<Value, ContractError> {
     let mut map = Map::new();
     for raw in split_flow_items(inner) {
         let (raw_key, raw_val) = split_mapping_kv(raw).ok_or_else(|| ContractError::YamlParse {
@@ -465,7 +473,7 @@ fn parse_flow_object(inner: &str, line_num: usize) -> Result<Value, ContractErro
             message: format!("invalid flow object entry: {}", raw),
         })?;
         let key = unquote_key(raw_key, line_num)?;
-        let entry_val = parse_scalar(raw_val, line_num)?;
+        let entry_val = parse_scalar(raw_val, line_num, depth)?;
         map.insert(key, entry_val);
     }
     Ok(Value::Object(map))

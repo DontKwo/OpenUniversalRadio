@@ -17,6 +17,10 @@ Official binaries, CAD archives, and firmware packages are distributed exclusive
 
 Open Universal Radio is provided "AS IS" under the [MIT License](LICENSE) for software and [CERN-OHL-S-2.0](hardware/LICENSE-HARDWARE) for hardware, without warranty of any kind, express or implied. The author makes no guarantees regarding availability, accuracy, or fitness for a particular purpose, and assumes zero responsibility or liability for RF interference, equipment damage, personal injury, regulatory noncompliance, data loss, or damages arising from building, flashing, or operating this project. You build and operate this software and hardware entirely at your own risk and discretion.
 
+## Network Exposure
+
+The app listens on `127.0.0.1` by default and has no login. Starting it with `--host 0.0.0.0` lets any device on the same network control it. Use that only on a network you trust and never forward the port to the internet. The server rejects requests whose `Host` header is not a loopback, private-network or `.local` name.
+
 ## Reporting a Vulnerability
 
 If you discover a security or transmit-safety issue in `DontKwo/OpenUniversalRadio`:

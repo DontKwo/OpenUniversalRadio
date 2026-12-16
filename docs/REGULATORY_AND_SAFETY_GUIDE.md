@@ -1,5 +1,7 @@
 # Regulatory Compliance and Safety Guide
 
+> **Status.** This version transmits only inside the simulator. No transmit hardware in this repository has been built or measured. Nothing here is legal advice. Check the rules of your own country and licence before you transmit with any equipment.
+
 Radio spectrum is shared across aviation, maritime distress, emergency services, weather satellites, astronomy, and amateur allocations. Open Universal Radio builds technical safeguards into software and hardware, while the operator remains legally responsible for every signal emitted from an antenna.
 
 ---
@@ -23,7 +25,7 @@ Radio spectrum is shared across aviation, maritime distress, emergency services,
 | **OUR-Sim Simulation & Learning Labs** | No | Simulator mode (`simulation_banner: true`, zero RF leaves computer) | Free to explore all frequencies globally, including fault injection and TX preflight practice |
 | **Receive-Only SDR (`OUR-Nano` / `OUR-Pocket` RX)** | No (verify local scanner laws for cellular/encrypted traffic) | `receive-only` compile variant & RX policy presets | Receiving FM, AM, shortwave, ADS-B, AIS, NOAA/Meteor satellites, and ISM telemetry is passive listening |
 | **Verified 50 Ohm Dummy Load Testing** | No (short shielded bench test with negligible leakage) | Dummy load path verified by relay sense above `P0` | Runs drive-ladder overdrive, harmonic LPF, SWR, and thermal safety checks |
-| **Low-Power ISM / LoRa (`OUR-Pocket` / `OUR-Bench`)** | Often license-free under Part 15 / EU ERC 70-03 | Band-specific 7-pole LPF check & power ceiling in hardware profile | Verify regional ISM frequency (915 MHz Americas/AU, 868 MHz EU, 433 MHz ITU Region 1) before transmitting |
+| **Low-Power ISM / LoRa (`OUR-Pocket` / `OUR-Bench`)** | Licence-free use applies to certified devices used as certified. A home-built SDR and amplifier chain is not certified. Check your national rules first | Band-specific 7-pole LPF check & power ceiling in hardware profile | Verify regional ISM frequency (915 MHz Americas/AU, 868 MHz EU, 433 MHz ITU Region 1) before transmitting |
 | **Amateur Radio HF / VHF / UHF (`OUR-Field`, `OUR-Pro`, `OUR-Apex`)** | Yes (valid Technician/General/Extra or equivalent national amateur license) | Regional bandplan rules ([us.yaml](../data/bandplans/us.yaml)), Strict mode lock, station ID timer, TX Audit Log | Never exceed license class power, mode, or sub-band privileges |
 | **Safety-of-Life & Navigation Bands (121.5 MHz, 243 MHz, 406 MHz, GPS, Radio Altimeters)** | Strictly prohibited | ITU RR 2024 Hard Floor ([hardfloor.yaml](../data/hardfloor.yaml)) | `our-hardfloor` blocks center freq, emission bandwidth, exciter LO leakage, and image spurs unconditionally on antennas |
 
@@ -72,6 +74,14 @@ Before switching any antenna onto live airwaves:
 5. Check the top Safety Strip safe distance readout and ensure clear separation around all transmitting antennas.
 
 </details>
+
+## Listening Rules Differ By Country
+
+Receiving is not free everywhere. Some countries restrict listening to transmissions that are not meant for you, or acting on what you hear. Check local law before you monitor aircraft, marine, emergency or private services.
+
+## Band Plans
+
+This version ships a United States band plan only. Outside the United States the frequency checks do not reflect your national rules.
 
 ---
 

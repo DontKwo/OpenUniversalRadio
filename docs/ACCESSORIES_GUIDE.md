@@ -1,5 +1,7 @@
 # Accessories Guide
 
+> **Status: design study.** Nothing in this document has been built or measured by the project. Prices and build times are estimates. Do not build or operate the transmit tiers from this document.
+
 Every accessory below shares Open Universal Radio mounting rails, standard RF connectors (SMA for receive/low-power, N-type/SO-239 above 5 W), and parametric CAD files under `hardware/cad/`.
 
 ![Modular Accessories CAD Catalog](../assets/cad/cad_08_accessories_catalog.png)

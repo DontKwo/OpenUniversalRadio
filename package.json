@@ -1,7 +1,7 @@
 {
   "name": "open-universal-radio",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "One-command launcher scripts for Open Universal Radio",
   "scripts": {
     "start": "node software/ui/scripts/launch.mjs",

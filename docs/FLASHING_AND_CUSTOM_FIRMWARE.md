@@ -1,5 +1,7 @@
 # Flashing and Custom Firmware Guide
 
+> **Status: untested on hardware.** The firmware logic is tested on a host computer only. No firmware image from this repository has been flashed to a board by the project.
+
 Open Universal Radio makes re-flashing built-in variants and writing your own custom firmware accessible across laptops, Raspberry Pi / mini PCs, the RP2040 Safety Controller, and `OUR-Pocket` handhelds.
 
 ---
@@ -106,7 +108,7 @@ Implement `SafetyHook` in [firmware/safety-controller/src/lib.rs](../firmware/sa
 uv run --no-project --python "<python_exe>" python firmware/sdk-templates/our_fw_new.py --kind wasm-dsp --name my_decoder --out generated
 ```
 
-Edit `generated/my_decoder/src/lib.rs` (`our_dsp_init`, `our_dsp_process_iq`), compile with `cargo build --target wasm32-unknown-unknown --release`, and test in **Settings -> AI Workbench** or [Customization Guide](CUSTOMIZATION_GUIDE.md).
+Edit `generated/my_decoder/src/lib.rs` (`our_dsp_init`, `our_dsp_process_iq`), compile with `cargo build --target wasm32-unknown-unknown --release`, and test in **Settings -> Template Workbench** or [Customization Guide](CUSTOMIZATION_GUIDE.md).
 
 ### 4. Custom UI Interface Pack (Zero Code)
 

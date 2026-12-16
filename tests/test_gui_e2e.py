@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 import pytest
-from playwright.sync_api import Browser, Locator, Page, sync_playwright
+from playwright.sync_api import Browser, Locator, Page, expect, sync_playwright
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DAEMON_NAME = "our-daemon.exe" if os.name == "nt" else "our-daemon"
@@ -145,6 +145,13 @@ def _click_first(page: Page, testid: str, timeout_ms: int = 4000) -> None:
     locator.wait_for(state="visible", timeout=timeout_ms)
     locator.click()
     _record_interaction(testid, "mouse", "enabled")
+
+
+def _click_when_ready(page: Page, testid: str) -> None:
+    """Wait until a busy-guarded control becomes enabled, then click it."""
+    _, locator = _resolve(page, testid)
+    expect(locator).to_be_enabled()
+    _real_click(page, testid)
 
 
 def _real_fill(page: Page, testid: str, value: str) -> None:
@@ -812,20 +819,23 @@ def test_transmit_hardfloor_safety_interlock_and_fault_injection(
     _real_click(page, "topbar.godmode")
     page.wait_for_timeout(200)
     _real_select(page, "godmode.scenario_select", "fm_city_broadcast")
+    expect(page.locator('[data-testid="godmode.antenna_select"]')).to_be_enabled()
     _real_select(page, "godmode.antenna_select", "ant_vdipole_137")
-    _real_click(page, "godmode.dummy_load_toggle")
-    _real_click(page, "godmode.dummy_load_toggle")
-    _real_click(page, "godmode.fault_interlock")
-    _real_click(page, "godmode.fault_heartbeat")
-    _real_click(page, "godmode.fault_overtemp")
-    _real_click(page, "godmode.fault_swr")
-    page.wait_for_timeout(300)
+    for tid in (
+        "godmode.dummy_load_toggle",
+        "godmode.dummy_load_toggle",
+        "godmode.fault_interlock",
+        "godmode.fault_heartbeat",
+        "godmode.fault_overtemp",
+        "godmode.fault_swr",
+    ):
+        _click_when_ready(page, tid)
+    expect(page.locator('[data-testid="safety.strip"]')).to_contain_text("FAULT")
     strip_after_fault = page.locator('[data-testid="safety.strip"]').inner_text()
     assert "FAULT" in strip_after_fault
 
-    _real_click(page, "godmode.fault_clear")
-    page.wait_for_timeout(200)
-    _real_click(page, "godmode.close")
+    _click_when_ready(page, "godmode.fault_clear")
+    _click_when_ready(page, "godmode.close")
     _real_click(page, "tx.reset_fault_btn")
     _real_click(page, "tx.reset_fault_cancel")
     _real_click(page, "tx.reset_fault_btn")
@@ -1061,4 +1071,23 @@ def test_standalone_binary_self_test_isolated_cwd(tmp_path: Path) -> None:
     if res_shot.returncode == 0:
         assert shot_path.exists()
         assert shot_path.stat().st_size > 1000
+
+
+def test_mobile_tab_bar_stays_in_viewport(browser_instance: Browser, live_daemon_url: str) -> None:
+    """Verify phone bottom nav stays in viewport, resets scroll on switch, and keeps >=44px targets."""
+    context = browser_instance.new_context(viewport={"width": 360, "height": 800}, has_touch=True, is_mobile=True)
+    page = context.new_page()
+    page.goto(live_daemon_url, wait_until="networkidle")
+    page.wait_for_selector('[data-testid="mobile.nav_item"][data-item="explore"]')
+    nav_box = page.locator(".mobile-bottom-nav").bounding_box()
+    assert nav_box is not None
+    assert nav_box["y"] >= 0 and nav_box["y"] + nav_box["height"] <= 800.5
+    page.evaluate("() => window.scrollTo(0, 600)")
+    _real_click(page, "mobile.nav_explore")
+    page.wait_for_timeout(300)
+    assert page.evaluate("() => window.scrollY") == 0
+    for test_id in ("topbar.selftest", "safety.details_toggle"):
+        box = page.locator(f'[data-testid="{test_id}"]').bounding_box()
+        assert box is not None and box["height"] >= 44, test_id
+    context.close()
 

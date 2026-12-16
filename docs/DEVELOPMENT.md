@@ -9,7 +9,7 @@ This guide covers building, running, testing, and extending Open Universal Radio
 - **Rust**: 1.90+ (`cargo`, `rustc`) with `wasm32-unknown-unknown` target installed (`rustup target add wasm32-unknown-unknown`)
 - **Node.js**: 18.12+ and `npm` 8+ (UI dependencies pinned to Vite 5.4 / Svelte 4.2 for Node 18 compatibility)
 - **C++ Compiler**: `g++` (GCC 13+ / MinGW64 / Clang 16+) supporting `-std=c++20` for native firmware simulator tests
-- **Python**: 3.12+ with `numpy`, `matplotlib`, `pillow`, `pyyaml`, `pydantic`, `pytest`, `playwright` invoked via [Astral `uv`](UV_INSTALLATION.md)
+- **Python**: 3.12+ with `numpy`, `matplotlib`, `pillow`, `pyyaml`, `pytest`, `playwright` invoked via [Astral `uv`](UV_INSTALLATION.md)
 
 ---
 
@@ -92,7 +92,7 @@ uv run --no-project --python "<python_exe>" python -m pytest tests/ -v
 - `firmware/` - RP2040 Safety Controller Rust crate, ESP32-S3/RP2040 C++20 `OurAppFramework`, Raspberry Pi/N100 A/B OS image scripts, and custom firmware SDK templates.
 - `software/rust/` - Multi-crate Rust daemon, DSP, HAL, OUR-Sim, Hard Floor, Safety FSM, Planner, and Transmit Service.
 - `software/ui/` - Responsive Svelte 4 + TypeScript SPA with theme tokens and canvas spectrum/waterfall.
-- `software/workbench/` - RF physics engine, schema validator, AI Workbench pipeline, and firmware UF2/OTA packager.
+- `software/workbench/` - RF physics engine, schema validator, Template Workbench pipeline, and firmware UF2/OTA packager.
 - `tests/` - Hardware engineering, CAD manifold, Workbench, and live Playwright GUI E2E test suites.
 
 ---

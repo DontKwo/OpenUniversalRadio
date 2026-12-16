@@ -1,7 +1,7 @@
 {
   "run_id": "playwright_e2e_real_daemon",
   "framework": "web",
-  "commit": "bb4267b4281cef5ef591f081e8e624fb45e585c6",
+  "commit": "0e6f6bbde68ff03f07ebdffabf37e96250606ba5",
   "interactions": [
     {
       "control_id": "app.skip_link",
@@ -2806,10 +2806,10 @@
       "control_id": "godmode.fault_interlock",
       "input_kind": "mouse",
       "trusted": true,
-      "control_state": "disabled",
+      "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
       "sequence_number": 281,
-      "screen_state_id": "disabled",
+      "screen_state_id": "default",
       "source_hash": "9cd9bdfbbcdf3fec"
     },
     {
@@ -2826,10 +2826,10 @@
       "control_id": "godmode.fault_overtemp",
       "input_kind": "mouse",
       "trusted": true,
-      "control_state": "disabled",
+      "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
       "sequence_number": 283,
-      "screen_state_id": "disabled",
+      "screen_state_id": "default",
       "source_hash": "f3e2aa1ac0d1d61b"
     },
     {
@@ -3189,6 +3189,16 @@
       "sequence_number": 319,
       "screen_state_id": "default",
       "source_hash": "04dc7b241d561230"
+    },
+    {
+      "control_id": "mobile.nav_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_mobile_tab_bar_stays_in_viewport",
+      "sequence_number": 320,
+      "screen_state_id": "default",
+      "source_hash": "648ec8142b8390ba"
     }
   ],
   "cases": [

@@ -1,5 +1,7 @@
 # Hardware Engineering and RF Physics Reference
 
+> **Status: design study.** Nothing in this document has been built or measured by the project. Prices and build times are estimates. Do not build or operate the transmit tiers from this document.
+
 This reference documents the Open Universal Radio (OUR) RF signal chain, drive ladder math, Hardware Safety Controller, universal DE-9 amplifier harness, DC power distribution, thermal dissipation limits, FCC OET-65 RF exposure bounds, and Class 3 microcontroller handheld wiring.
 
 All quantitative calculations are implemented in [rf_engineering.py](../software/workbench/rf_engineering.py) and verified in [test_hardware_engineering.py](../tests/test_hardware_engineering.py). All six schematic diagrams are generated directly from machine-readable YAML netlists by [generate_diagrams.py](../hardware/schematics/generate_diagrams.py).

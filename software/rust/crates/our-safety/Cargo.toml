@@ -11,3 +11,6 @@ serde = ["dep:serde"]
 
 [dependencies]
 serde = { version = "1.0", default-features = false, features = ["derive"], optional = true }
+
+[dev-dependencies]
+our-testkit = { path = "../our-testkit" }

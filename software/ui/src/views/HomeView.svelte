@@ -52,7 +52,7 @@
       id: 'lookup',
       testId: 'home.tile_lookup',
       title: 'Look Up',
-      summary: 'Decoded ADS-B aircraft, AIS ships, NOAA passes, APRS',
+      summary: 'Simulated ADS-B, AIS, NOAA and APRS events',
       icon: 'lookup',
     },
     {
@@ -102,7 +102,7 @@
       id: 'settings',
       testId: 'home.tile_settings',
       title: 'Settings',
-      summary: 'Themes, policy mode, YAML editor, firmware, AI Workbench',
+      summary: 'Themes, policy mode, YAML editor, firmware, Template Workbench',
       icon: 'settings',
     },
   ];
@@ -203,7 +203,7 @@
       <div class="stack" style="gap: 0.15rem;">
         <strong>Hardware Tiers &amp; Zero-Dead-End Guarantee</strong>
         <span class="muted-text">
-          8 modular tiers from $0 virtual simulator to $65 pocket receiver or $678 portable touchscreen transceiver with zero soldering.
+          Hardware tiers are design studies that have not been built. Start with the $0 simulator.
         </span>
       </div>
       <div class="row-wrap">

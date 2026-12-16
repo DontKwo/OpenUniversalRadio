@@ -1,5 +1,7 @@
 # Build Guide: OUR-Field (Tier 4 Standalone 7-Inch Portable)
 
+> **Status: design study.** Nothing in this document has been built or measured by the project. Prices and build times are estimates. Do not build or operate the transmit tiers from this document.
+
 Build a self-contained 7-inch touchscreen SDR transceiver with 4-hour battery and zero soldering for $678 to $1,045.
 
 ![OUR-Field CAD Views](../../assets/cad/cad_04_our_field_views.png)

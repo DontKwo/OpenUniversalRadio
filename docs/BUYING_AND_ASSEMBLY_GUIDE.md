@@ -1,5 +1,7 @@
 # Buying and Assembly Guide
 
+> **Status: design study.** Nothing in this document has been built or measured by the project. Prices and build times are estimates. Do not build or operate the transmit tiers from this document.
+
 Build an Open Universal Radio (OUR) at any budget, from a $0 simulator on your laptop to a 100 W portable go-box or 1.5 kW base rack.
 
 ![Hardware Configurations CAD Lineup](../assets/cad/cad_01_lineup_comparison.png)

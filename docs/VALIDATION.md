@@ -8,7 +8,7 @@ This document records verified electrical, mechanical CAD/STL, firmware, softwar
 
 | Verification Domain | Artifact or Suite | Result | Scope Covered |
 | --- | --- | --- | --- |
-| Rust Core Workspace | [software/rust/Cargo.toml](../software/rust/Cargo.toml) | 44 passed | All 9 workspace crates + embedded asset extraction under offline build |
+| Rust Core Workspace | [software/rust/Cargo.toml](../software/rust/Cargo.toml) | 62 passed | All workspace crates + embedded asset extraction under offline build |
 | Receive-Only Compile Variant | [our-transmit](../software/rust/crates/our-transmit/src/lib.rs) | 2 passed | No-default-features receive-only build gate |
 | `#![no_std]` Safety Core Check | [our-safety](../software/rust/crates/our-safety/src/lib.rs) | Passed (`cargo check`) | Host-independent `no_std` core compile gate |
 | Daemon Startup Self-Test | [our-daemon](../software/rust/crates/our-daemon/src/main.rs) | 7/7 checks passed | Contracts, Hard Floor, Safety FSM, FFT, Planner, OUR-Sim, Embedded UI |
@@ -20,6 +20,8 @@ This document records verified electrical, mechanical CAD/STL, firmware, softwar
 | Workbench & Flasher Suite | [test_workbench.py](../tests/test_workbench.py) | 13 passed | Schema/physics guards, approval gates, UF2/OTA roundtrip |
 | Svelte UI Typecheck & Unit | [software/ui/package.json](../software/ui/package.json) | 0 errors + 8 passed | `svelte-check` (0 warnings) and Vitest UI invariants |
 | Live Browser & Binary E2E | [test_gui_e2e.py](../tests/test_gui_e2e.py) | 5 passed | Desktop, Transmit/Safety, 800x480 Bezel, 360px Mobile, isolated standalone `--self-test` |
+
+| Real Radio Hardware | none | Not tested | No receiver, transmitter or firmware target has been run on hardware |
 
 ---
 
@@ -41,9 +43,9 @@ This document records verified electrical, mechanical CAD/STL, firmware, softwar
 
 ## Core Rust Stack, Data Contracts & Safety Boundary
 
-1. **Data Bundle Schema & Physics Integrity**: Validated 47 YAML files under `data/` (20 hardware profiles, 12 task recipes, 6 scenarios, 6 interface packs, `hardfloor.yaml`, `bandplans/us.yaml`, and `config/default_config.yaml`) against JSON Schemas under [contracts/schemas/](../contracts/schemas/config.schema.json) via [profile_validator.py](../software/workbench/profile_validator.py) and `our-contracts`.
-2. **ITU RR 2024 Hard Floor**: Verified all 55 ITU RR 2024 restricted entries block transmit on live antennas by both center frequency and emission bandwidth / LO leakage / image overlap, while preserving `1240-1300 MHz` and `4990-5000 MHz` open exclusions (`our-hardfloor` 5 tests). Dummy-load and simulator paths return explicit diagnostic flags (`WOULD BLOCK ON ANTENNA` with ITU citation).
-3. **Safety FSM & Interlock**: Verified power-up `Off` invariant, `Off -> SafeIdle -> ArmedDummy/ArmedLive -> Keyed` transitions, sub-millisecond analog SWR comparator latch requiring manual reset, halted-firmware interlock drop, and watchdog/thermal fault matrix across both [our-safety](../software/rust/crates/our-safety/tests/safety_test.rs) (5 tests) and [safety-controller](../firmware/safety-controller/src/lib.rs) (5 tests).
+1. **Data Bundle Schema & Physics Integrity**: Validated YAML files under `data/` (21 hardware profiles, 12 task recipes, 6 scenarios, 6 interface packs, `hardfloor.yaml`, `bandplans/us.yaml`, and `config/default_config.yaml`) against JSON Schemas under [contracts/schemas/](../contracts/schemas/config.schema.json) via [profile_validator.py](../software/workbench/profile_validator.py) and `our-contracts`.
+2. **ITU RR 2024 Hard Floor**: Verified all 55 ITU RR 2024 restricted entries block transmit on live antennas by both center frequency and emission bandwidth / LO leakage / image overlap, while preserving `1240-1300 MHz` and `4990-5000 MHz` open exclusions (`our-hardfloor` 11 tests). Dummy-load and simulator paths return explicit diagnostic flags (`WOULD BLOCK ON ANTENNA` with ITU citation).
+3. **Safety FSM & Interlock**: Verified power-up `Off` invariant, `Off -> SafeIdle -> ArmedDummy/ArmedLive -> Keyed` transitions, sub-millisecond analog SWR comparator latch requiring manual reset, halted-firmware interlock drop, and watchdog/thermal fault matrix across both [our-safety](../software/rust/crates/our-safety/tests/safety_test.rs) (8 tests) and [safety-controller](../firmware/safety-controller/src/lib.rs) (5 tests).
 4. **DSP, Planner, HAL, Simulator & HTTP/WS Daemon**: Verified radix-2 FFT accuracy, AM/FM/SSB/CW modulation roundtrips, rewindable IQ SigMF capture, honesty-first antenna scoring, harmonic LPF suppression in `our-sim`, and every OpenAPI endpoint plus binary WebSocket spectrum frames in `our-daemon`.
 
 ---
@@ -53,7 +55,7 @@ This document records verified electrical, mechanical CAD/STL, firmware, softwar
 1. **Safety Controller (`RP2040`)**: Verified `#![no_std]` safety crate tests (5 passed), RP2040 GPIO pin uniqueness against schematic `OUR-SCH-003`, custom veto hook integration, UF2 block roundtrip encoding, and corruption detection (`test_workbench.py`).
 2. **Lite-MCU C++20 SDK (`OurAppFramework`)**: Compiled `firmware/lite-mcu/sim_host/test_firmware.cpp` with `-std=c++20 -Wall -Wextra -Werror` across `host_sim`, `BOARD_ESP32S3=1`, and `BOARD_RP2040=1` targets, verifying all 6 registered apps plus schematic `OUR-SCH-006` pin uniqueness (`BoardPinMap`). Also verified OTA dual-slot A/B manifest rollback and WebSerial packaging (`test_workbench.py`).
 3. **WASM DSP Plugin SDK**: Verified unit tests (2 passed) and built `wasm32-unknown-unknown` release artifact cleanly offline.
-4. **AI Workbench Safety Pipeline**: Verified schema/physics rejection of unphysical profiles, Nyquist violations, WCAG contrast failures, auto-installation of valid RX/UI assets, and mandatory human approval gates before saving or activating transmit-capable profiles (`test_workbench.py`).
+4. **Template Workbench Safety Pipeline**: Verified schema/physics rejection of unphysical profiles, Nyquist violations, WCAG contrast failures, auto-installation of valid RX/UI assets, and mandatory human approval gates before saving or activating transmit-capable profiles (`test_workbench.py`).
 
 ---
 
@@ -64,7 +66,7 @@ This document records verified electrical, mechanical CAD/STL, firmware, softwar
    - Live FFT waterfall and click-to-tune navigation across views and theme packs
    - `121.5 MHz` Hard Floor check showing `SIM/DUMMY: WOULD BLOCK ON ANTENNA` and `Citation: ITU RR 5.200; Appendix 15`, plus Safe/Arm/Key interlock and simulated fault injection
    - `800x480` touchscreen bezel VFO stepping/PTT and `360px` single-column mobile navigation
-   - AI Workbench YAML validation/dry-run and Firmware catalog/dry-run flows
+   - Template Workbench YAML validation/dry-run and Firmware catalog/dry-run flows
 
 ---
 

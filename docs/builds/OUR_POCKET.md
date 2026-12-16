@@ -1,5 +1,7 @@
 # Build Guide: OUR-Pocket (Tier 3 Handheld MCU)
 
+> **Status: design study.** Nothing in this document has been built or measured by the project. Prices and build times are estimates. Do not build or operate the transmit tiers from this document.
+
 Assemble a standalone handheld radio with color screen, rotary VFO, and 4.5-hour battery for $79 to $135.
 
 ![OUR-Pocket 4-View CAD](../../assets/cad/cad_03_our_pocket_views.png)

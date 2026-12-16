@@ -1,5 +1,7 @@
 # Custom Radio Builds Guide
 
+> **Status: design study.** Nothing in this document has been built or measured by the project. Prices and build times are estimates. Do not build or operate the transmit tiers from this document.
+
 Design, assemble, and expand your own tailored radio hardware using the open-architecture Open Universal Radio platform.
 
 ![Accessories Catalog](../../assets/cad/cad_08_accessories_catalog.png)

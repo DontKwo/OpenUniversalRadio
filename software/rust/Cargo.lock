@@ -517,8 +517,9 @@ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
 name = "our-contracts"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
+ "our-testkit",
  "serde",
  "serde_json",
  "thiserror",
@@ -526,7 +527,7 @@ dependencies = [
 
 [[package]]
 name = "our-daemon"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -554,7 +555,7 @@ dependencies = [
 
 [[package]]
 name = "our-dsp"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "our-contracts",
  "serde",
@@ -565,7 +566,7 @@ dependencies = [
 
 [[package]]
 name = "our-hal"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "our-contracts",
  "our-dsp",
@@ -577,15 +578,16 @@ dependencies = [
 
 [[package]]
 name = "our-hardfloor"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "our-contracts",
+ "our-testkit",
  "serde",
 ]
 
 [[package]]
 name = "our-planner"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "our-contracts",
  "serde",
@@ -593,14 +595,15 @@ dependencies = [
 
 [[package]]
 name = "our-safety"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
+ "our-testkit",
  "serde",
 ]
 
 [[package]]
 name = "our-sim"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "our-contracts",
  "our-dsp",
@@ -610,8 +613,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "our-testkit"
+version = "0.3.0"
+
+[[package]]
 name = "our-transmit"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "our-contracts",
  "our-hardfloor",
