@@ -1,5 +1,7 @@
 # Bills of Materials and Tier Budgets
 
+> **Status: design study.** Nothing in this document has been built or measured by the project. Prices and build times are estimates. Do not build or operate the transmit tiers from this document.
+
 Compare verified costs, component sourcing, mass, power consumption, and thermal limits across all Open Universal Radio configurations.
 
 ![System Architecture and Hardware Tiers](../assets/diagrams/01_system_architecture_tiers.png)

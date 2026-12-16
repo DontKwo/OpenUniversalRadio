@@ -1,5 +1,7 @@
 # 3D Printing and Enclosure Guide
 
+> **Status: design study.** Nothing in this document has been built or measured by the project. Prices and build times are estimates. Do not build or operate the transmit tiers from this document.
+
 Every Open Universal Radio enclosure and modular accessory lives under [hardware/cad/stl/](../hardware/cad/stl/our_nano_base_sled.stl) as verified watertight binary `.stl` files and parametric OpenSCAD sources under [hardware/cad/scad/](../hardware/cad/scad/our_nano.scad). Every printable piece fits a standard `220 x 220 x 220 mm` hobby 3D printer bed.
 
 ![OUR All Configurations CAD Lineup](../assets/cad/cad_01_lineup_comparison.png)

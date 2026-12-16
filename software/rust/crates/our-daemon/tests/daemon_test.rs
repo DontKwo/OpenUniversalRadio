@@ -454,3 +454,60 @@ fn allows_loopback_and_matching_lan_ws_origins() {
     assert!(!is_allowed_ws_origin(&remote_origin, Some(&lan_host)));
     assert!(!is_allowed_ws_origin(&alt_origin, Some(&lan_host)));
 }
+
+async fn send_raw_get(addr: std::net::SocketAddr, host_header: &str) -> String {
+    let mut stream = TcpStream::connect(addr).await.expect("connect");
+    let req = format!(
+        "GET /api/v1/health HTTP/1.1\r\nHost: {}\r\nConnection: close\r\n\r\n",
+        host_header
+    );
+    stream.write_all(req.as_bytes()).await.expect("write req");
+    let mut raw = Vec::new();
+    stream.read_to_end(&mut raw).await.expect("read resp");
+    String::from_utf8_lossy(&raw).into_owned()
+}
+
+#[tokio::test]
+async fn foreign_host_header_is_rejected() {
+    let temp_dir = tempfile::tempdir().expect("tempdir");
+    let state = DaemonState::initialize(
+        &repo_data_dir(),
+        temp_dir.path().join("ui"),
+        temp_dir.path().join("recordings"),
+        None,
+    )
+    .expect("init daemon");
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.expect("bind");
+    let addr = listener.local_addr().expect("addr");
+    let app = build_router(state);
+    let server = tokio::spawn(async move {
+        axum::serve(listener, app).await.unwrap();
+    });
+
+    let resp = send_raw_get(addr, "evil.example:8080").await;
+    assert!(resp.starts_with("HTTP/1.1 403"), "unexpected response: {}", resp);
+    server.abort();
+}
+
+#[tokio::test]
+async fn private_lan_host_header_is_accepted() {
+    let temp_dir = tempfile::tempdir().expect("tempdir");
+    let state = DaemonState::initialize(
+        &repo_data_dir(),
+        temp_dir.path().join("ui"),
+        temp_dir.path().join("recordings"),
+        None,
+    )
+    .expect("init daemon");
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.expect("bind");
+    let addr = listener.local_addr().expect("addr");
+    let app = build_router(state);
+    let server = tokio::spawn(async move {
+        axum::serve(listener, app).await.unwrap();
+    });
+
+    let lan_host = format!("{}.{}.{}.{}:8080", 192, 168, 1, 42);
+    let resp = send_raw_get(addr, &lan_host).await;
+    assert!(resp.starts_with("HTTP/1.1 200"), "unexpected response: {}", resp);
+    server.abort();
+}

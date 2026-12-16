@@ -13,7 +13,7 @@ Start with **[OUR-Sim](builds/OUR_SIM.md) ($0)** to test on your computer immedi
 No. Every tier in Open Universal Radio follows the **Zero-Dead-End Expansion Guarantee**. All hardware uses standard 50-ohm SMA/N connectors, Anderson Powerpole DC distribution, and universal DE-9 control harnesses. When you upgrade from `OUR-Nano` to `OUR-Field`, your RTL-SDR receiver slides into the chassis as the secondary spectrum monitor. When you add a 100 W amplifier (`OUR-Pro`), your portable radio becomes the digital exciter. No part is ever discarded.
 
 ## How easy is building an Open Universal Radio if I have never built electronics?
-Very easy. Both **OUR-Nano** ($65-$90, 15 minutes) and **OUR-Field** ($678-$1,045, 45 minutes) require **zero soldering**. All electronics fasten into 3D-printed enclosures using standard M3 machine screws and pre-terminated USB and coaxial cables. Step-by-step photos and wiring diagrams are provided in each build guide.
+Not known yet: no tier has been built by the project. On paper, **OUR-Nano** ($65-$90) and **OUR-Field** ($678-$1,045) need no soldering. The parts fasten into 3D-printed enclosures with M3 machine screws and pre-terminated USB and coaxial cables. Each build guide has CAD renders and wiring diagrams. Costs and build times are estimates.
 
 ## Can I use an SDR or computer I already own?
 Yes. Open Universal Radio supports existing RTL-SDRs, HackRF One, ADALM-Pluto, LimeSDR, BladeRF, Airspy, SDRplay, and amateur transceivers via Hamlib CAT control. You can also run the software on any existing laptop, Raspberry Pi, or mini-PC. Follow the [Custom Radio Builds Guide](builds/CUSTOM_BUILDS.md) to integrate your hardware.
@@ -34,7 +34,7 @@ Listening (receive-only), running `OUR-Sim`, and testing into a shielded `50 Ohm
 External `5 W` to `1.5 kW` amplifiers create RF burn, high-SWR damage, harmonic, and thermal hazards. The external `RP2040` Safety Controller combines a hardware `TPS3823` watchdog, sub-1 ms `LM393/CD4013` analog SWR latch, and a firmware-independent physical series interlock loop that drops amplifier keying even if firmware freezes. See [Wiring and Commissioning Guide](WIRING_AND_COMMISSIONING_GUIDE.md).
 
 ## How do I customize the radio, themes, handheld apps, or DSP plugins?
-Use the built-in 6-level customization stack described in [Customization Guide](CUSTOMIZATION_GUIDE.md): zero-code themes and YAML packs (`Level 1-2`), AI Workbench prompts (`Level 3`), Rust WASM DSP plugins (`Level 4`), single-macro C++20 `OUR-Pocket` apps (`REGISTER_OUR_APP`, `Level 5`), and parametric `.scad` enclosures or A/B OS variants (`Level 6`).
+Use the built-in 6-level customization stack described in [Customization Guide](CUSTOMIZATION_GUIDE.md): zero-code themes and YAML packs (`Level 1-2`), Template Workbench prompts (`Level 3`), Rust WASM DSP plugins (`Level 4`), single-macro C++20 `OUR-Pocket` apps (`REGISTER_OUR_APP`, `Level 5`), and parametric `.scad` enclosures or A/B OS variants (`Level 6`).
 
 ## Why does my operating system warn about an unrecognized executable?
 Open Universal Radio binaries are published directly from `DontKwo/OpenUniversalRadio` without paid commercial code-signing certificates. Only download official `main` releases and review bypass steps in [Desktop Installation Guide](INSTALLATION.md).

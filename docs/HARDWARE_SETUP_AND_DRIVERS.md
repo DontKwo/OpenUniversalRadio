@@ -144,7 +144,7 @@ To control an existing commercial transceiver (Yaesu, Icom, Kenwood, Elecraft):
 
 ### External Decoder Pipelines
 
-Open Universal Radio consumes standard JSON and UDP event streams from proven open-source decoders:
+Planned, not implemented: reading JSON and UDP event streams from these open-source decoders. This version shows simulated events only:
 - **Aircraft ADS-B (1090 MHz)**: Connects to `readsb` or `dump1090` over port 30003/30005.
 - **Maritime AIS (161.975 / 162.025 MHz)**: Connects to `AIS-catcher` over UDP port 10110.
 - **Weather Satellites (137 MHz)**: Ingests decoded APT/LRPT telemetry from `SatDump`.

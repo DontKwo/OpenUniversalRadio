@@ -4,9 +4,11 @@
 
 # Open Universal Radio
 
-**A modular open-source software-defined radio platform that runs on any laptop, portable touchscreen build, handheld microcontroller, or high-power base station.**
+[![Release](https://img.shields.io/github/v/release/DontKwo/OpenUniversalRadio?style=flat-square)](https://github.com/DontKwo/OpenUniversalRadio/releases/latest) [![CI](https://img.shields.io/github/actions/workflow/status/DontKwo/OpenUniversalRadio/ci.yml?branch=main&style=flat-square)](https://github.com/DontKwo/OpenUniversalRadio/actions/workflows/ci.yml) [![License](https://img.shields.io/github/license/DontKwo/OpenUniversalRadio?style=flat-square)](LICENSE) ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-informational?style=flat-square) [![Downloads](https://img.shields.io/github/downloads/DontKwo/OpenUniversalRadio/total?style=flat-square)](https://github.com/DontKwo/OpenUniversalRadio/releases)
 
-Open Universal Radio runs standalone out of the box in **OUR-Sim** so you can explore waterfalls, decode satellites, aircraft, and ships, calculate RF exposure, and verify safety rules with zero hardware before snapping together off-the-shelf SDRs, 3D-printed enclosures, and external amplifiers.
+**Practice software-defined radio on your own computer, with no radio hardware.**
+
+Open Universal Radio runs a simulated radio world on your machine. Tune stations on a live spectrum and waterfall, then try the transmit console to see which requests the rules refuse and why. It is one offline app with no account. This version never keys real transmit hardware.
 
 ---
 
@@ -25,53 +27,63 @@ Browse release notes on [All Releases](https://github.com/DontKwo/OpenUniversalR
 ## Screenshots
 
 <p align="center">
-  <img src="assets/screenshots/01_desktop_explore.png" alt="Open Universal Radio Desktop Explore Waterfall" width="480" />
-  <img src="assets/screenshots/02_portable_bezel_800x480.png" alt="Open Universal Radio 800x480 Portable Bezel" width="380" />
+  <img src="assets/screenshots/01_desktop_explore.png" alt="Explore view with live spectrum and waterfall" width="560" />
+  <img src="assets/screenshots/04_mobile_360px.png" alt="Phone layout" width="180" />
 </p>
-
 <p align="center">
-  <img src="assets/screenshots/05_cad_configurations_preview.png" alt="Open Universal Radio Hardware Configurations CAD Lineup" width="620" />
-  <img src="assets/screenshots/04_mobile_360px.png" alt="Open Universal Radio 360px Mobile View" width="220" />
+  <img src="assets/screenshots/03_transmit_safety_console.png" alt="Transmit console refusing a protected frequency" width="760" />
 </p>
 
 ---
+
+## What Works Today
+
+| Area | Status |
+| :--- | :--- |
+| Simulated signals, spectrum, waterfall, AM / FM / SSB / CW listening | Works, tested on every change |
+| Transmit rule checks: 55 protected ranges, US band plan, RF exposure calculator | Works, in simulation only |
+| RTL-SDR receive through an `rtl_tcp` server | Experimental, not yet verified on hardware |
+| Pluto, HackRF, SDRplay, Airspy, KrakenSDR | Profiles only, no driver yet |
+| ADS-B, AIS, NOAA and APRS | Simulated events, no real decoders yet |
+| Enclosures, schematics and firmware in this repository | Design studies, not built or measured |
 
 ## How to Use
 
-1. **Download and Launch**: Download your OS binary above and double-click it; `our-daemon` unpacks starter data automatically and opens your browser.
-2. **Try First 5 Minutes in Simulator**: Follow the [User Guide](docs/USER_GUIDE.md) to tune waterfall peaks, save 30 s SigMF IQ captures, and inspect TX safety checks.
-3. **Connect Real SDR Hardware**: Plug in an RTL-SDR, Pluto, HackRF, or transceiver using [Hardware Setup and Drivers](docs/HARDWARE_SETUP_AND_DRIVERS.md).
-4. **Pick Your Tier & Build**: Review the [Radio Tiers Guide](docs/RADIO_TIERS.md) and [Build Guides](docs/builds/README.md) (`OUR-Nano` $65-$90 zero soldering up to `OUR-Pro` 100 W), or build your own with [Custom Radio Builds](docs/builds/CUSTOM_BUILDS.md).
-5. **Customize Everything**: Switch UI packs in Settings or follow [Customization Guide](docs/CUSTOMIZATION_GUIDE.md) to write YAML tasks, WASM DSP decoders, and C++20 `OUR-Pocket` apps (`REGISTER_OUR_APP`).
+1. **Download** the file for your computer from the table above.
+2. **Open it.** The app starts and opens `http://127.0.0.1:8080` in your browser.
+3. **Explore.** Pick a task on the Home screen, or open Explore and click a signal on the waterfall to tune it.
+4. **Try a transmit check.** Open Transmit, choose 121.5 MHz and press Check Preflight to see a refusal with its rule citation.
 
----
+Own an RTL-SDR? Receiving through `rtl_tcp` is experimental. See [Hardware Setup and Drivers](docs/HARDWARE_SETUP_AND_DRIVERS.md).
 
-## Key Features
+## How It Compares
 
-- **Zero-Dependency Standalone App**: Embedded Web UI and starter `OUR-Sim` YAML bundle launch in one click on any laptop, Pi, or phone browser.
-- **Safety-First Transmit Engine**: Enforces ITU RR 2024 Hard Floor checks, FCC OET-65 RF exposure bounds, and sub-1 ms hardware SWR interlocks above 50 mW.
-- **Complete Printable Hardware**: Parametric OpenSCAD and verified watertight `.stl` enclosures for five configurations and eight modular accessories.
-- **Six-Level Customization Stack**: Live GUI skins, zero-code YAML Interface Packs, AI Workbench, Rust WASM DSP plugins, single-macro C++20 handheld apps, and `no_std` safety hooks.
+| | Open Universal Radio | SDR++, GQRX, SDRangel | GNU Radio |
+| :--- | :--- | :--- | :--- |
+| Use with no hardware | Yes, simulated signals built in | Need a receiver or a recorded file | Yes, with flowgraphs you build |
+| Real receivers | RTL-SDR through `rtl_tcp`, experimental | Many | Many |
+| Decoders | AM, FM, SSB, CW | Many more | Whatever you build |
+| Transmit rule practice | Yes, simulated | No | No |
+| Install | One file | Installer or package | Package with dependencies |
 
----
+For real reception today, use SDR++, GQRX or SDRangel. They support far more hardware.
+
+## Roadmap
+
+- [Verify RTL-SDR receive on real hardware](https://github.com/DontKwo/OpenUniversalRadio/issues/2)
+- [Let SDR++ and GQRX tune the simulated world](https://github.com/DontKwo/OpenUniversalRadio/issues/3)
+- [Band plans outside the United States](https://github.com/DontKwo/OpenUniversalRadio/issues/4)
 
 ## Documentation
 
 ### User Documentation
 - [User Guide](docs/USER_GUIDE.md)
 - [Desktop Installation Guide](docs/INSTALLATION.md)
-- [Radio Tiers Guide](docs/RADIO_TIERS.md)
-- [Build Guides Index](docs/builds/README.md)
-- [Custom Radio Builds](docs/builds/CUSTOM_BUILDS.md)
-- [Buying and Assembly Guide](docs/BUYING_AND_ASSEMBLY_GUIDE.md)
-- [Bills of Materials & Budgets](docs/BOM_AND_BUDGETS.md)
-- [3D Printing and Enclosure Guide](docs/PRINTING_AND_ENCLOSURE_GUIDE.md)
-- [Wiring and Commissioning Guide](docs/WIRING_AND_COMMISSIONING_GUIDE.md)
-- [Accessories Guide](docs/ACCESSORIES_GUIDE.md)
-- [Flashing and Custom Firmware](docs/FLASHING_AND_CUSTOM_FIRMWARE.md)
+- [Hardware Setup and Drivers](docs/HARDWARE_SETUP_AND_DRIVERS.md)
 - [Customization Guide](docs/CUSTOMIZATION_GUIDE.md)
 - [Regulatory and Safety Guide](docs/REGULATORY_AND_SAFETY_GUIDE.md)
 - [Frequently Asked Questions](docs/FAQ.md)
+- Hardware design studies, not built: [Radio Tiers](docs/RADIO_TIERS.md), [Build Guides Index](docs/builds/README.md), [Custom Radio Builds](docs/builds/CUSTOM_BUILDS.md), [Buying and Assembly](docs/BUYING_AND_ASSEMBLY_GUIDE.md), [Bills of Materials](docs/BOM_AND_BUDGETS.md), [3D Printing and Enclosures](docs/PRINTING_AND_ENCLOSURE_GUIDE.md), [Wiring and Commissioning](docs/WIRING_AND_COMMISSIONING_GUIDE.md), [Accessories](docs/ACCESSORIES_GUIDE.md), [Flashing and Custom Firmware](docs/FLASHING_AND_CUSTOM_FIRMWARE.md)
 
 ### Developer Documentation
 - [Developer Guide](docs/DEVELOPMENT.md)
@@ -93,7 +105,9 @@ Browse release notes on [All Releases](https://github.com/DontKwo/OpenUniversalR
 - [Software MIT License](LICENSE)
 - [Hardware CERN-OHL-S-2.0 License](hardware/LICENSE-HARDWARE)
 
----
+## Acknowledgement
+
+Free and open source. If you use this code in a project, or build on a modified version, a credit to [DontKwo on GitHub](https://github.com/DontKwo) is much appreciated.
 
 ## Safety & Disclaimers
 

@@ -88,6 +88,18 @@ fn is_private_or_local_host(host: &str) -> bool {
     false
 }
 
+// Rejects requests whose Host is not loopback, private-network or .local (DNS rebinding guard).
+async fn host_guard(req: axum::extract::Request, next: axum::middleware::Next) -> axum::response::Response {
+    let header_host = req.headers().get(axum::http::header::HOST).and_then(|v| v.to_str().ok()).map(extract_header_host);
+    let uri_host = req.uri().host().map(str::to_string);
+    let host_ok = header_host.or(uri_host).map(|h| is_private_or_local_host(&h)).unwrap_or(false);
+    if host_ok {
+        next.run(req).await
+    } else {
+        axum::response::IntoResponse::into_response((StatusCode::FORBIDDEN, "host not allowed"))
+    }
+}
+
 pub fn is_allowed_ws_origin(origin: &str, host_header: Option<&str>) -> bool {
     if is_allowed_loopback_origin(origin) {
         return true;
@@ -248,6 +260,7 @@ pub fn build_router(state: DaemonState) -> Router {
         .route("/ws/stream", get(ws_stream_handler))
         .fallback(static_ui_fallback)
         .layer(cors)
+        .layer(axum::middleware::from_fn(host_guard))
         .with_state(state)
 }
 

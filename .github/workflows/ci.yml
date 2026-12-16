@@ -14,6 +14,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   lint:
@@ -30,7 +32,7 @@ jobs:
         with:
           repository: DontKwo/ai-dev-tools
           path: .toolchain/ai-dev-tools
-          ref: ec16ecaabe532d93129e2e6332d7e21089b81e34
+          ref: 9b0f7c63ad95b1ad87d74a0e21820a361770228d
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -47,6 +49,10 @@ jobs:
           else
             uv run --no-project python .toolchain/ai-dev-tools/scripts/claudemd_linter.py . --level strict --full --no-cache
           fi
+
+      - name: Show lint report on failure
+        if: failure()
+        run: cat .toolchain/ai-dev-tools/scripts/lint_report_*.txt || true
 
       - name: Run documentation link audit
         run: |
@@ -80,7 +86,7 @@ jobs:
 
       - name: Install Python verification packages
         run: |
-          python -m pip install --no-cache-dir numpy matplotlib pillow pyyaml pydantic pytest playwright
+          python -m pip install --no-cache-dir numpy matplotlib pillow pyyaml pytest playwright
 
       - name: Check, test, and build UI SPA
         working-directory: software/ui
@@ -154,10 +160,38 @@ jobs:
           npm ci
           npm run build
 
-      - name: Build standalone our-daemon and run isolated --self-test
+      - name: Build release our-daemon binary
         shell: bash
         run: |
           cargo build --manifest-path software/rust/Cargo.toml --release --bin our-daemon
+
+      - name: Run Rust workspace tests
+        shell: bash
+        run: cargo test --manifest-path software/rust/Cargo.toml --workspace
+
+      - name: Make macOS universal binary
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          rustup target add x86_64-apple-darwin
+          cargo build --release --bin our-daemon --manifest-path software/rust/Cargo.toml --target x86_64-apple-darwin
+          lipo -create -output our-daemon.universal software/rust/target/release/our-daemon software/rust/target/x86_64-apple-darwin/release/our-daemon
+          mv our-daemon.universal software/rust/target/release/our-daemon
+          lipo -archs software/rust/target/release/our-daemon
+
+      - name: Make Linux static binary
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update && sudo apt-get install -y musl-tools
+          rustup target add x86_64-unknown-linux-musl
+          cargo build --release --bin our-daemon --manifest-path software/rust/Cargo.toml --target x86_64-unknown-linux-musl
+          cp software/rust/target/x86_64-unknown-linux-musl/release/our-daemon software/rust/target/release/our-daemon
+          file software/rust/target/release/our-daemon
+
+      - name: Package standalone our-daemon and run isolated --self-test
+        shell: bash
+        run: |
           mkdir -p release-dist
           ISO_DIR="$(mktemp -d)"
           if [ "${{ runner.os }}" = "Windows" ]; then
@@ -188,7 +222,7 @@ jobs:
   release:
     name: Publish Semantic Release
     needs: build
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -207,6 +241,25 @@ jobs:
         run: |
           mkdir -p release-dist
           find artifacts -type f -exec cp {} release-dist/ \;
+
+      - name: Checksums
+        run: |
+          cd release-dist
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: spdx-json
+          output-file: release-dist/OpenUniversalRadio-sbom.spdx.json
+          upload-artifact: false
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "release-dist/*"
 
       - name: Resolve auto-incrementing vX.Y.Z release tag
         id: version
@@ -236,14 +289,6 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               fh.write(f"tag={tag}\n")
           '
-
-      - name: Tag commit on main
-        if: startsWith(github.ref, 'refs/heads/main')
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git tag -f "${{ steps.version.outputs.tag }}" "${{ github.sha }}"
-          git push -f origin "${{ steps.version.outputs.tag }}"
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -275,7 +320,7 @@ jobs:
         with:
           repository: DontKwo/ai-dev-tools
           path: .toolchain/ai-dev-tools
-          ref: ec16ecaabe532d93129e2e6332d7e21089b81e34
+          ref: 9b0f7c63ad95b1ad87d74a0e21820a361770228d
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5

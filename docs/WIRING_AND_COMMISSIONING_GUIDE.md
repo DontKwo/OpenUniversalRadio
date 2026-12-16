@@ -1,5 +1,7 @@
 # Wiring and Commissioning Guide
 
+> **Status: design study.** Nothing in this document has been built or measured by the project. Prices and build times are estimates. Do not build or operate the transmit tiers from this document.
+
 Follow these verified pinouts, safety interlock netlists, and commissioning checklists when wiring radio peripherals, assembling the Hardware Safety Controller, or building high-power DC feeds.
 
 ---

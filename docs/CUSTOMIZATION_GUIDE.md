@@ -10,7 +10,7 @@ Open Universal Radio provides six layered ways to customize your radio, starting
 | :--- | :--- | :--- | :--- |
 | **1. Built-In GUI** | None | Complexity (`Beginner`/`Intermediate`/`Expert`), Policy Mode, 3 Device Skins, 6 Themes, Live YAML Config | In-app Self-Test + 1-click **Revert** |
 | **2. Zero-Code YAML** | Plain text editor | Interface Packs (`data/packs/`), Radio Tasks (`data/tasks/`), Virtual Worlds (`data/scenarios/`), Station Profiles | [profile_validator.py](../software/workbench/profile_validator.py) |
-| **3. AI Workbench** | Plain English prompt | Prompt-assisted tasks, antennas, themes, and modulators with automatic physics check and human approval gate | In-app **Settings -> AI Workbench** |
+| **3. Template Workbench** | Plain English prompt | Prompt-assisted tasks, antennas, themes, and modulators with automatic physics check and human approval gate | In-app **Settings -> Template Workbench** |
 | **4. WASM DSP Plugins** | Basic Rust | Sandboxed custom signal decoders, classifiers, or tone detectors running in `wasm32` | `cargo test` & `wasm32-unknown-unknown` build |
 | **5. Device Firmware SDKs** | C++20 or Rust `no_std` | Single-macro `OUR-Pocket` handheld apps (`REGISTER_OUR_APP`), or custom RP2040 `SafetyHook` preconditions | Host simulator `test_firmware.cpp` & `cargo test` |
 | **6. CAD & OS Variants** | OpenSCAD / Shell | Enclosure sizes/cutouts in `.scad`, compile-time firmware personalities (`ham`, `kiosk`, `receive-only`), Pi/N100 images | `pytest tests/test_cad_mechanical.py` |
@@ -76,9 +76,9 @@ uv run --no-project --python "<python_exe>" python -m software.workbench.profile
 
 ---
 
-## Level 3: AI Workbench safety workflow
+## Level 3: Template Workbench safety workflow
 
-Describe desired tasks, antennas, or themes in plain English under **Settings -> AI Workbench** (or [workbench_pipeline.py](../software/workbench/workbench_pipeline.py)); generated outputs undergo schema validation, Nyquist/physics bounds checking, and a mandatory **Human Approval Required** review before any TX-capable change can activate.
+Describe desired tasks, antennas, or themes in plain English under **Settings -> Template Workbench** (or [workbench_pipeline.py](../software/workbench/workbench_pipeline.py)); generated outputs undergo schema validation, Nyquist/physics bounds checking, and a mandatory **Human Approval Required** review before any TX-capable change can activate.
 
 ---
 

@@ -274,7 +274,7 @@
           id: `wb_${Date.now()}`,
           name: wbResult?.artifact_name ?? 'Workbench Pack',
           version: '0.2.0',
-          author: 'AI Workbench (Approved)',
+          author: 'Template Workbench (Approved)',
           license: 'MIT',
           screen_sizes: ['desktop', 'mobile'],
           permissions: wbResult?.requested_permissions ?? [],
@@ -287,7 +287,7 @@
   }
 </script>
 
-<section class="stack" aria-label="Settings, Radio Source, Themes, Firmware, and AI Workbench">
+<section class="stack" aria-label="Settings, Radio Source, Themes, Firmware, and Template Workbench">
   <div class="card stack" data-testid="settings.hal_card">
     <div class="row-wrap" style="justify-content: space-between;">
       <strong>Hardware Radio Source (HAL)</strong>
@@ -573,7 +573,7 @@
 
   <div class="grid-two">
     <div class="card stack">
-      <strong>AI Workbench (Prompt-to-Artifact with Permissions Diff)</strong>
+      <strong>Template Workbench (Prompt-to-Artifact with Permissions Diff)</strong>
       <div class="row-wrap">
         <div class="field-group" style="flex: 1;">
           <label class="field-label" for="settings.wb_prompt">Plain-Language Prompt</label>

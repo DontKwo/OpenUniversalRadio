@@ -1,5 +1,7 @@
 # Open Universal Radio (OUR): Design Document
 
+> **Status.** This is the original design intent. For what exists today see the status table in the [Project Overview](../README.md).
+
 Prices are US-dollar street prices checked in November 2026; they vary by region and stock. Entries carry sourced datasheets in YAML hardware profiles and must be checked against local distributor listings before purchasing. This is the single source of truth for the project.
 
 ---

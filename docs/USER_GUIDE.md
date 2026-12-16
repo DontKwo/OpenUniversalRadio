@@ -55,7 +55,7 @@ Every view shares two permanent workspace headers:
 | Engineering | Calculators for OET-65 exposure, link budget, DC power drop, and digital twin |
 | Learn | Guided `OUR-Sim` RF lessons and interactive comprehension quiz |
 | Alerts | Occupancy threshold rules and live trigger log |
-| Settings | Complexity depth, Policy mode, 6 themes, YAML editor, firmware flash, AI Workbench |
+| Settings | Complexity depth, Policy mode, 6 themes, YAML editor, firmware flash, Template Workbench |
 
 </details>
 

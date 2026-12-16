@@ -1,5 +1,7 @@
 # Open Universal Radio: At-a-Glance Radio Tier Guide
 
+> **Status: design study.** Nothing in this document has been built or measured by the project. Prices and build times are estimates. Do not build or operate the transmit tiers from this document.
+
 Compare all hardware tiers side by side, select the build that fits your budget and operating goals, and expand your station over time without discarding earlier parts.
 
 ![Hardware Configurations CAD Lineup](../assets/cad/cad_01_lineup_comparison.png)

@@ -193,7 +193,7 @@
     <div class="stack" style="gap: 0.2rem;">
       <h2 style="margin: 0;">Transmit Safety Console</h2>
       <span class="muted-text">
-        All transmit gates route strictly through TransmitService, Hard Floor (ITU RR 2024), and Safety Controller.
+        Simulation only: this version never keys real hardware. Every request is checked by TransmitService, the Hard Floor list and the simulated Safety Controller.
       </span>
     </div>
     <div class="row-wrap">

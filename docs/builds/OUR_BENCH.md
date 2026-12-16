@@ -1,5 +1,7 @@
 # Build Guide: OUR-Bench (Tier 2 Bench TX/RX & Lab Verification)
 
+> **Status: design study.** Nothing in this document has been built or measured by the project. Prices and build times are estimates. Do not build or operate the transmit tiers from this document.
+
 Build a calibrated laboratory RF workbench for safe full-duplex transmit and harmonic verification for $119 to $469.
 
 ![RF Signal Chain](../../assets/diagrams/02_rf_signal_chain_p0_to_p4.png)

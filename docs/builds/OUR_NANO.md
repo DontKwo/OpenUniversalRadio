@@ -1,5 +1,7 @@
 # Build Guide: OUR-Nano (Tier 1 Entry Receive)
 
+> **Status: design study.** Nothing in this document has been built or measured by the project. Prices and build times are estimates. Do not build or operate the transmit tiers from this document.
+
 Build an over-the-air radio receiver in 15 minutes with zero soldering for $65 to $90.
 
 ![OUR-Nano 4-View CAD](../../assets/cad/cad_02_our_nano_views.png)

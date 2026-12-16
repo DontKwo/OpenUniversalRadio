@@ -184,7 +184,7 @@ export const TOOLTIPS = {
   settingsRevertConfirm: 'Confirm configuration rollback to last good backup',
   settingsRevertCancel: 'Cancel configuration rollback',
   settingsFwDryRun: 'Verify SHA-256 and simulate A/B flash transition',
-  settingsWbPrompt: 'Enter plain-language AI Workbench prompt',
+  settingsWbPrompt: 'Describe the template you want',
   settingsWbKind: 'Select generated artifact category',
   settingsWbGenerate: 'Generate artifact and simulate inside OUR-Sim',
   settingsWbApprove: 'Approve permissions diff and stage artifact',
@@ -235,7 +235,7 @@ export const VIEW_TITLES: Record<ViewId, { label: string; subtitle: string; why:
   },
   lookup: {
     label: 'Look Up',
-    subtitle: 'Decoded ADS-B aircraft, AIS vessels, NOAA weather passes, and APRS packets',
+    subtitle: 'Simulated ADS-B aircraft, AIS vessels, NOAA weather passes and APRS packets from OUR-Sim',
     why: 'Digital telemetry stations broadcast structured packets on standardized channels that OUR decoders parse into live tables.',
   },
   transmit: {
@@ -270,7 +270,7 @@ export const VIEW_TITLES: Record<ViewId, { label: string; subtitle: string; why:
   },
   settings: {
     label: 'Settings',
-    subtitle: 'Policy mode, 6 themes, live YAML editor, firmware dry-run, and AI Workbench',
+    subtitle: 'Policy mode, 6 themes, live YAML editor, firmware dry-run, and Template Workbench',
     why: 'One YAML config drives every screen size and hardware class, with one-tap rollback to the last known good configuration.',
   },
 };

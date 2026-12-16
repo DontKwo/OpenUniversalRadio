@@ -1,5 +1,7 @@
 # Build Guide: OUR-Apex (Tier 6/7 1.5 kW 3U Rack Station)
 
+> **Status: design study.** Nothing in this document has been built or measured by the project. Prices and build times are estimates. Do not build or operate the transmit tiers from this document.
+
 Build an ultimate 1.5 kW base station and 5-channel coherent radio direction-finding rack for $5,070 to $10,290.
 
 ![OUR-Apex 3U Rack CAD](../../assets/cad/cad_07_our_apex_rack3u_views.png)

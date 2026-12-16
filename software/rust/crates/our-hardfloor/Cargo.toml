@@ -7,3 +7,6 @@ license.workspace = true
 [dependencies]
 our-contracts = { path = "../our-contracts" }
 serde.workspace = true
+
+[dev-dependencies]
+our-testkit = { path = "../our-testkit" }

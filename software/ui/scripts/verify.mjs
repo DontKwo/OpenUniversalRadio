@@ -12,7 +12,7 @@ const RUST_MANIFEST = join(REPO_ROOT, 'software', 'rust', 'Cargo.toml');
 const FAST = process.argv.includes('--fast');
 const IS_WINDOWS = process.platform === 'win32';
 const NPM_CLI = join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
-const PY_PACKAGES = 'numpy,matplotlib,PIL,yaml,pydantic,pytest,playwright';
+const PY_PACKAGES = 'numpy,matplotlib,PIL,yaml,pytest,playwright';
 const results = [];
 
 function compilerEnv() {

@@ -9,7 +9,7 @@
   let searchText = '';
 
   const CATEGORY_TABS: Array<{ id: LookupCategory; label: string; testId: string }> = [
-    { id: 'all', label: 'All Decodes', testId: 'lookup.tab_all' },
+    { id: 'all', label: 'All Simulated Events', testId: 'lookup.tab_all' },
     { id: 'adsb', label: 'ADS-B Aircraft', testId: 'lookup.tab_adsb' },
     { id: 'ais', label: 'AIS Vessels', testId: 'lookup.tab_ais' },
     { id: 'weather_sat', label: 'Weather Sats', testId: 'lookup.tab_weather_sat' },

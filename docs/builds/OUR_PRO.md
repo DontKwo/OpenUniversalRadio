@@ -1,5 +1,7 @@
 # Build Guide: OUR-Pro (Tier 5 100 W Field Go-Box)
 
+> **Status: design study.** Nothing in this document has been built or measured by the project. Prices and build times are estimates. Do not build or operate the transmit tiers from this document.
+
 Build a 100 W HF/VHF field go-box with hardware safety interlocks for $1,420 to $2,431.
 
 ![OUR-Pro 100W Go-Box CAD](../../assets/cad/cad_06_our_pro_gobox_views.png)

@@ -1,5 +1,7 @@
 # Open Universal Radio Build Guides
 
+> **Status: design study.** Nothing in this document has been built or measured by the project. Prices and build times are estimates. Do not build or operate the transmit tiers from this document.
+
 Select your build, follow step-by-step assembly guides, and expand your hardware as your needs grow without discarding earlier parts.
 
 ![System Architecture and Hardware Tiers](../../assets/diagrams/01_system_architecture_tiers.png)
