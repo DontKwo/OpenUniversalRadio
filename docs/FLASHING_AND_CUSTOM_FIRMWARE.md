@@ -35,7 +35,7 @@ Pick your flashing method below (every target enforces SHA-256 verification and 
 ### Method B: RP2040 Drag-and-Drop (`.uf2`)
 1. Hold the white **BOOTSEL** button on the RP2040 Pico while plugging USB into your computer.
 2. Release when the `RPI-RP2` USB drive mounts (works cleanly on Windows, macOS, and Linux with zero drivers).
-3. Package `our_safety_controller.uf2` from a compiled binary using [build_uf2.py](../firmware/safety-controller/build_uf2.py) (`--input-bin <compiled.bin>`; `--sim-test-stub` is test-only) or release assets, then drag the `.uf2` file onto `RPI-RP2`. The board reboots automatically.
+3. Package `our_safety_controller.uf2` from the compiled RP2040 ELF/binary (`cargo build --manifest-path firmware/safety-controller/Cargo.toml --target thumbv6m-none-eabi --features rp2040-hal --release`) using [build_uf2.py](../firmware/safety-controller/build_uf2.py) (`--input-elf ...` or `--input-bin <compiled.bin>`; `--sim-test-stub` is test-only) or download `OpenUniversalRadio-SafetyController-RP2040.uf2` from release assets, then drag the `.uf2` file onto `RPI-RP2`. The board reboots automatically (note: compiled on host only; not yet flashed to physical hardware).
 
 ### Method C: Raspberry Pi 4 A/B `tryboot` & N100 Updates
 Use [pi_ab_image.sh](../firmware/os-image/pi_ab_image.sh) (`--dry-run` inspects partition table safely) or [n100_image.sh](../firmware/os-image/n100_image.sh) to build A/B rollback disk images. On Raspberry Pi, slot B becomes permanent only after `our-daemon --self-test` exits cleanly; otherwise power-cycling restores slot A.

@@ -374,6 +374,35 @@ def test_firmware_cli_scripts_end_to_end(tmp_path: Path) -> None:
     assert validate_artifact("firmware_manifest", uf2_manifest).valid
     assert verify_uf2_image(uf2_out.read_bytes(), expected_family_id=RP2040_FAMILY_ID).valid
 
+    # Build a minimal valid ELF32 image with RP2040 flash PT_LOAD at 0x10000000 and verify UF2 extraction.
+    elf_path = tmp_path / "safety.elf"
+    payload = b"\x00\x20\x00\x20\xc1\x01\x00\x10" + b"\xaa" * 300
+    ph_off = 52
+    seg_off = ph_off + 32
+    elf_hdr = struct.pack(
+        "<16sHHIIIIIHHHHHH",
+        b"\x7fELF\x01\x01\x01" + b"\x00" * 9,
+        2,
+        40,
+        1,
+        0x10000004,
+        ph_off,
+        0,
+        0,
+        52,
+        32,
+        1,
+        0,
+        0,
+        0,
+    )
+    phdr = struct.pack("<IIIIIIII", 1, seg_off, 0x10000000, 0x10000000, len(payload), len(payload), 5, 4)
+    elf_path.write_bytes(elf_hdr + phdr + payload)
+    elf_uf2_out = tmp_path / "safety_from_elf.uf2"
+    elf_manifest = uf2_builder.build_safety_controller_uf2(None, elf_uf2_out, version="0.2.0", input_elf_path=elf_path)
+    assert validate_artifact("firmware_manifest", elf_manifest).valid
+    assert verify_uf2_image(elf_uf2_out.read_bytes(), expected_family_id=RP2040_FAMILY_ID).valid
+
     variant_builder = _load_script_module("firmware/os-image/build_variant.py", "our_test_build_variant")
     variant_out = tmp_path / "ham_manifest.json"
     plan = variant_builder.write_variant_manifest("ham", variant_out, target_arch="aarch64-pi4", version="0.3.0")

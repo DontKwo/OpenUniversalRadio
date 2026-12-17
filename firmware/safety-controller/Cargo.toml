@@ -9,12 +9,30 @@ description = "RP2040 no_std hardware safety controller firmware for Open Univer
 name = "our_safety_controller"
 path = "src/lib.rs"
 
+[[bin]]
+name = "our_safety_controller"
+path = "src/bin/our_safety_controller.rs"
+required-features = ["rp2040-hal"]
+
 [dependencies]
 our-safety = { path = "../../software/rust/crates/our-safety", default-features = false }
+cortex-m = { version = "0.7", optional = true }
+cortex-m-rt = { version = "0.7", optional = true }
+embedded-hal = { version = "1.0", optional = true }
+panic-halt = { version = "1.0", optional = true }
+rp2040-boot2 = { version = "0.3", optional = true }
+rp2040-hal = { version = "0.11", features = ["rt", "critical-section-impl"], optional = true }
 
 [features]
 default = []
-rp2040-hal = []
+rp2040-hal = [
+    "dep:cortex-m",
+    "dep:cortex-m-rt",
+    "dep:embedded-hal",
+    "dep:panic-halt",
+    "dep:rp2040-boot2",
+    "dep:rp2040-hal",
+]
 
 [profile.release]
 opt-level = "s"
