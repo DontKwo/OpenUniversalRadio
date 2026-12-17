@@ -759,29 +759,16 @@ pub async fn get_bandplans(State(state): State<DaemonState>) -> Json<Value> {
     }))
 }
 
-const MAX_DECODER_INGEST_BYTES: usize = 1_048_576;
-
-#[derive(serde::Deserialize)]
-#[serde(deny_unknown_fields)]
-struct DecoderIngestEnvelope {
-    payload: String,
-}
-
 pub async fn post_decoder_ingest(
     State(state): State<DaemonState>,
     body: String,
 ) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
-    if body.len() > MAX_DECODER_INGEST_BYTES {
-        return Err((
+    let payload_text = crate::decoders::extract_ingest_payload(&body).ok_or_else(|| {
+        (
             StatusCode::PAYLOAD_TOO_LARGE,
             Json(json!({ "ok": false, "error": "decoder payload exceeds 1 MiB limit" })),
-        ));
-    }
-    let payload_text = if let Ok(envelope) = serde_json::from_str::<DecoderIngestEnvelope>(&body) {
-        envelope.payload
-    } else {
-        body
-    };
+        )
+    })?;
     let events = crate::decoders::parse_external_decoder_payload(&payload_text);
     if events.is_empty() {
         return Err((
