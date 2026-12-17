@@ -32,7 +32,7 @@ jobs:
         with:
           repository: DontKwo/ai-dev-tools
           path: .toolchain/ai-dev-tools
-          ref: 9b0f7c63ad95b1ad87d74a0e21820a361770228d
+          ref: 419642f4759853768626293db2db93cdcbd7a783
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v7
@@ -69,7 +69,7 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: wasm32-unknown-unknown
+          targets: wasm32-unknown-unknown, thumbv6m-none-eabi
 
       - name: Set up Node 22
         uses: actions/setup-node@v7
@@ -103,6 +103,8 @@ jobs:
           cargo test --manifest-path software/rust/Cargo.toml -p our-transmit --no-default-features --features receive-only
           cargo check --manifest-path software/rust/Cargo.toml -p our-daemon --no-default-features --features receive-only
           cargo test --manifest-path firmware/safety-controller/Cargo.toml
+          cargo build --manifest-path firmware/safety-controller/Cargo.toml --target thumbv6m-none-eabi --features rp2040-hal --release
+          uv run --no-project python firmware/safety-controller/build_uf2.py --input-elf firmware/safety-controller/target/thumbv6m-none-eabi/release/our_safety_controller --output /tmp/our_safety_controller.uf2
           cargo test --manifest-path firmware/sdk-templates/wasm-dsp-plugin/Cargo.toml
           cargo build --manifest-path firmware/sdk-templates/wasm-dsp-plugin/Cargo.toml --target wasm32-unknown-unknown --release
           cargo build --manifest-path software/rust/Cargo.toml --release --bin our-daemon
@@ -215,6 +217,9 @@ jobs:
           else
             tar -czf release-dist/OpenUniversalRadio-Linux.tar.gz -C software/rust/target/release our-daemon
             tar -czf release-dist/OpenUniversalRadio-Linux-arm64.tar.gz -C software/rust/target/aarch64-unknown-linux-musl/release our-daemon
+            rustup target add thumbv6m-none-eabi
+            cargo build --manifest-path firmware/safety-controller/Cargo.toml --target thumbv6m-none-eabi --features rp2040-hal --release
+            python3 firmware/safety-controller/build_uf2.py --input-elf firmware/safety-controller/target/thumbv6m-none-eabi/release/our_safety_controller --output release-dist/OpenUniversalRadio-SafetyController-RP2040.uf2
             tar -xzf release-dist/OpenUniversalRadio-Linux.tar.gz -C "$ISO_DIR"
             (cd "$ISO_DIR" && HOME="$ISO_DIR/home" XDG_DATA_HOME="$ISO_DIR/xdg" ./our-daemon --self-test)
             rm -f "$ISO_DIR/our-daemon"
@@ -329,7 +334,7 @@ jobs:
         with:
           repository: DontKwo/ai-dev-tools
           path: .toolchain/ai-dev-tools
-          ref: 9b0f7c63ad95b1ad87d74a0e21820a361770228d
+          ref: 419642f4759853768626293db2db93cdcbd7a783
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v7

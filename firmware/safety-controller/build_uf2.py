@@ -56,23 +56,58 @@ def encode_uf2_blocks(
     return bytes(blocks_out)
 
 
+def extract_rp2040_bin_from_elf(elf_bytes: bytes) -> tuple[int, bytes]:
+    """Extracts contiguous RP2040 flash payload bytes and base address from an ELF32 binary."""
+    if len(elf_bytes) < 52 or elf_bytes[:4] != b"\x7fELF":
+        raise ValueError("Input file is not a valid ELF binary.")
+    e_entry, e_phoff, _e_shoff, _e_flags, _ehsize, e_phentsize, e_phnum = struct.unpack(
+        "<IIIIHHH", elf_bytes[24:46]
+    )
+    flash_segments: list[tuple[int, bytes]] = []
+    for index in range(e_phnum):
+        off = e_phoff + index * e_phentsize
+        p_type, p_offset, _p_vaddr, p_paddr, p_filesz, _memsz, _flags, _align = struct.unpack(
+            "<IIIIIIII", elf_bytes[off : off + 32]
+        )
+        if p_type == 1 and p_filesz > 0 and RP2040_FLASH_BASE_ADDR <= p_paddr < 0x11000000:
+            flash_segments.append((p_paddr, elf_bytes[p_offset : p_offset + p_filesz]))
+    if not flash_segments:
+        raise ValueError("ELF contains no RP2040 flash PT_LOAD segments at 0x10000000..0x11000000.")
+    flash_segments.sort(key=lambda seg: seg[0])
+    base_addr = flash_segments[0][0]
+    end_addr = max(addr + len(chunk) for addr, chunk in flash_segments)
+    if e_entry < base_addr or e_entry >= end_addr:
+        raise ValueError(f"ELF entry 0x{e_entry:08x} lies outside extracted flash image.")
+    buf = bytearray(b"\xFF" * (end_addr - base_addr))
+    for addr, chunk in flash_segments:
+        rel = addr - base_addr
+        buf[rel : rel + len(chunk)] = chunk
+    return base_addr, bytes(buf)
+
+
 def build_safety_controller_uf2(
     input_bin_path: Path | None,
     output_uf2_path: Path,
     version: str = "0.1.0",
     allow_sim_stub: bool = True,
+    input_elf_path: Path | None = None,
 ) -> dict[str, Any]:
     """Generates a UF2 file and matching firmware manifest dictionary."""
-    if input_bin_path is not None:
+    base_addr = RP2040_FLASH_BASE_ADDR
+    if input_elf_path is not None:
+        if not input_elf_path.is_file():
+            raise FileNotFoundError(f"Compiled firmware ELF not found: {input_elf_path}")
+        base_addr, payload_bytes = extract_rp2040_bin_from_elf(input_elf_path.read_bytes())
+    elif input_bin_path is not None:
         if not input_bin_path.is_file():
             raise FileNotFoundError(f"Compiled firmware binary not found: {input_bin_path}")
         payload_bytes = input_bin_path.read_bytes()
     else:
         if not allow_sim_stub:
-            raise ValueError("Missing --input-bin; pass --sim-test-stub only for test packaging.")
+            raise ValueError("Missing --input-bin or --input-elf; pass --sim-test-stub only for test packaging.")
         payload_bytes = f"OUR-SAFETY-RP2040-SIM-STUB:{version}".encode("ascii").ljust(256, b"\xFF")
 
-    uf2_bytes = encode_uf2_blocks(payload_bytes=payload_bytes)
+    uf2_bytes = encode_uf2_blocks(payload_bytes=payload_bytes, base_addr=base_addr)
     output_uf2_path.parent.mkdir(parents=True, exist_ok=True)
     output_uf2_path.write_bytes(uf2_bytes)
 
@@ -94,6 +129,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parses command-line arguments for UF2 generation."""
     parser = argparse.ArgumentParser(description="Package RP2040 Safety Controller UF2 image")
     parser.add_argument("--input-bin", type=Path, default=None, help="Compiled RP2040 firmware binary (.bin)")
+    parser.add_argument("--input-elf", type=Path, default=None, help="Compiled RP2040 firmware ELF executable")
     parser.add_argument("--sim-test-stub", action="store_true", help="Allow test stub payload without --input-bin")
     parser.add_argument(
         "--output",
@@ -109,10 +145,16 @@ def main(argv: list[str] | None = None) -> int:
     """CLI entrypoint for building the safety controller UF2 image."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     args = parse_args(argv)
-    if args.input_bin is None and not args.sim_test_stub:
-        LOGGER.error("Refusing to emit unbootable UF2 without --input-bin (pass --sim-test-stub only for test artifacts)")
+    if args.input_bin is None and args.input_elf is None and not args.sim_test_stub:
+        LOGGER.error("Refusing to emit unbootable UF2 without --input-bin or --input-elf (pass --sim-test-stub only for test artifacts)")
         return 2
-    manifest = build_safety_controller_uf2(args.input_bin, args.output, args.version, allow_sim_stub=args.sim_test_stub)
+    manifest = build_safety_controller_uf2(
+        args.input_bin,
+        args.output,
+        args.version,
+        allow_sim_stub=args.sim_test_stub,
+        input_elf_path=args.input_elf,
+    )
     LOGGER.info("Built UF2 %s (%d bytes, sha256=%s)", args.output, manifest["size_bytes"], manifest["sha256"])
     return 0
 
