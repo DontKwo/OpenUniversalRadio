@@ -26,8 +26,12 @@ fn pin_high(res: Result<bool, Infallible>) -> bool {
 
 #[hal::entry]
 fn main() -> ! {
-    let mut pac_periph = pac::Peripherals::take().unwrap_or_else(|| loop {});
-    let core_periph = pac::CorePeripherals::take().unwrap_or_else(|| loop {});
+    let mut pac_periph = pac::Peripherals::take().unwrap_or_else(|| loop {
+        cortex_m::asm::wfe();
+    });
+    let core_periph = pac::CorePeripherals::take().unwrap_or_else(|| loop {
+        cortex_m::asm::wfe();
+    });
     let mut watchdog = Watchdog::new(pac_periph.WATCHDOG);
 
     // 12 MHz crystal oscillator standard on Raspberry Pi Pico / RP2040 reference boards.
@@ -41,7 +45,9 @@ fn main() -> ! {
         &mut watchdog,
     )
     .ok()
-    .unwrap_or_else(|| loop {});
+    .unwrap_or_else(|| loop {
+        cortex_m::asm::wfe();
+    });
 
     let sys_hz = hal::Clock::freq(&clocks.system_clock).to_Hz();
     let mut delay = cortex_m::delay::Delay::new(core_periph.SYST, sys_hz);
