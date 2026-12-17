@@ -1,9 +1,10 @@
 use crate::routes_ops::{
-    delete_recording_handler, get_firmware_catalog, get_hal_status, get_library_recordings,
-    get_packs, get_recording_data, get_recording_meta, get_sim_scenarios,
-    post_firmware_flash_dryrun, post_hal_connect, post_hal_disconnect, post_library_rewind_save,
-    post_recording_replay, post_sim_antenna, post_sim_fault, post_tool_link_budget,
-    post_tool_power_budget, post_tool_rf_exposure, post_workbench_generate, static_ui_fallback,
+    delete_recording_handler, get_bandplans, get_firmware_catalog, get_hal_status,
+    get_library_recordings, get_packs, get_recording_data, get_recording_meta, get_sim_scenarios,
+    post_decoder_ingest, post_firmware_flash_dryrun, post_hal_connect, post_hal_disconnect,
+    post_library_rewind_save, post_recording_decode_adsb, post_recording_replay, post_sim_antenna,
+    post_sim_fault, post_tool_link_budget, post_tool_power_budget, post_tool_rf_exposure,
+    post_workbench_generate, static_ui_fallback,
 };
 use crate::state::{apply_config_update, build_safety_inputs, AppInner, DaemonState};
 use crate::ws::ws_stream_handler;
@@ -243,6 +244,9 @@ pub fn build_router(state: DaemonState) -> Router {
         .route("/library/recordings/{stem}/data", get(get_recording_data))
         .route("/library/recordings/{stem}", delete(delete_recording_handler))
         .route("/library/recordings/{stem}/replay", post(post_recording_replay))
+        .route("/library/recordings/{stem}/decode-adsb", post(post_recording_decode_adsb))
+        .route("/bandplans", get(get_bandplans))
+        .route("/decoders/ingest", post(post_decoder_ingest))
         .route("/ws/stream", get(ws_stream_handler));
 
     let cors = CorsLayer::new()
@@ -269,7 +273,7 @@ async fn get_health(State(state): State<DaemonState>) -> Json<Value> {
     Json(json!({
         "ok": true,
         "service": "our-daemon",
-        "version": env!("CARGO_PKG_VERSION"),
+        "version": env!("OUR_APP_VERSION"),
         "variant": state_guard.variant,
         "effective_variant": state_guard.transmit.effective_variant(),
         "hal_backend": state_guard.active_hal_backend(),

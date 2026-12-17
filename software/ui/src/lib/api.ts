@@ -166,6 +166,23 @@ export class RadioApiClient {
     return this.requestJson<ConfigResponse>('POST', '/api/v1/config/revert', {});
   }
 
+  public getBandplans(): Promise<{ ok: boolean; active_region: string; regions: string[] }> {
+    return this.requestJson<{ ok: boolean; active_region: string; regions: string[] }>('GET', '/api/v1/bandplans');
+  }
+
+  public decodeRecordingAdsb(stem: string): Promise<{ ok: boolean; count: number; stem: string }> {
+    const encoded = encodeURIComponent(stem);
+    return this.requestJson<{ ok: boolean; count: number; stem: string }>(
+      'POST',
+      `/api/v1/library/recordings/${encoded}/decode-adsb`,
+      {},
+    );
+  }
+
+  public ingestDecoderEvents(payload: string): Promise<{ ok: boolean; added: number }> {
+    return this.requestJson<{ ok: boolean; added: number }>('POST', '/api/v1/decoders/ingest', { payload });
+  }
+
   public async getTasks(): Promise<TaskRecipe[]> {
     const raw = await this.requestJson<unknown>('GET', '/api/v1/tasks');
     return normalizers.normalizeTasks(raw);

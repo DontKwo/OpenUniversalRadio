@@ -11,7 +11,7 @@ use our_contracts::{
     to_yaml, utc_now_iso, FirmwareManifest, FlashMethod, HardwareKind, SimEmitter, TargetArch,
 };
 use our_dsp::{
-    delete_sigmf_recording, list_sigmf_recordings, validate_sigmf_stem,
+    decode_adsb_iq, delete_sigmf_recording, list_sigmf_recordings, read_sigmf, validate_sigmf_stem,
 };
 use our_hal::{FileHal, NetworkHal, NetworkProtocol, RadioHal, RigHamlibHal};
 use our_planner::score_antenna;
@@ -747,6 +747,101 @@ pub async fn static_ui_fallback(State(state): State<DaemonState>, uri: Uri) -> R
         b"<!doctype html><html><head><meta charset=\"utf-8\"><title>Open Universal Radio</title></head><body><h1>Open Universal Radio Daemon</h1><p>API running at <code>/api/v1/status</code>. Build frontend UI into <code>software/ui/dist</code>.</p></body></html>".to_vec(),
         "text/html; charset=utf-8",
     )
+}
+
+pub async fn get_bandplans(State(state): State<DaemonState>) -> Json<Value> {
+    let g = state.inner.read().await;
+    Json(json!({
+        "ok": true,
+        "active_region": g.config.region,
+        "regions": g.data.bandplan_regions(),
+        "bandplan": g.transmit.bandplan(),
+    }))
+}
+
+pub async fn post_decoder_ingest(
+    State(state): State<DaemonState>,
+    body: String,
+) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
+    let payload_text = if let Ok(v) = serde_json::from_str::<Value>(&body) {
+        if let Some(inner) = v.get("payload").and_then(|p| p.as_str()) {
+            inner.to_string()
+        } else {
+            body
+        }
+    } else {
+        body
+    };
+    let events = crate::decoders::parse_external_decoder_payload(&payload_text);
+    if events.is_empty() {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(json!({ "ok": false, "error": "no recognized readsb, AIS-catcher, or direwolf events in payload" })),
+        ));
+    }
+    let added = events.len();
+    let mut g = state.inner.write().await;
+    g.push_external_events(events.clone());
+    Ok(Json(json!({
+        "ok": true,
+        "added": added,
+        "events": events,
+    })))
+}
+
+pub async fn post_recording_decode_adsb(
+    State(state): State<DaemonState>,
+    AxumPath(stem): AxumPath<String>,
+) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
+    validate_sigmf_stem(&stem).map_err(|e| {
+        (
+            StatusCode::BAD_REQUEST,
+            Json(json!({ "ok": false, "error": e.to_string() })),
+        )
+    })?;
+    let meta_path = { state.inner.read().await.recordings_dir.join(format!("{}.sigmf-meta", stem)) };
+    let (meta, samples) = read_sigmf(&meta_path).map_err(|e| {
+        (
+            StatusCode::NOT_FOUND,
+            Json(json!({ "ok": false, "error": e.to_string() })),
+        )
+    })?;
+    let decoded = decode_adsb_iq(&samples, meta.global.sample_rate, None, None);
+    let mut new_events = Vec::new();
+    let ts = utc_now_iso();
+    for (idx, m) in decoded.iter().enumerate() {
+        let label = m.callsign.clone().unwrap_or_else(|| format!("ICAO {}", m.icao_hex));
+        let alt_m = m.altitude_ft.map(|ft| (ft as f64) * 0.3048);
+        let alt_str = m.altitude_ft.map(|ft| format!(" {} ft", ft)).unwrap_or_default();
+        new_events.push(our_sim::DecodedEvent {
+            id: format!("dec_adsb_{}_{}_{}", stem, m.icao_hex, idx),
+            timestamp: ts.clone(),
+            protocol: "ADSB".to_string(),
+            freq_hz: meta
+                .captures
+                .first()
+                .map(|c| c.frequency)
+                .unwrap_or(1_090_000_000.0),
+            summary: format!("Decoded Mode-S DF{} ICAO {}{} SNR {:.1} dB", m.downlink_format, m.icao_hex, alt_str, m.snr_db),
+            callsign_or_id: label,
+            lat: m.lat,
+            lon: m.lon,
+            altitude_m: alt_m,
+            snr_db: m.snr_db,
+            source: "decoded".to_string(),
+        });
+    }
+    let mut g = state.inner.write().await;
+    if !new_events.is_empty() {
+        g.push_external_events(new_events.clone());
+    }
+    Ok(Json(json!({
+        "ok": true,
+        "stem": stem,
+        "count": decoded.len(),
+        "messages": decoded,
+        "events": new_events,
+    })))
 }
 
 async fn serve_disk_ui_file(path: &Path) -> Response {

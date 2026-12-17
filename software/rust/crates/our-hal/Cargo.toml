@@ -11,5 +11,9 @@ our-sim = { path = "../our-sim" }
 serde.workspace = true
 thiserror.workspace = true
 
+[features]
+default = []
+soapysdr = []
+
 [dev-dependencies]
 tempfile.workspace = true

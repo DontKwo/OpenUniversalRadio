@@ -148,6 +148,7 @@ export function normalizeDecodedEvents(raw: unknown): StreamFrame['decoded_event
       lon: typeof rec.lon === 'number' ? rec.lon : null,
       altitude_m: typeof rec.altitude_m === 'number' ? rec.altitude_m : null,
       snr_db: typeof rec.snr_db === 'number' ? rec.snr_db : null,
+      source: asString(rec.source, 'simulated'),
     };
   });
 }
@@ -338,6 +339,8 @@ export function normalizeRecording(raw: unknown): RecordingItem {
 const BLOCK_REASON_LABELS: Record<string, string> = {
   hard_floor: 'Blocked by ITU RR 2024 Hard Floor (safety-of-life, radionavigation, or passive science).',
   drive_ladder: 'Hardware drive ladder or filter rating check refused transmission.',
+  station_id_required: 'Valid operator callsign / station ID is required before any non-simulator transmit.',
+  licence_class_required: 'Operator licence class (Technician/General/Extra/Full) is required for amateur TX outside simulator.',
   policy_strict_bandplan: 'Strict Policy blocked transmit outside allowed regional allocation.',
   policy_strict_power_limit: 'Strict Policy blocked transmit exceeding regional allocation power limit.',
   policy_receive_only: 'Policy Mode or firmware variant is Receive-Only.',
@@ -371,17 +374,25 @@ export function normalizePreflight(raw: unknown): TransmitPreflightResult {
     reasons.unshift(blockedLabel);
   }
   let driveLadder: TransmitPreflightResult['drive_ladder'] = [];
+  let driveLadderNotice: string | null = null;
   if (Array.isArray(rec.drive_ladder)) {
     driveLadder = rec.drive_ladder as TransmitPreflightResult['drive_ladder'];
   } else if (rec.drive_ladder && typeof rec.drive_ladder === 'object') {
     const dl = asRecord(rec.drive_ladder);
-    if (typeof dl.sdr_output_dbm === 'number') {
+    const ampIn = asNumber(dl.amp_input_dbm, asNumber(dl.sdr_output_dbm, 0));
+    const isOutsideRange =
+      dl.outside_amplifier_range === true ||
+      (dl.feasible === false &&
+        (ampIn <= -99.0 || (typeof dl.refusal_reason === 'string' && dl.refusal_reason.toLowerCase().includes('outside'))));
+    if (isOutsideRange) {
+      driveLadderNotice = asString(dl.refusal_reason, 'Outside amplifier range');
+    } else if (typeof dl.sdr_output_dbm === 'number') {
       driveLadder = [
         {
           stage: 'Exciter -> Attenuator -> PA',
           input_dbm: dl.sdr_output_dbm,
           attenuator_db: asNumber(dl.required_attenuator_db, 0),
-          output_dbm: asNumber(dl.amp_input_dbm, dl.sdr_output_dbm),
+          output_dbm: ampIn,
           max_allowed_dbm: asNumber(dl.max_allowed_dbm, 17.0),
           within_rating: asBool(dl.feasible, true),
         },
@@ -403,6 +414,7 @@ export function normalizePreflight(raw: unknown): TransmitPreflightResult {
     requires_typed_confirm: asBool(rec.requires_typed_confirm, false),
     requires_lpf_confirm: asBool(rec.requires_lpf_confirm, false) || blockedBy === 'missing_lpf_confirm',
     drive_ladder: driveLadder,
+    drive_ladder_notice: driveLadderNotice,
     rf_exposure_safe_m: asNumber(
       rec.rf_exposure_safe_m ?? exposure.uncontrolled_safe_distance_m,
       0.5,

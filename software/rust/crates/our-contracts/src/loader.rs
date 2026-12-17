@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 pub struct DataBundle {
     pub hardfloor: HardFloorData,
     pub bandplan_us: BandPlanData,
+    pub bandplans: std::collections::HashMap<String, BandPlanData>,
     pub default_config: OurSystemConfig,
     pub default_config_raw_yaml: String,
     pub profiles: Vec<HardwareProfile>,
@@ -26,9 +27,19 @@ impl DataBundle {
         let hardfloor: HardFloorData = from_yaml_str(&hf_raw)?;
         hardfloor.validate()?;
 
-        let bp_raw = read_text(&root.join("bandplans").join("us.yaml"))?;
-        let bandplan_us: BandPlanData = from_yaml_str(&bp_raw)?;
-        bandplan_us.validate()?;
+        let loaded_bandplans: Vec<BandPlanData> = load_yaml_dir(&root.join("bandplans"))?;
+        let mut bandplans = std::collections::HashMap::new();
+        for bp in loaded_bandplans {
+            bp.validate()?;
+            bandplans.insert(bp.region.to_ascii_uppercase(), bp);
+        }
+        let bandplan_us = bandplans
+            .get("US")
+            .cloned()
+            .ok_or_else(|| ContractError::Validation {
+                entity: "BandPlanData".to_string(),
+                message: "bandplans/us.yaml is required".to_string(),
+            })?;
 
         let cfg_raw = read_text(&root.join("config").join("default_config.yaml"))?;
         let default_config: OurSystemConfig = from_yaml_str(&cfg_raw)?;
@@ -57,6 +68,7 @@ impl DataBundle {
         Ok(Self {
             hardfloor,
             bandplan_us,
+            bandplans,
             default_config,
             default_config_raw_yaml: cfg_raw,
             profiles,
@@ -64,6 +76,22 @@ impl DataBundle {
             scenarios,
             packs,
         })
+    }
+
+    pub fn bandplan_for_region(&self, region: &str) -> &BandPlanData {
+        let norm = region.trim().to_ascii_uppercase();
+        let mapped = match norm.as_str() {
+            "EU" | "UK" | "CEPT" | "REGION1" | "R1" | "IARU-R1" | "IARU_R1" => "IARU_R1",
+            "FCC" | "US" | "IARU_R2" => "US",
+            other => other,
+        };
+        self.bandplans.get(mapped).unwrap_or(&self.bandplan_us)
+    }
+
+    pub fn bandplan_regions(&self) -> Vec<String> {
+        let mut keys: Vec<String> = self.bandplans.keys().cloned().collect();
+        keys.sort();
+        keys
     }
 
     pub fn profile_by_id(&self, id: &str) -> Option<&HardwareProfile> {

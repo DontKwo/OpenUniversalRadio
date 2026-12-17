@@ -63,6 +63,21 @@
     }
   }
 
+  async function decodeAdsbFromRecording(item: RecordingItem): Promise<void> {
+    if (busyStem) {
+      return;
+    }
+    busyStem = item.id;
+    try {
+      const res = await apiClient.decodeRecordingAdsb(item.id);
+      pushToast('info', `Decoded ${res.count} Mode-S ADS-B frame(s) from ${item.id}.`);
+    } catch (err: unknown) {
+      pushToast('error', toFriendlyError(err));
+    } finally {
+      busyStem = '';
+    }
+  }
+
   async function confirmDeleteRecording(item: RecordingItem): Promise<void> {
     if (busyStem) {
       return;
@@ -211,6 +226,17 @@
                       on:click={() => replayInWaterfall(rec)}
                     >
                       Replay
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyStem === rec.id}
+                      data-testid="library.decode_adsb"
+                      data-item={rec.id}
+                      aria-label={`Decode 1090 MHz ADS-B Mode-S frames from ${rec.filename}`}
+                      title="Decode 1090 MHz ADS-B Mode-S frames from IQ recording"
+                      on:click={() => decodeAdsbFromRecording(rec)}
+                    >
+                      Decode ADS-B
                     </button>
                     <button
                       type="button"

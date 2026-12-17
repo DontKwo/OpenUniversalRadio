@@ -113,6 +113,8 @@ pub struct OurSystemConfig {
     pub theme_id: String,
     #[serde(default)]
     pub station_identifier: String,
+    #[serde(default = "default_licence_class")]
+    pub licence_class: String,
     #[serde(default = "default_lang")]
     pub language: String,
     #[serde(default = "default_units")]
@@ -120,6 +122,10 @@ pub struct OurSystemConfig {
     #[serde(default)]
     pub startup_task: String,
     pub radio: RadioConfig,
+}
+
+fn default_licence_class() -> String {
+    "unlicensed".to_string()
 }
 
 fn default_lang() -> String {

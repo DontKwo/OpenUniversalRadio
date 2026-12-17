@@ -152,6 +152,7 @@ pub struct TransmitService {
     active_power_w: f64,
     active_freq_hz: f64,
     runtime_variant: String,
+    operator_licence_class: Option<String>,
 }
 
 fn variant_restrictiveness(name: &str) -> u8 {
@@ -181,7 +182,20 @@ impl TransmitService {
             active_power_w: 0.0,
             active_freq_hz: 0.0,
             runtime_variant: compile_time_variant().to_string(),
+            operator_licence_class: None,
         }
+    }
+
+    pub fn set_bandplan(&mut self, bandplan: BandPlanData) {
+        self.bandplan = bandplan;
+    }
+
+    pub fn bandplan(&self) -> &BandPlanData {
+        &self.bandplan
+    }
+
+    pub fn set_operator_licence(&mut self, licence_class: Option<String>) {
+        self.operator_licence_class = licence_class;
     }
 
     pub fn set_runtime_variant(&mut self, variant: String) {
@@ -510,6 +524,53 @@ impl TransmitService {
                 "Hard Floor WOULD BLOCK on open antenna (exempt in {}).",
                 reason_label
             ));
+        }
+
+        // Gate 1b: Callsign & Licence Gate when configured outside simulator (#5)
+        if !req.in_simulator {
+            let sid = req.station_identifier.trim();
+            if sid.is_empty() || sid.eq_ignore_ascii_case("OUR-SIM") || sid.eq_ignore_ascii_case("OUR-BENCH") {
+                warnings.push("Valid operator callsign / station_identifier is required before real RF transmit.".to_string());
+                return (
+                    TransmitVerdict {
+                        allowed: false,
+                        tx_active: false,
+                        compile_variant: variant,
+                        blocked_by: Some("station_id_required".to_string()),
+                        hardfloor: Some(hf_verdict),
+                        drive_ladder: None,
+                        rf_exposure: exposure,
+                        band_matches,
+                        requires_typed_confirm: false,
+                        warnings,
+                        safety_state: self.safety.state(),
+                    },
+                    false,
+                );
+            }
+            if let Some(ref lic_raw) = self.operator_licence_class {
+                let lic = lic_raw.trim().to_ascii_lowercase();
+                let requires_amateur_lic = band_matches.iter().any(|b| b.service == "amateur");
+                if requires_amateur_lic && (lic.is_empty() || lic == "unlicensed") {
+                    warnings.push("Licensed operator class (e.g. technician/general/extra/full) is required for real amateur transmit.".to_string());
+                    return (
+                        TransmitVerdict {
+                            allowed: false,
+                            tx_active: false,
+                            compile_variant: variant,
+                            blocked_by: Some("licence_class_required".to_string()),
+                            hardfloor: Some(hf_verdict),
+                            drive_ladder: None,
+                            rf_exposure: exposure,
+                            band_matches,
+                            requires_typed_confirm: false,
+                            warnings,
+                            safety_state: self.safety.state(),
+                        },
+                        false,
+                    );
+                }
+            }
         }
 
         // Strict policy requires full containment in an allowed band within power cap

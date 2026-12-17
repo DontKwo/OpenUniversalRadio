@@ -69,6 +69,13 @@ fn write_asset_table(
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR")?);
     let out_dir = PathBuf::from(env::var("OUT_DIR")?);
+    let app_version = env::var("OUR_RELEASE_VERSION")
+        .ok()
+        .map(|s| s.trim().trim_start_matches(['v', 'V']).to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| env::var("CARGO_PKG_VERSION").unwrap_or_else(|_| "0.3.0".to_string()));
+    println!("cargo:rustc-env=OUR_APP_VERSION={}", app_version);
+    println!("cargo:rerun-if-env-changed=OUR_RELEASE_VERSION");
 
     let data_dir = manifest_dir.join("../../../../data");
     let ui_dist_dir = manifest_dir.join("../../../ui/dist");

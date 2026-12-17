@@ -1,5 +1,5 @@
 use our_contracts::{utc_now_iso, SimEmitter, SimScenario};
-use rand::{Rng, SeedableRng};
+use rand::{RngExt, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use serde::{Deserialize, Serialize};
 use std::f64::consts::PI;
@@ -49,6 +49,12 @@ pub struct DecodedEvent {
     pub lon: Option<f64>,
     pub altitude_m: Option<f64>,
     pub snr_db: f32,
+    #[serde(default = "default_event_source")]
+    pub source: String,
+}
+
+fn default_event_source() -> String {
+    "simulated".to_string()
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -353,6 +359,7 @@ impl OurSimEngine {
                 lon,
                 altitude_m: alt,
                 snr_db,
+                source: "simulated".to_string(),
             });
         }
         events

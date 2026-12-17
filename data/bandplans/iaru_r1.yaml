@@ -1,0 +1,186 @@
+region: "IARU_R1"
+edition: "ITU RR Region 1 & CEPT ECC / IARU Region 1 Band Plans (2026)"
+last_checked: "2026-12-17"
+entries:
+  - id: "r1_am_broadcast"
+    name: "Region 1 MW/LW AM Broadcast Band"
+    min_hz: 526500
+    max_hz: 1606500
+    service: "broadcast"
+    allocation: "Primary Broadcast"
+    tx_allowed_in_strict: false
+    typical_max_power_w: 0.0
+    modes: ["AM"]
+    warning_level: "advisory"
+    requires_typed_confirm: false
+    warning_text: "IARU Region 1 medium-wave AM broadcast band; transmit restricted to licensed broadcasters."
+    citation: "ITU Radio Regulations Article 5 (Region 1)"
+  - id: "r1_160m_amateur"
+    name: "Region 1 160m Amateur Band"
+    min_hz: 1810000
+    max_hz: 2000000
+    service: "amateur"
+    allocation: "Primary Amateur (1810-1850 kHz) / Shared"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 400.0
+    modes: ["CW", "LSB", "FT8"]
+    warning_level: "none"
+    requires_typed_confirm: false
+    warning_text: "IARU Region 1 160m amateur allocation; verify national sub-band power caps (commonly 100-400 W PEP)."
+    citation: "CEPT ECC / IARU Region 1 HF Band Plan"
+  - id: "r1_80m_amateur"
+    name: "Region 1 80m Amateur Band"
+    min_hz: 3500000
+    max_hz: 3800000
+    service: "amateur"
+    allocation: "Primary Amateur (Region 1 upper limit 3.8 MHz)"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 400.0
+    modes: ["CW", "LSB", "FT8"]
+    warning_level: "none"
+    requires_typed_confirm: false
+    warning_text: "IARU Region 1 80m amateur band ends at 3.800 MHz (lower than US 4.0 MHz)."
+    citation: "ITU RR Region 1 Article 5 & IARU Region 1 HF Band Plan"
+  - id: "r1_60m_amateur"
+    name: "Region 1 WRC-15 60m Amateur Band"
+    min_hz: 5351500
+    max_hz: 5366500
+    service: "amateur"
+    allocation: "Secondary Amateur (WRC-15)"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 15.0
+    modes: ["CW", "USB", "FT8"]
+    warning_level: "advisory"
+    requires_typed_confirm: false
+    warning_text: "ITU Region 1 60m band strictly limited to 15 W EIRP across 5351.5-5366.5 kHz."
+    citation: "ITU RR Footnote 5.133B (WRC-15)"
+  - id: "r1_40m_amateur"
+    name: "Region 1 40m Amateur Band"
+    min_hz: 7000000
+    max_hz: 7200000
+    service: "amateur"
+    allocation: "Primary Amateur (Region 1 upper limit 7.2 MHz)"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 400.0
+    modes: ["CW", "LSB", "FT8"]
+    warning_level: "none"
+    requires_typed_confirm: false
+    warning_text: "IARU Region 1 40m amateur allocation stops at 7.200 MHz (shared broadcast above 7.2 MHz)."
+    citation: "ITU RR Region 1 Article 5"
+  - id: "r1_20m_amateur"
+    name: "Region 1 20m Amateur Band"
+    min_hz: 14000000
+    max_hz: 14350000
+    service: "amateur"
+    allocation: "Primary Amateur"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 400.0
+    modes: ["CW", "USB", "FT8"]
+    warning_level: "none"
+    requires_typed_confirm: false
+    warning_text: "IARU Region 1 20m amateur allocation."
+    citation: "ITU RR Article 5"
+  - id: "r1_15m_amateur"
+    name: "Region 1 15m Amateur Band"
+    min_hz: 21000000
+    max_hz: 21450000
+    service: "amateur"
+    allocation: "Primary Amateur"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 400.0
+    modes: ["CW", "USB", "FT8"]
+    warning_level: "none"
+    requires_typed_confirm: false
+    warning_text: "IARU Region 1 15m amateur allocation."
+    citation: "ITU RR Article 5"
+  - id: "r1_10m_amateur"
+    name: "Region 1 10m Amateur Band"
+    min_hz: 28000000
+    max_hz: 29700000
+    service: "amateur"
+    allocation: "Primary Amateur"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 400.0
+    modes: ["CW", "USB", "FM", "FT8"]
+    warning_level: "none"
+    requires_typed_confirm: false
+    warning_text: "IARU Region 1 10m amateur allocation."
+    citation: "ITU RR Article 5"
+  - id: "r1_fm_broadcast"
+    name: "Region 1 VHF FM Broadcast"
+    min_hz: 87500000
+    max_hz: 108000000
+    service: "broadcast"
+    allocation: "Primary Broadcast"
+    tx_allowed_in_strict: false
+    typical_max_power_w: 0.00000005
+    modes: ["FM"]
+    warning_level: "advisory"
+    requires_typed_confirm: false
+    warning_text: "CEPT/UK FM micro-transmitter rules vary (<=50 nW ERP where permitted); licensed above."
+    citation: "ETSI EN 301 357 / CEPT ERC Rec 70-03"
+  - id: "r1_2m_amateur"
+    name: "Region 1 2m Amateur Band"
+    min_hz: 144000000
+    max_hz: 146000000
+    service: "amateur"
+    allocation: "Primary Amateur (144-146 MHz)"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 100.0
+    modes: ["NFM", "USB", "CW", "APRS"]
+    warning_level: "none"
+    requires_typed_confirm: false
+    warning_text: "IARU Region 1 2m amateur allocation stops at 146.000 MHz (144.800 MHz Region 1 APRS)."
+    citation: "ITU RR Region 1 Article 5 & IARU Region 1 VHF Handbook"
+  - id: "r1_pmr446"
+    name: "PMR446 Licence-Free UHF"
+    min_hz: 446000000
+    max_hz: 446200000
+    service: "pmr"
+    allocation: "Licence-Exempt PMR446"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 0.5
+    modes: ["NFM"]
+    warning_level: "advisory"
+    requires_typed_confirm: false
+    warning_text: "CEPT PMR446 restricted to 0.5 W ERP, integral antenna, channelized 12.5 kHz."
+    citation: "ECC Decision (15)05"
+  - id: "r1_70cm_amateur"
+    name: "Region 1 70cm Amateur Band"
+    min_hz: 430000000
+    max_hz: 440000000
+    service: "amateur"
+    allocation: "Primary/Secondary Amateur"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 100.0
+    modes: ["NFM", "USB", "CW", "FT8"]
+    warning_level: "none"
+    requires_typed_confirm: false
+    warning_text: "IARU Region 1 70cm amateur band (430-440 MHz; check national ERP caps)."
+    citation: "ITU RR Region 1 Article 5 & IARU Region 1 UHF Band Plan"
+  - id: "r1_ism_433"
+    name: "Region 1 433.92 MHz ISM"
+    min_hz: 433050000
+    max_hz: 434790000
+    service: "ism"
+    allocation: "Primary ISM Short Range"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 0.01
+    modes: ["NFM", "AM"]
+    warning_level: "advisory"
+    requires_typed_confirm: false
+    warning_text: "CEPT SRD 433 MHz band limited to 10 mW ERP (10% duty cycle or <=1 mW continuous)."
+    citation: "CEPT ERC Rec 70-03 Annex 1"
+  - id: "r1_ism_868"
+    name: "Region 1 868 MHz SRD/LoRa ISM"
+    min_hz: 863000000
+    max_hz: 870000000
+    service: "ism"
+    allocation: "Short Range Devices"
+    tx_allowed_in_strict: true
+    typical_max_power_w: 0.025
+    modes: ["NFM"]
+    warning_level: "advisory"
+    requires_typed_confirm: false
+    warning_text: "EU/CEPT 868 MHz SRD allocation (25 mW ERP max, duty-cycle limited)."
+    citation: "CEPT ERC Rec 70-03 Annex 1"

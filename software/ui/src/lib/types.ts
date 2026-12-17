@@ -72,6 +72,7 @@ export interface SystemConfig {
   complexity: ComplexityLevel;
   theme_id: ThemeId;
   station_identifier?: string;
+  licence_class?: string;
   language?: string;
   units?: 'metric' | 'imperial';
   startup_task?: string;
@@ -141,6 +142,7 @@ export interface DecodedEvent {
   elevation_deg?: number | null;
   doppler_hz?: number | null;
   next_pass_utc?: string | null;
+  source?: 'simulated' | 'decoded' | 'external_decoder' | string;
 }
 
 export interface DaemonStatus {
@@ -286,6 +288,7 @@ export interface TransmitPreflightResult {
   requires_typed_confirm: boolean;
   requires_lpf_confirm: boolean;
   drive_ladder: DriveLadderStep[];
+  drive_ladder_notice?: string | null;
   rf_exposure_safe_m: number;
   reasons: string[];
 }

@@ -105,6 +105,7 @@ pub struct AppInner {
     pub ui_dir: PathBuf,
     pub variant: String,
     pub last_safety_tick: Instant,
+    pub external_events: Vec<DecodedEvent>,
     pub latest_frame: StreamFrame,
 }
 
@@ -201,6 +202,30 @@ impl AppInner {
             let _ = hal.set_tx_active(false);
         }
     }
+
+    pub fn push_external_events(&mut self, incoming: Vec<DecodedEvent>) {
+        for ev in incoming {
+            if let Some(pos) = self.external_events.iter().position(|e| e.id == ev.id) {
+                self.external_events[pos] = ev;
+            } else {
+                self.external_events.push(ev);
+            }
+        }
+        if self.external_events.len() > 200 {
+            let drain = self.external_events.len() - 200;
+            self.external_events.drain(0..drain);
+        }
+    }
+
+    pub fn all_decoded_events(&self) -> Vec<DecodedEvent> {
+        let mut combined = if self.is_simulator_active() {
+            self.sim_hal.engine().decoded_events()
+        } else {
+            Vec::new()
+        };
+        combined.extend(self.external_events.iter().cloned());
+        combined
+    }
 }
 
 #[derive(Clone)]
@@ -243,7 +268,9 @@ impl DaemonState {
             tick_capture_rate_hz,
             config.radio.center_hz,
         );
-        let mut transmit = TransmitService::new(data.hardfloor.clone(), data.bandplan_us.clone());
+        let active_bp = data.bandplan_for_region(&config.region).clone();
+        let mut transmit = TransmitService::new(data.hardfloor.clone(), active_bp);
+        transmit.set_operator_licence(Some(config.licence_class.clone()));
         let variant = variant_override.unwrap_or_else(|| compile_time_variant().to_string());
         transmit.set_runtime_variant(variant.clone());
         let initial_iq = sim_hal.read_iq(1024)?;
@@ -279,6 +306,7 @@ impl DaemonState {
             ui_dir,
             variant,
             last_safety_tick: Instant::now(),
+            external_events: Vec::new(),
             latest_frame: initial_frame,
         };
         let (stream_tx, _) = broadcast::channel(32);
@@ -323,11 +351,7 @@ impl DaemonState {
                 pcm_bytes.extend_from_slice(&s.to_le_bytes());
             }
             let audio_pcm_b64 = Some(BASE64.encode(&pcm_bytes));
-            let events = if guard.is_simulator_active() {
-                guard.sim_hal.engine().decoded_events()
-            } else {
-                Vec::new()
-            };
+            let events = guard.all_decoded_events();
             let hal_backend = guard.active_hal_backend().to_string();
             let sim_active = guard.is_simulator_active();
             let frame = build_stream_frame(
@@ -531,7 +555,7 @@ impl DaemonState {
             ok,
             variant: guard.variant.clone(),
             timestamp: utc_now_iso(),
-            duration_ms: start.elapsed().as_millis() as u64,
+            duration_ms: (start.elapsed().as_secs_f64() * 1000.0).ceil().max(1.0) as u64,
             summary: if ok {
                 format!("All {} diagnostic checks passed.", checks.len())
             } else {
@@ -666,6 +690,11 @@ pub fn apply_config_update(
         swr,
         new_cfg.radio.dummy_load_engaged,
     );
+    let next_bp = inner.data.bandplan_for_region(&new_cfg.region).clone();
+    inner.transmit.set_bandplan(next_bp);
+    inner
+        .transmit
+        .set_operator_licence(Some(new_cfg.licence_class.clone()));
     inner
         .transmit
         .safety_controller_mut()
