@@ -763,15 +763,12 @@ pub async fn post_decoder_ingest(
     State(state): State<DaemonState>,
     body: String,
 ) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
-    let payload_text = if let Ok(v) = serde_json::from_str::<Value>(&body) {
-        if let Some(inner) = v.get("payload").and_then(|p| p.as_str()) {
-            inner.to_string()
-        } else {
-            body
-        }
-    } else {
-        body
-    };
+    let payload_text = crate::decoders::extract_ingest_payload(&body).ok_or_else(|| {
+        (
+            StatusCode::PAYLOAD_TOO_LARGE,
+            Json(json!({ "ok": false, "error": "decoder payload exceeds 1 MiB limit" })),
+        )
+    })?;
     let events = crate::decoders::parse_external_decoder_payload(&payload_text);
     if events.is_empty() {
         return Err((
