@@ -26,6 +26,8 @@ pub struct DriveLadderPlan {
     pub expected_output_w: f64,
     pub lpf_required: bool,
     pub lpf_ok: bool,
+    #[serde(default)]
+    pub outside_amplifier_range: bool,
     pub warnings: Vec<String>,
     pub refusal_reason: Option<String>,
 }
@@ -136,6 +138,7 @@ pub fn compute_drive_ladder(
             expected_output_w: 0.0,
             lpf_required: false,
             lpf_ok: false,
+            outside_amplifier_range: false,
             warnings,
             refusal_reason: Some("Invalid non-finite or negative frequency/power parameters.".to_string()),
         };
@@ -149,6 +152,7 @@ pub fn compute_drive_ladder(
             expected_output_w: 0.0,
             lpf_required: false,
             lpf_ok: false,
+            outside_amplifier_range: false,
             warnings,
             refusal_reason: Some(format!("{} is a receive-only SDR.", sdr.name)),
         };
@@ -162,6 +166,7 @@ pub fn compute_drive_ladder(
             expected_output_w: 0.0,
             lpf_required: false,
             lpf_ok: false,
+            outside_amplifier_range: false,
             warnings,
             refusal_reason: Some(format!(
                 "Frequency {:.3} MHz outside {} tuning range ({:.3}-{:.3} MHz).",
@@ -185,6 +190,7 @@ pub fn compute_drive_ladder(
                 expected_output_w: 0.0,
                 lpf_required: true,
                 lpf_ok: false,
+                outside_amplifier_range: false,
                 warnings,
                 refusal_reason: Some(format!("{} is a receive-only filter and cannot be placed in TX path.", f.name)),
             };
@@ -199,6 +205,7 @@ pub fn compute_drive_ladder(
                     expected_output_w: 0.0,
                     lpf_required: true,
                     lpf_ok: false,
+                    outside_amplifier_range: false,
                     warnings,
                     refusal_reason: Some(format!(
                         "Requested {:.2} W exceeds {} power rating {:.2} W.",
@@ -229,6 +236,7 @@ pub fn compute_drive_ladder(
                 expected_output_w: sdr_max_w,
                 lpf_required: true,
                 lpf_ok,
+                outside_amplifier_range: false,
                 warnings,
                 refusal_reason: Some(format!(
                     "Requested {:.2} W exceeds {} bare SDR max {:.3} W; add an amplifier.",
@@ -250,6 +258,7 @@ pub fn compute_drive_ladder(
             expected_output_w: clamped_w,
             lpf_required: true,
             lpf_ok,
+            outside_amplifier_range: false,
             warnings,
             refusal_reason: None,
         };
@@ -264,6 +273,7 @@ pub fn compute_drive_ladder(
             expected_output_w: 0.0,
             lpf_required: true,
             lpf_ok,
+            outside_amplifier_range: true,
             warnings,
             refusal_reason: Some(format!(
                 "Frequency {:.3} MHz outside {} range ({:.3}-{:.3} MHz).",
@@ -291,6 +301,7 @@ pub fn compute_drive_ladder(
             expected_output_w: safe_max_w,
             lpf_required: true,
             lpf_ok,
+            outside_amplifier_range: false,
             warnings,
             refusal_reason: Some(format!(
                 "Requested {:.1} W exceeds {} rated/efficiency limit {:.1} W.",
@@ -321,6 +332,7 @@ pub fn compute_drive_ladder(
             expected_output_w: safe_max_w,
             lpf_required: true,
             lpf_ok,
+            outside_amplifier_range: false,
             warnings,
             refusal_reason: Some(format!(
                 "Needed drive {:.1} dBm exceeds {} max input {:.1} dBm.",
@@ -338,6 +350,7 @@ pub fn compute_drive_ladder(
             expected_output_w: dbm_to_watts(sdr_max_dbm + gain_db),
             lpf_required: true,
             lpf_ok,
+            outside_amplifier_range: false,
             warnings,
             refusal_reason: Some(format!(
                 "{} needs {:.1} dBm drive, but {} max output is {:.1} dBm (insert driver stage).",
@@ -361,6 +374,7 @@ pub fn compute_drive_ladder(
         expected_output_w: desired_power_w,
         lpf_required: true,
         lpf_ok,
+        outside_amplifier_range: false,
         warnings,
         refusal_reason: None,
     }

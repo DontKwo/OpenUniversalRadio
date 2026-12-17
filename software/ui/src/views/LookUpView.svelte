@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { apiClient } from '../lib/api';
+  import { pushToast, toFriendlyError } from '../lib/errors';
   import { connectionState, decodedEvents, tuneRadio } from '../lib/stores';
   import { formatFrequencyHz, TOOLTIPS } from '../lib/strings';
   import type { DecodedEvent } from '../lib/types';
@@ -7,9 +9,27 @@
 
   let activeCategory: LookupCategory = 'all';
   let searchText = '';
+  let extDecoderPayload = '';
+  let ingestBusy = false;
+
+  async function ingestExternalPayload(): Promise<void> {
+    if (ingestBusy || extDecoderPayload.trim().length === 0) {
+      return;
+    }
+    ingestBusy = true;
+    try {
+      const res = await apiClient.ingestDecoderEvents(extDecoderPayload);
+      pushToast('info', `Ingested ${res.added} external decoder event(s).`);
+      extDecoderPayload = '';
+    } catch (err: unknown) {
+      pushToast('error', toFriendlyError(err));
+    } finally {
+      ingestBusy = false;
+    }
+  }
 
   const CATEGORY_TABS: Array<{ id: LookupCategory; label: string; testId: string }> = [
-    { id: 'all', label: 'All Simulated Events', testId: 'lookup.tab_all' },
+    { id: 'all', label: 'All Events', testId: 'lookup.tab_all' },
     { id: 'adsb', label: 'ADS-B Aircraft', testId: 'lookup.tab_adsb' },
     { id: 'ais', label: 'AIS Vessels', testId: 'lookup.tab_ais' },
     { id: 'weather_sat', label: 'Weather Sats', testId: 'lookup.tab_weather_sat' },
@@ -77,6 +97,32 @@
     </div>
   </div>
 
+  <div class="card row-wrap">
+    <div class="field-group" style="flex: 1;">
+      <label class="field-label" for="lookup.decoder_input">External Decoder Stream (readsb JSON / AIS-catcher JSON / direwolf APRS)</label>
+      <input
+        id="lookup.decoder_input"
+        type="text"
+        class="mono"
+        data-testid="lookup.decoder_input"
+        aria-label="Paste readsb, AIS-catcher, or direwolf decoder event"
+        title="Paste JSON or TNC2 frames from readsb, AIS-catcher, or direwolf"
+        placeholder="Paste readsb/AIS-catcher JSON or TNC2 APRS packet..."
+        bind:value={extDecoderPayload}
+      />
+    </div>
+    <button
+      type="button"
+      disabled={ingestBusy || extDecoderPayload.trim().length === 0}
+      data-testid="lookup.decoder_ingest"
+      aria-label="Ingest external decoder events into Look Up"
+      title="Parse and display external decoder events in Look Up"
+      on:click={ingestExternalPayload}
+    >
+      {ingestBusy ? 'Ingesting...' : 'Ingest Decoder Event'}
+    </button>
+  </div>
+
   <div class="card">
     {#if $connectionState === 'connecting' && $decodedEvents.length === 0}
       <p data-testid="lookup.loading">Listening for decoded ADS-B, AIS, Weather Sat, and APRS frames...</p>
@@ -93,6 +139,7 @@
           <thead>
             <tr>
               <th>Type</th>
+              <th>Source</th>
               <th>ID / Callsign</th>
               <th>Frequency</th>
               <th>Position / Pass</th>
@@ -104,6 +151,11 @@
             {#each filteredEvents as item (item.id)}
               <tr>
                 <td><span class="badge badge-neutral">{item.kind.toUpperCase()}</span></td>
+                <td>
+                  <span class={item.source === 'decoded' || item.source === 'external_decoder' ? 'badge badge-rx' : 'badge badge-sim'}>
+                    {item.source === 'decoded' ? 'Decoded' : item.source === 'external_decoder' ? 'External' : 'Simulated'}
+                  </span>
+                </td>
                 <td class="mono"><strong>{item.callsign_or_id}</strong></td>
                 <td class="mono">{formatFrequencyHz(item.freq_hz)}</td>
                 <td class="mono">{formatCoords(item)}</td>

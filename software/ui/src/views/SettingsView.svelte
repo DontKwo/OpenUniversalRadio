@@ -29,6 +29,7 @@
   let policyMode: PolicyMode = 'open';
   let regionCode = 'US';
   let stationIdent = '';
+  let licenceClass = 'unlicensed';
   let configSynced = false;
   let savingConfig = false;
   let confirmRevertPending = false;
@@ -55,6 +56,7 @@
     policyMode = $systemConfig.policy_mode;
     regionCode = $systemConfig.region;
     stationIdent = $systemConfig.station_identifier ?? '';
+    licenceClass = $systemConfig.licence_class ?? 'unlicensed';
     configSynced = true;
   }
 
@@ -77,6 +79,7 @@
         region: regionCode,
         complexity: $activeComplexity,
         station_identifier: stationIdent,
+        licence_class: licenceClass,
         theme_id: $activeTheme,
         radio: {
           center_hz: $daemonStatus.center_hz,
@@ -98,6 +101,7 @@
         policy_mode: policyMode,
         region: regionCode.trim() || 'US',
         station_identifier: stationIdent.trim(),
+        licence_class: licenceClass.trim() || 'unlicensed',
         theme_id: $activeTheme,
       };
       const saved = await apiClient.putConfig({ config: nextCfg });
@@ -107,6 +111,7 @@
       policyMode = saved.config.policy_mode;
       regionCode = saved.config.region;
       stationIdent = saved.config.station_identifier ?? '';
+      licenceClass = saved.config.licence_class ?? 'unlicensed';
       hasConfigBackup.set(Boolean(saved.has_backup ?? true));
       await refreshAllDaemonData();
       pushToast('info', 'Configuration form saved with last-good backup.');
@@ -212,6 +217,7 @@
       policyMode = reverted.config.policy_mode;
       regionCode = reverted.config.region;
       stationIdent = reverted.config.station_identifier ?? '';
+      licenceClass = reverted.config.licence_class ?? 'unlicensed';
       if (reverted.config?.theme_id) {
         applyThemeToDocument(reverted.config.theme_id);
       }
@@ -417,11 +423,16 @@
           <input
             id="settings.region_input"
             type="text"
+            list="settings-region-options"
             data-testid="settings.region_input"
             aria-label="Regulatory region code"
             title={TOOLTIPS.settingsRegionInput}
             bind:value={regionCode}
           />
+          <datalist id="settings-region-options">
+            <option value="US"></option>
+            <option value="IARU_R1"></option>
+          </datalist>
         </div>
 
         <div class="field-group">
@@ -434,6 +445,25 @@
             title={TOOLTIPS.settingsStationId}
             bind:value={stationIdent}
           />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="settings.licence_class">Licence Class</label>
+          <select
+            id="settings.licence_class"
+            data-testid="settings.licence_class"
+            aria-label="Operator amateur licence class"
+            title="Select operator amateur licence class for real TX gate checks"
+            bind:value={licenceClass}
+          >
+            <option value="unlicensed">Unlicensed (RX / Sim Only)</option>
+            <option value="technician">US Technician</option>
+            <option value="general">US General</option>
+            <option value="extra">US Amateur Extra</option>
+            <option value="foundation">IARU Foundation</option>
+            <option value="intermediate">IARU Intermediate</option>
+            <option value="full">IARU Full / CEPT HAREC</option>
+          </select>
         </div>
       </div>
 

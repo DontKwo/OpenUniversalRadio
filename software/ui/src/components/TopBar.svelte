@@ -15,6 +15,8 @@
   import type { ComplexityLevel, DeviceSkin } from '../lib/types';
   import SvgIcon from './SvgIcon.svelte';
 
+  let mobileMenuOpen = false;
+
   function setSkin(nextSkin: DeviceSkin): void {
     activeSkin.set(nextSkin);
   }
@@ -26,7 +28,7 @@
 </script>
 
 <nav class="topbar" aria-label="Workspace utilities and skin switcher">
-  <div class="topbar-cluster">
+  <div class="topbar-cluster topbar-primary">
     <button
       type="button"
       class={$activeView === 'home' ? 'btn-active' : ''}
@@ -37,17 +39,6 @@
     >
       <SvgIcon name="home" sizePx={16} />
       Home
-    </button>
-
-    <button
-      type="button"
-      class={$activeSkin === 'desktop' ? 'btn-active' : ''}
-      data-testid="skin.desktop"
-      aria-label="Switch to Desktop full layout skin"
-      title={TOOLTIPS.skinDesktop}
-      on:click={() => setSkin('desktop')}
-    >
-      Desktop
     </button>
 
     <button
@@ -71,9 +62,44 @@
     >
       Mobile
     </button>
+
+    <button
+      type="button"
+      class="btn-primary"
+      data-testid="topbar.selftest"
+      aria-label="Run one-tap system self-test"
+      title={TOOLTIPS.runSelfTest}
+      on:click={() => showSelfTestModal.set(true)}
+    >
+      <SvgIcon name="test" sizePx={16} />
+      Self-Test
+    </button>
+
+    <button
+      type="button"
+      class="topbar-menu-toggle"
+      aria-expanded={mobileMenuOpen}
+      data-testid="topbar.menu_toggle"
+      aria-label="Toggle workspace tools and mode controls"
+      title="Expand or collapse extra workspace tool buttons"
+      on:click={() => (mobileMenuOpen = !mobileMenuOpen)}
+    >
+      {mobileMenuOpen ? 'Hide Tools' : 'Tools'}
+    </button>
   </div>
 
-  <div class="topbar-cluster">
+  <div class={mobileMenuOpen ? 'topbar-cluster topbar-collapsible' : 'topbar-cluster topbar-collapsible topbar-collapsed'}>
+    <button
+      type="button"
+      class={$activeSkin === 'desktop' ? 'btn-active' : ''}
+      data-testid="skin.desktop"
+      aria-label="Switch to Desktop full layout skin"
+      title={TOOLTIPS.skinDesktop}
+      on:click={() => setSkin('desktop')}
+    >
+      Desktop
+    </button>
+
     <label class="field-label" for="topbar.complexity">Mode:</label>
     <select
       id="topbar.complexity"
@@ -87,18 +113,6 @@
       <option value="intermediate">Intermediate</option>
       <option value="expert">Expert</option>
     </select>
-
-    <button
-      type="button"
-      class="btn-primary"
-      data-testid="topbar.selftest"
-      aria-label="Run one-tap system self-test"
-      title={TOOLTIPS.runSelfTest}
-      on:click={() => showSelfTestModal.set(true)}
-    >
-      <SvgIcon name="test" sizePx={16} />
-      Self-Test
-    </button>
 
     <button
       type="button"

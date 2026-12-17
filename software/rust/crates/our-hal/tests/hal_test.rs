@@ -2,8 +2,10 @@ use our_contracts::{from_yaml_str, workspace_data_dir, HardwareProfile, SimScena
 use our_dsp::{write_sigmf, SigMfCapture, SigMfGlobal, SigMfMeta};
 use our_hal::{
     AmplifierLinkHal, FileHal, NetworkHal, NetworkProtocol, RadioHal, RigHamlibHal, SerialLoRaHal,
-    SimHal, SoapyBridgeHal,
+    SimHal,
 };
+#[cfg(feature = "soapysdr")]
+use our_hal::SoapyBridgeHal;
 use our_sim::OurSimEngine;
 use std::fs;
 use std::io::{Read, Write};
@@ -118,8 +120,12 @@ fn lora_amplifier_link_and_soapy_bridge_validate_profiles() {
     assert!(!frame.dummy_load_route);
     assert_eq!(frame.band_bcd, 4);
 
-    let v4 = load_profile("rtl_sdr_v4.yaml");
-    let mut soapy = SoapyBridgeHal::from_profile(v4);
-    assert!(soapy.tune(100_100_000.0).is_ok());
-    assert!(soapy.set_tx_active(true).is_err());
+    #[cfg(feature = "soapysdr")]
+    {
+        let v4 = load_profile("rtl_sdr_v4.yaml");
+        let mut soapy = SoapyBridgeHal::from_profile(v4);
+        assert!(soapy.tune(100_100_000.0).is_ok());
+        assert!(soapy.read_iq(16).is_err());
+        assert!(soapy.set_tx_active(true).is_err());
+    }
 }

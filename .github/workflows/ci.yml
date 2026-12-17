@@ -23,24 +23,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Checkout ai-dev-tools
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: DontKwo/ai-dev-tools
           path: .toolchain/ai-dev-tools
           ref: 9b0f7c63ad95b1ad87d74a0e21820a361770228d
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v7
 
       - name: Run strict linter audit
         run: |
@@ -64,7 +64,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -72,17 +72,17 @@ jobs:
           targets: wasm32-unknown-unknown
 
       - name: Set up Node 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v7
 
       - name: Install Python verification packages
         run: |
@@ -129,7 +129,7 @@ jobs:
           python -m pytest tests/ -v
 
       - name: Upload fresh screenshots for sync check
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fresh-screenshots
           path: assets/screenshots/*.png
@@ -144,13 +144,13 @@ jobs:
         os: [windows-latest, macos-latest, ubuntu-latest]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
       - name: Set up Node 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
 
@@ -162,6 +162,8 @@ jobs:
 
       - name: Build release our-daemon binary
         shell: bash
+        env:
+          OUR_RELEASE_VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
         run: |
           cargo build --manifest-path software/rust/Cargo.toml --release --bin our-daemon
 
@@ -172,6 +174,8 @@ jobs:
       - name: Make macOS universal binary
         if: runner.os == 'macOS'
         shell: bash
+        env:
+          OUR_RELEASE_VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
         run: |
           rustup target add x86_64-apple-darwin
           cargo build --release --bin our-daemon --manifest-path software/rust/Cargo.toml --target x86_64-apple-darwin
@@ -179,15 +183,19 @@ jobs:
           mv our-daemon.universal software/rust/target/release/our-daemon
           lipo -archs software/rust/target/release/our-daemon
 
-      - name: Make Linux static binary
+      - name: Make Linux static binaries (x86_64 and aarch64)
         if: runner.os == 'Linux'
         shell: bash
+        env:
+          OUR_RELEASE_VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
         run: |
-          sudo apt-get update && sudo apt-get install -y musl-tools
-          rustup target add x86_64-unknown-linux-musl
+          sudo apt-get update && sudo apt-get install -y musl-tools gcc-aarch64-linux-gnu
+          rustup target add x86_64-unknown-linux-musl aarch64-unknown-linux-musl
           cargo build --release --bin our-daemon --manifest-path software/rust/Cargo.toml --target x86_64-unknown-linux-musl
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER=aarch64-linux-gnu-gcc cargo build --release --bin our-daemon --manifest-path software/rust/Cargo.toml --target aarch64-unknown-linux-musl
           cp software/rust/target/x86_64-unknown-linux-musl/release/our-daemon software/rust/target/release/our-daemon
           file software/rust/target/release/our-daemon
+          file software/rust/target/aarch64-unknown-linux-musl/release/our-daemon
 
       - name: Package standalone our-daemon and run isolated --self-test
         shell: bash
@@ -206,6 +214,7 @@ jobs:
             rm -f "$ISO_DIR/our-daemon"
           else
             tar -czf release-dist/OpenUniversalRadio-Linux.tar.gz -C software/rust/target/release our-daemon
+            tar -czf release-dist/OpenUniversalRadio-Linux-arm64.tar.gz -C software/rust/target/aarch64-unknown-linux-musl/release our-daemon
             tar -xzf release-dist/OpenUniversalRadio-Linux.tar.gz -C "$ISO_DIR"
             (cd "$ISO_DIR" && HOME="$ISO_DIR/home" XDG_DATA_HOME="$ISO_DIR/xdg" ./our-daemon --self-test)
             rm -f "$ISO_DIR/our-daemon"
@@ -213,7 +222,7 @@ jobs:
           rm -rf "$ISO_DIR"
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build-${{ matrix.os }}
           path: release-dist/*
@@ -226,13 +235,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           fetch-tags: true
 
       - name: Download build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: build-*
           path: artifacts
@@ -257,7 +266,7 @@ jobs:
           upload-artifact: false
 
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: "release-dist/*"
 
@@ -291,7 +300,7 @@ jobs:
           '
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.version.outputs.tag }}
           name: "Open Universal Radio ${{ steps.version.outputs.tag }}"
@@ -311,27 +320,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
 
       - name: Checkout ai-dev-tools
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: DontKwo/ai-dev-tools
           path: .toolchain/ai-dev-tools
           ref: 9b0f7c63ad95b1ad87d74a0e21820a361770228d
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v7
 
       - name: Download fresh screenshots from test job
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: fresh-screenshots
           path: /tmp/fresh-shots

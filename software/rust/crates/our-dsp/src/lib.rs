@@ -1,3 +1,4 @@
+pub mod adsb;
 pub mod buffer;
 pub mod classifier;
 pub mod fft;
@@ -18,6 +19,10 @@ pub enum DspError {
     InvalidArchive(String),
 }
 
+pub use adsb::{
+    decode_adsb_frame_bytes, decode_adsb_iq, encode_adsb_frame_iq, finalize_df17_crc,
+    modes_crc24_remainder, AdsbDecodedMessage,
+};
 pub use buffer::RewindableIqBuffer;
 pub use classifier::{classify_iq, ClassificationResult, SignalClass};
 pub use fft::{compute_psd_dbfs, fft_radix2, hann_window, Complex32};

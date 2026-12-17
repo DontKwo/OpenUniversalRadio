@@ -3,6 +3,7 @@ use base64::Engine;
 use our_contracts::workspace_data_dir;
 use our_daemon::routes::{is_allowed_loopback_origin, is_allowed_ws_origin};
 use our_daemon::{build_router, DaemonState};
+use our_dsp::{encode_adsb_frame_iq, write_sigmf, SigMfCapture, SigMfGlobal, SigMfMeta};
 use serde_json::{json, Value};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
@@ -509,5 +510,91 @@ async fn private_lan_host_header_is_accepted() {
     let lan_host = format!("{}.{}.{}.{}:8080", 192, 168, 1, 42);
     let resp = send_raw_get(addr, &lan_host).await;
     assert!(resp.starts_with("HTTP/1.1 200"), "unexpected response: {}", resp);
+    server.abort();
+}
+
+#[tokio::test]
+async fn external_decoders_adsb_bandplans_and_selftest_timing_work() {
+    let rec_dir = tempfile::tempdir().expect("rec");
+    let klm_frame: [u8; 14] = [
+        0x8D, 0x48, 0x40, 0xD6, 0x20, 0x2C, 0xC3, 0x71, 0xC3, 0x2C, 0xE0, 0x57, 0x60, 0x98,
+    ];
+    let mut iq = vec![[0.01_f32, 0.0_f32]; 40];
+    iq.extend(encode_adsb_frame_iq(&klm_frame, 2_000_000.0, 0.85));
+    iq.extend(vec![[0.01_f32, 0.0_f32]; 40]);
+    let meta = SigMfMeta {
+        global: SigMfGlobal {
+            datatype: "cf32_le".into(),
+            sample_rate: 2_000_000.0,
+            version: "1.0.0".into(),
+            description: "KLM1023 test".into(),
+            author: "test".into(),
+        },
+        captures: vec![SigMfCapture {
+            sample_start: 0,
+            frequency: 1_090_000_000.0,
+            datetime: "2026-12-17T00:00:00Z".into(),
+        }],
+        annotations: vec![],
+    };
+    write_sigmf(rec_dir.path(), "klm_sample", &meta, &iq).expect("write sigmf");
+
+    let state = DaemonState::initialize(
+        &repo_data_dir(),
+        repo_data_dir().join("../software/ui/dist"),
+        rec_dir.path().to_path_buf(),
+        None,
+    )
+    .expect("init");
+
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.expect("bind");
+    let addr = listener.local_addr().expect("addr");
+    let app = build_router(state);
+    let server = tokio::spawn(async move {
+        let _ = axum::serve(listener, app).await;
+    });
+
+    let (st, health) = http_req(addr, "GET", "/api/v1/health", None).await;
+    assert_eq!(st, 200);
+    assert!(!health["version"].as_str().unwrap_or("").is_empty());
+
+    let (_st, selftest) = http_req(addr, "POST", "/api/v1/self-test", Some(&json!({}))).await;
+    assert!(selftest["duration_ms"].as_u64().unwrap_or(0) >= 1);
+
+    let (st, bps) = http_req(addr, "GET", "/api/v1/bandplans", None).await;
+    assert_eq!(st, 200);
+    let regions = bps["regions"].as_array().expect("regions");
+    assert!(regions.iter().any(|v| v == "IARU_R1"));
+    assert!(regions.iter().any(|v| v == "US"));
+
+    let (st, adsb) = http_req(
+        addr,
+        "POST",
+        "/api/v1/library/recordings/klm_sample/decode-adsb",
+        Some(&json!({})),
+    )
+    .await;
+    assert_eq!(st, 200);
+    assert_eq!(adsb["count"], 1);
+    assert_eq!(adsb["events"][0]["source"], "decoded");
+    assert_eq!(adsb["events"][0]["callsign_or_id"], "KLM1023");
+
+    let readsb_payload = json!({
+        "aircraft": [{"hex": "a1b2c3", "flight": "UAL123", "lat": 37.62, "lon": -122.38, "alt_baro": 12000, "gs": 310}]
+    });
+    let (st, ing1) = http_req(addr, "POST", "/api/v1/decoders/ingest", Some(&readsb_payload)).await;
+    assert_eq!(st, 200);
+    assert_eq!(ing1["added"], 1);
+    assert_eq!(ing1["events"][0]["source"], "external_decoder");
+
+    let ais_payload = json!({"mmsi": "366999111", "shipname": "MV TEST", "lat": 37.8, "lon": -122.4, "speed": 11.2, "course": 90.0});
+    let (st, ing2) = http_req(addr, "POST", "/api/v1/decoders/ingest", Some(&ais_payload)).await;
+    assert_eq!(st, 200);
+    assert_eq!(ing2["events"][0]["protocol"], "AIS");
+
+    let direwolf_payload = json!({"payload": "W6ABC>APRS,WIDE1-1:>Fixed station telemetry"});
+    let (st, ing3) = http_req(addr, "POST", "/api/v1/decoders/ingest", Some(&direwolf_payload)).await;
+    assert_eq!(st, 200);
+    assert_eq!(ing3["events"][0]["protocol"], "APRS");
     server.abort();
 }

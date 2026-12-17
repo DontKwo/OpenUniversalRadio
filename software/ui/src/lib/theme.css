@@ -432,6 +432,10 @@ input[type='range'] {
   gap: 0.4rem;
 }
 
+.topbar-menu-toggle {
+  display: none;
+}
+
 .btn-primary {
   background-color: var(--accent-primary);
   color: var(--accent-contrast);
@@ -914,15 +918,23 @@ th {
   }
 
   .topbar {
-    padding: 0.3rem 0.5rem;
-    gap: 0.3rem;
+    padding: 0.2rem 0.45rem;
+    gap: 0.25rem;
+  }
+
+  .topbar-menu-toggle {
+    display: inline-flex;
+  }
+
+  .topbar-collapsed {
+    display: none;
   }
 
   .topbar button,
   .topbar select {
     min-height: 44px;
-    padding: 0.25rem 0.5rem;
-    font-size: 0.85rem;
+    padding: 0.2rem 0.45rem;
+    font-size: 0.8rem;
   }
 
   .mobile-outer {

@@ -11,7 +11,11 @@ use std::time::Duration;
 use tracing_subscriber::EnvFilter;
 
 #[derive(Debug, Parser)]
-#[command(name = "our-daemon", version, about = "Open Universal Radio Core Daemon")]
+#[command(
+    name = "our-daemon",
+    version = env!("OUR_APP_VERSION"),
+    about = "Open Universal Radio Core Daemon"
+)]
 struct CliArgs {
     #[arg(long, default_value = "127.0.0.1")]
     host: String,
@@ -35,6 +39,10 @@ struct CliArgs {
     self_test: bool,
     #[arg(long, default_value_t = false)]
     no_browser: bool,
+    #[arg(long)]
+    serve_rtl_tcp: Option<String>,
+    #[arg(long)]
+    decoder_udp: Option<String>,
     #[arg(long)]
     screenshot: Option<PathBuf>,
 }
@@ -85,6 +93,13 @@ async fn main() -> anyhow::Result<()> {
         recordings_dir,
         args.variant.clone(),
     )?;
+
+    if let Some(ref rtl_bind) = args.serve_rtl_tcp {
+        our_daemon::rtl_tcp_server::spawn_rtl_tcp_server(state.clone(), rtl_bind).await?;
+    }
+    if let Some(ref udp_bind) = args.decoder_udp {
+        our_daemon::decoders::spawn_udp_decoder_listener(state.clone(), udp_bind).await?;
+    }
 
     match args.hal.trim().to_ascii_lowercase().as_str() {
         "sim" | "our_sim" => {}

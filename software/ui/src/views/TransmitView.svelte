@@ -591,7 +591,11 @@
         {/if}
 
         <strong>Drive Ladder &amp; Attenuator Chain</strong>
-        {#if preflight.drive_ladder.length === 0}
+        {#if preflight.drive_ladder_notice}
+          <span class="badge badge-warn" data-testid="tx.drive_outside_range">
+            Outside amplifier range: {preflight.drive_ladder_notice}
+          </span>
+        {:else if preflight.drive_ladder.length === 0}
           <span class="muted-text">No external amplifier stages active (direct SDR exciter).</span>
         {:else}
           <div class="table-scroll">

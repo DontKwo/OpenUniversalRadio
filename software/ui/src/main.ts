@@ -1,4 +1,5 @@
 import './lib/theme.css';
+import { mount } from 'svelte';
 import App from './App.svelte';
 import { installGlobalErrorHandlers } from './lib/errors';
 
@@ -15,7 +16,7 @@ if (!targetEl) {
   throw new Error('Missing #app root mount element');
 }
 
-const app = new App({
+const app = mount(App, {
   target: targetEl,
 });
 

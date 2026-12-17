@@ -778,11 +778,13 @@ impl AmplifierLinkHal {
     }
 }
 
+#[cfg(feature = "soapysdr")]
 pub struct SoapyBridgeHal {
     profile: HardwareProfile,
     state: CommonRadioState,
 }
 
+#[cfg(feature = "soapysdr")]
 impl SoapyBridgeHal {
     pub fn from_profile(profile: HardwareProfile) -> Self {
         let center_hz = (profile.min_hz + profile.max_hz).min(100_100_000.0).max(profile.min_hz);
@@ -795,6 +797,7 @@ impl SoapyBridgeHal {
     }
 }
 
+#[cfg(feature = "soapysdr")]
 impl RadioHal for SoapyBridgeHal {
     fn info(&self) -> HalDeviceInfo {
         profile_hal_info(&self.profile, "soapy_bridge")
@@ -827,8 +830,14 @@ impl RadioHal for SoapyBridgeHal {
 
     delegate_common_radio_controls!();
 
+    fn read_iq(&mut self, _count: usize) -> Result<Vec<[f32; 2]>, HalError> {
+        Err(HalError::Io(
+            "SoapySDR runtime not linked; connect via SoapySDR driver session before reading IQ.".to_string(),
+        ))
+    }
+
     fn set_tx_active(&mut self, active: bool) -> Result<(), HalError> {
-        if !self.profile.can_tx.unwrap_or(false) {
+        if !self.capabilities().can_tx {
             reject_tx_for_rx_only(active)?;
         }
         self.state.tx_active = active;

@@ -539,6 +539,9 @@ def test_desktop_all_tiles_live_waterfall_and_themes(
         lookup_tune_btns.first.click()
         _record_interaction("lookup.tune_item", "mouse", "enabled")
     _real_fill(page, "lookup.search_input", "")
+    _real_fill(page, "lookup.decoder_input", '{"source":"W6E2E","comment":"E2E APRS test"}')
+    _real_click(page, "lookup.decoder_ingest")
+    page.wait_for_timeout(150)
     _real_click(page, "nav.maps")
     page.wait_for_timeout(250)
     assert page.locator('[data-testid="maps.target_list"]').is_visible()
@@ -592,6 +595,8 @@ def test_desktop_all_tiles_live_waterfall_and_themes(
     _click_first(page, "library.download_iq")
     replay_btns = page.locator('[data-testid="library.replay_rec"]')
     assert replay_btns.count() >= 1, "Saved rewind recording missing from Library"
+    _click_first(page, "library.decode_adsb")
+    page.wait_for_timeout(150)
     replay_btns.first.click()
     _record_interaction("library.replay_rec", "mouse", "enabled")
     page.wait_for_timeout(250)
@@ -619,8 +624,10 @@ def test_desktop_all_tiles_live_waterfall_and_themes(
 
     # Verify Settings form Save / YAML / Revert roundtrip persists station ID cleanly.
     _real_select(page, "settings.policy_select", "open")
+    _real_fill(page, "settings.region_input", "IARU_R1")
     _real_fill(page, "settings.region_input", "US")
     _real_fill(page, "settings.station_id_input", "N0CALL")
+    _real_select(page, "settings.licence_class", "general")
     _real_click(page, "settings.save_config")
     page.wait_for_timeout(250)
     assert page.locator('[data-testid="settings.station_id_input"]').input_value() == "N0CALL"
@@ -885,6 +892,8 @@ def test_portable_bezel_800x480_and_mobile_360px_skins(
     assert strip_box is not None and strip_box["height"] < 90.0, f"Mobile strip too tall: {strip_box}"
     _real_click(page_mob, "safety.details_toggle")
     _real_click(page_mob, "safety.details_toggle")
+    _real_click(page_mob, "topbar.menu_toggle")
+    _real_click(page_mob, "topbar.menu_toggle")
     _real_click(page_mob, "mobile.nav_more")
     assert page_mob.locator('[data-testid="mobile.more_sheet"]').is_visible()
     _real_click(page_mob, "mobile.more_close")
