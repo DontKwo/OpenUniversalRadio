@@ -759,16 +759,26 @@ pub async fn get_bandplans(State(state): State<DaemonState>) -> Json<Value> {
     }))
 }
 
+const MAX_DECODER_INGEST_BYTES: usize = 1_048_576;
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct DecoderIngestEnvelope {
+    payload: String,
+}
+
 pub async fn post_decoder_ingest(
     State(state): State<DaemonState>,
     body: String,
 ) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
-    let payload_text = if let Ok(v) = serde_json::from_str::<Value>(&body) {
-        if let Some(inner) = v.get("payload").and_then(|p| p.as_str()) {
-            inner.to_string()
-        } else {
-            body
-        }
+    if body.len() > MAX_DECODER_INGEST_BYTES {
+        return Err((
+            StatusCode::PAYLOAD_TOO_LARGE,
+            Json(json!({ "ok": false, "error": "decoder payload exceeds 1 MiB limit" })),
+        ));
+    }
+    let payload_text = if let Ok(envelope) = serde_json::from_str::<DecoderIngestEnvelope>(&body) {
+        envelope.payload
     } else {
         body
     };
