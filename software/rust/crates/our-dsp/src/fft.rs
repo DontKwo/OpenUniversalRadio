@@ -100,27 +100,42 @@ pub fn compute_psd_dbfs(iq: &[[f32; 2]], fft_size: usize) -> Result<Vec<f32>, Ds
     if fft_size == 0 || !fft_size.is_power_of_two() {
         return Err(DspError::InvalidFftSize(fft_size));
     }
-    let win = hann_window(fft_size);
-    let coherent_gain: f32 = win.iter().sum::<f32>().max(1e-9);
-    let mut buf = vec![Complex32::default(); fft_size];
-
-    let copy_len = iq.len().min(fft_size);
-    let offset = iq.len().saturating_sub(fft_size);
-    for i in 0..copy_len {
-        let w = win[i];
-        buf[i] = Complex32::new(iq[offset + i][0] * w, iq[offset + i][1] * w);
+    thread_local! {
+        static CACHE: std::cell::RefCell<(usize, Vec<f32>, f32, Vec<Complex32>)> =
+            const { std::cell::RefCell::new((0, Vec::new(), 1.0, Vec::new())) };
     }
+    CACHE.with(|cell| {
+        let mut cache = cell.borrow_mut();
+        if cache.0 != fft_size {
+            let win = hann_window(fft_size);
+            let gain = win.iter().sum::<f32>().max(1e-9);
+            cache.0 = fft_size;
+            cache.1 = win;
+            cache.2 = gain;
+            cache.3.resize(fft_size, Complex32::default());
+        }
+        let (_, ref win, coherent_gain, ref mut buf) = *cache;
+        buf.fill(Complex32::default());
 
-    fft_radix2(&mut buf, false)?;
+        let copy_len = iq.len().min(fft_size);
+        let offset = iq.len().saturating_sub(fft_size);
+        for i in 0..copy_len {
+            let w = win[i];
+            buf[i] = Complex32::new(iq[offset + i][0] * w, iq[offset + i][1] * w);
+        }
 
-    // FFT shift: [-Fs/2 .. 0 .. +Fs/2)
-    let half = fft_size / 2;
-    let mut psd = Vec::with_capacity(fft_size);
-    for idx in 0..fft_size {
-        let src_idx = (idx + half) % fft_size;
-        let mag = buf[src_idx].norm() / coherent_gain;
-        let db = 20.0 * (mag.max(1e-7)).log10();
-        psd.push(db.clamp(-140.0, 6.0));
-    }
-    Ok(psd)
+        fft_radix2(buf, false)?;
+
+        // FFT shift: [-Fs/2 .. 0 .. +Fs/2), avoiding per-bin sqrt via 10*log10(norm_sq).
+        let half = fft_size / 2;
+        let scale_db = 20.0 * coherent_gain.log10();
+        let mut psd = Vec::with_capacity(fft_size);
+        for idx in 0..fft_size {
+            let src_idx = if idx < half { idx + half } else { idx - half };
+            let p_sq = buf[src_idx].norm_sq().max(1e-14);
+            let db = 10.0 * p_sq.log10() - scale_db;
+            psd.push(db.clamp(-140.0, 6.0));
+        }
+        Ok(psd)
+    })
 }
