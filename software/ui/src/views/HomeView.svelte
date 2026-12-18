@@ -131,7 +131,7 @@
 </script>
 
 <section class="stack" aria-label="Open Universal Radio Home Dashboard">
-  <div class="card row-wrap" style="justify-content: space-between;">
+  <div class="panel row-wrap" style="justify-content: space-between;">
     <div class="stack" style="gap: 0.2rem;">
       <h1 style="margin: 0; font-size: 1.35rem;">Open Universal Radio</h1>
       <span class="muted-text">
@@ -153,7 +153,7 @@
     </button>
   </div>
 
-  <div class="card stack" data-testid="home.hear_now_card">
+  <div class="panel stack" data-testid="home.hear_now_card">
     <div class="row-wrap" style="justify-content: space-between;">
       <strong>What can I hear right now?</strong>
       <button
@@ -172,9 +172,9 @@
         Connect to our-daemon or launch a task in Listen to score active signals against your antenna.
       </p>
     {:else}
-      <div class="grid-cards">
+      <div class="grid-panels">
         {#each recommendedNow as task (task.id)}
-          <div class="card-elevated stack">
+          <div class="panel-elevated stack">
             <div class="row-wrap" style="justify-content: space-between;">
               <strong>{task.title}</strong>
               <span class="badge badge-rx">{task.status_chip ?? 'Good antenna, strong signal'}</span>
@@ -198,7 +198,7 @@
     {/if}
   </div>
 
-  <div class="card stack" data-testid="home.build_radio_card">
+  <div class="panel stack" data-testid="home.build_radio_card">
     <div class="row-wrap" style="justify-content: space-between;">
       <div class="stack" style="gap: 0.15rem;">
         <strong>Hardware Tiers &amp; Zero-Dead-End Guarantee</strong>
@@ -233,11 +233,11 @@
     </div>
   </div>
 
-  <div class="grid-cards" data-testid="home.tiles_grid">
+  <div class="grid-panels" data-testid="home.tiles_grid">
     {#each visibleTiles as tile (tile.id)}
       <button
         type="button"
-        class="card stack"
+        class="panel stack"
         style="align-items: flex-start; text-align: left; justify-content: space-between;"
         data-testid="home.tile_btn"
         data-item={tile.id}

@@ -77,7 +77,7 @@
 </script>
 
 <section class="stack" aria-label="Listen Tasks and Audio Monitor">
-  <div class="card row-wrap" style="justify-content: space-between;">
+  <div class="panel row-wrap" style="justify-content: space-between;">
     <div class="stack" style="gap: 0.25rem; flex: 1;">
       <h2 style="margin: 0;">Listen &amp; Live Audio Monitor</h2>
       <span class="muted-text">
@@ -171,13 +171,13 @@
   </div>
 
   {#if filteredTasks.length === 0}
-    <div class="card" data-testid="listen.empty">
+    <div class="panel" data-testid="listen.empty">
       <p>No tasks available yet. Verify our-daemon is connected and click Refresh Recommendations.</p>
     </div>
   {:else}
-    <div class="grid-cards" data-testid="listen.task_grid">
+    <div class="grid-panels" data-testid="listen.task_grid">
       {#each filteredTasks as task (task.id)}
-        <article class="card stack" style="justify-content: space-between;">
+        <article class="panel stack" style="justify-content: space-between;">
           <div class="stack" style="gap: 0.45rem;">
             <div class="row-wrap" style="justify-content: space-between;">
               <strong>{task.title}</strong>

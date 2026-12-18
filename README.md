@@ -4,7 +4,7 @@
 
 # Open Universal Radio
 
-[![Release](https://img.shields.io/github/v/release/DontKwo/OpenUniversalRadio?style=flat-square)](https://github.com/DontKwo/OpenUniversalRadio/releases/latest) [![CI](https://img.shields.io/github/actions/workflow/status/DontKwo/OpenUniversalRadio/ci.yml?branch=main&style=flat-square)](https://github.com/DontKwo/OpenUniversalRadio/actions/workflows/ci.yml) [![License](https://img.shields.io/github/license/DontKwo/OpenUniversalRadio?style=flat-square)](LICENSE) ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-informational?style=flat-square) [![Downloads](https://img.shields.io/github/downloads/DontKwo/OpenUniversalRadio/total?style=flat-square)](https://github.com/DontKwo/OpenUniversalRadio/releases)
+[![Release](https://img.shields.io/github/v/release/DontKwo/OpenUniversalRadio?style=flat-square)](https://github.com/DontKwo/OpenUniversalRadio/releases/latest) [![CI](https://img.shields.io/github/actions/workflow/status/DontKwo/OpenUniversalRadio/ci.yml?branch=main&style=flat-square)](https://github.com/DontKwo/OpenUniversalRadio/actions/workflows/ci.yml) [![License](https://img.shields.io/github/license/DontKwo/OpenUniversalRadio?style=flat-square)](LICENSE) ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android%20%7C%20Web-informational?style=flat-square) [![Downloads](https://img.shields.io/github/downloads/DontKwo/OpenUniversalRadio/total?style=flat-square)](https://github.com/DontKwo/OpenUniversalRadio/releases)
 
 **Practice software-defined radio on your own computer, with no radio hardware.**
 
@@ -16,9 +16,11 @@ Open Universal Radio runs a simulated radio world on your machine. Tune stations
 
 | Platform | Download | How to Install |
 | :--- | :--- | :--- |
+| **Live Web App** | [Launch Online (No Install)](https://dontkwo.github.io/OpenUniversalRadio/) | Simulated SDR & preflight in browser |
 | **Windows** | [OpenUniversalRadio-Windows.exe](https://github.com/DontKwo/OpenUniversalRadio/releases/latest/download/OpenUniversalRadio-Windows.exe) | [Windows Install Steps](docs/INSTALLATION.md#windows) |
 | **macOS** | [OpenUniversalRadio-macOS.tar.gz](https://github.com/DontKwo/OpenUniversalRadio/releases/latest/download/OpenUniversalRadio-macOS.tar.gz) | [macOS Install Steps](docs/INSTALLATION.md#macos) |
 | **Linux** | [OpenUniversalRadio-Linux.tar.gz](https://github.com/DontKwo/OpenUniversalRadio/releases/latest/download/OpenUniversalRadio-Linux.tar.gz) | [Linux Install Steps](docs/INSTALLATION.md#linux) |
+| **Android** | [OpenUniversalRadio-Android.apk](https://github.com/DontKwo/OpenUniversalRadio/releases/latest/download/OpenUniversalRadio-Android.apk) | [Android APK Guide](docs/APK_INSTALLATION.md) |
 
 Browse release notes on [All Releases](https://github.com/DontKwo/OpenUniversalRadio/releases/latest).
 
@@ -79,6 +81,7 @@ For real reception today, use SDR++, GQRX or SDRangel. They support far more har
 ### User Documentation
 - [User Guide](docs/USER_GUIDE.md)
 - [Desktop Installation Guide](docs/INSTALLATION.md)
+- [Android APK Guide](docs/APK_INSTALLATION.md)
 - [Hardware Setup and Drivers](docs/HARDWARE_SETUP_AND_DRIVERS.md)
 - [Customization Guide](docs/CUSTOMIZATION_GUIDE.md)
 - [Regulatory and Safety Guide](docs/REGULATORY_AND_SAFETY_GUIDE.md)

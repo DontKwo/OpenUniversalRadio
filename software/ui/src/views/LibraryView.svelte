@@ -139,7 +139,7 @@
 </script>
 
 <section class="stack" aria-label="SigMF IQ Library">
-  <div class="card row-wrap" style="justify-content: space-between;">
+  <div class="panel row-wrap" style="justify-content: space-between;">
     <div class="row-wrap">
       <div class="field-group">
         <label class="field-label" for="library.rewind_notes">Rewind Capture Label</label>
@@ -179,7 +179,7 @@
   </div>
 
   <div class="grid-two">
-    <div class="card stack">
+    <div class="panel stack">
       <strong>Recorded SigMF &amp; IQ Captures</strong>
       {#if $recordingsList.length === 0}
         <p class="muted-text" data-testid="library.empty">
@@ -305,12 +305,12 @@
       {/if}
     </div>
 
-    <div class="card stack" data-testid="library.inspector">
+    <div class="panel stack" data-testid="library.inspector">
       <strong>SigMF Metadata Viewer</strong>
       {#if !selectedRecording}
         <p class="muted-text">Select a recording row to inspect sample rate, frequency, and SigMF fields.</p>
       {:else}
-        <div class="card-elevated stack">
+        <div class="panel-elevated stack">
           <div><strong>File:</strong> <span class="mono">{selectedRecording.filename}</span></div>
           <div><strong>Format:</strong> <span class="mono">{selectedRecording.format}</span></div>
           <div><strong>Center:</strong> <span class="mono">{formatFrequencyHz(selectedRecording.center_hz)}</span></div>

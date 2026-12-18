@@ -27,8 +27,8 @@
 </script>
 
 {#if $showControlsModal}
-  <div class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Universal Input, Controllers, and Companion Tablets">
-    <div class="modal-panel stack" data-testid="controls.modal">
+  <div class="modal-backdrop ui-focus-scrim" role="dialog" aria-modal="true" aria-label="Universal Input, Controllers, and Companion Tablets">
+    <div class="modal-panel ui-mask-reveal stack" data-testid="controls.modal">
       <div class="row-wrap" style="justify-content: space-between;">
         <h2 style="margin: 0;">Controls, Gamepads &amp; Companion Devices</h2>
         <button
@@ -42,7 +42,7 @@
         </button>
       </div>
 
-      <div class="card-elevated row-wrap" style="justify-content: space-between;" data-testid="controls.live_status">
+      <div class="panel-elevated row-wrap" style="justify-content: space-between;" data-testid="controls.live_status">
         <div class="stack gap-xs">
           <strong>Live Input Status</strong>
           <span class="muted-text">
@@ -67,7 +67,7 @@
         </button>
       </div>
 
-      <div class="card stack" data-testid="controls.companion_panel">
+      <div class="panel stack" data-testid="controls.companion_panel">
         <strong>Use Old Android Tablet, iPad, iPhone, or Second Screen</strong>
         <span class="muted-text">
           Launch <code>our-daemon --host 0.0.0.0 --no-browser</code> on the radio host, connect your tablet/phone on Wi-Fi or USB-C tethering, and open the companion URL below in Chrome or Safari ("Add to Home Screen" installs fullscreen PWA mode):

@@ -176,7 +176,7 @@
 </script>
 
 <section class="stack" aria-label="Explore Spectrum and Waterfall">
-  <div class="card row-wrap" style="justify-content: space-between;">
+  <div class="panel row-wrap" style="justify-content: space-between;">
     <form class="row-wrap" on:submit|preventDefault={applyTuningForm}>
       <div class="field-group">
         <label class="field-label" for="explore.freq_input">Frequency (MHz)</label>
@@ -238,7 +238,7 @@
 
       <button
         type="submit"
-        class="btn-primary"
+        class="btn-primary ui-pulse-confirm"
         data-testid="explore.tune_btn"
         aria-label="Tune radio to entered frequency"
         title={TOOLTIPS.exploreTuneBtn}
@@ -360,7 +360,7 @@
     </div>
   </div>
 
-  <div class="card row-wrap" style="justify-content: space-between;">
+  <div class="panel row-wrap" style="justify-content: space-between;">
     <div class="stack smeter-panel">
       <div class="row-wrap" style="justify-content: space-between;">
         <strong>S-Meter &amp; Demodulated Audio</strong>
@@ -425,11 +425,11 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="panel">
     <SpectrumWaterfall />
   </div>
 
-  <div class="card stack">
+  <div class="panel stack">
     <div class="row-wrap" style="justify-content: space-between;">
       <strong>Quick Band Presets &amp; Memory Channels</strong>
       <div class="row-wrap">
@@ -473,7 +473,7 @@
     {#if $bookmarks.length > 0}
       <div class="row-wrap" data-testid="explore.bookmarks_list">
         {#each $bookmarks as bm (bm.id)}
-          <div class="row-wrap card-elevated" style="padding: 0.35rem 0.55rem;">
+          <div class="row-wrap panel-elevated" style="padding: 0.35rem 0.55rem;">
             <button
               type="button"
               data-testid="explore.bm_tune"
@@ -528,7 +528,7 @@
     {/if}
   </div>
 
-  <div class="card stack">
+  <div class="panel stack">
     <div class="row-wrap" style="justify-content: space-between;">
       <strong>Detected Signal Peaks</strong>
       <button

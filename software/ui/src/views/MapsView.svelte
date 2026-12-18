@@ -105,7 +105,7 @@
 </script>
 
 <section class="stack" aria-label="Offline RF Radar and Coverage Map">
-  <div class="card row-wrap" style="justify-content: space-between;">
+  <div class="panel row-wrap" style="justify-content: space-between;">
     <div class="row-wrap">
       <div class="field-group">
         <label class="field-label" for="maps.range_select">Range Radius (km)</label>
@@ -192,7 +192,7 @@
   </div>
 
   <div class="grid-two">
-    <div class="card" style="display: flex; justify-content: center;">
+    <div class="panel" style="display: flex; justify-content: center;">
       <svg
         width="100%"
         viewBox={`0 0 ${mapSize} ${mapSize}`}
@@ -241,7 +241,7 @@
       </svg>
     </div>
 
-    <div class="card stack">
+    <div class="panel stack">
       <strong>Plotted Targets ({plottedTargets.length})</strong>
       {#if plottedTargets.length === 0}
         <p class="muted-text" data-testid="maps.empty">
@@ -250,7 +250,7 @@
       {:else}
         <div class="stack" data-testid="maps.target_list">
           {#each plottedTargets as target (target.id)}
-            <div class="card-elevated row-wrap" style="justify-content: space-between;">
+            <div class="panel-elevated row-wrap" style="justify-content: space-between;">
               <div>
                 <strong class="mono">{target.label}</strong>
                 <span class="muted-text">({target.kind.toUpperCase()}) {target.distanceKm.toFixed(1)} km</span>

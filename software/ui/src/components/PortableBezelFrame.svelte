@@ -214,7 +214,7 @@
         {$daemonStatus.tx_active ? 'UNKEY PTT' : 'KEY PTT'}
       </button>
 
-      <div class="card-elevated stack" data-testid="bezel.sma_ports">
+      <div class="panel-elevated stack" data-testid="bezel.sma_ports">
         <strong>RF Ports</strong>
         <span>RX SMA: {telemetry.active_antenna}</span>
         <span>TX Route: {telemetry.dummy_load_engaged ? '50 Ohm Dummy Load' : 'Antenna Relay'}</span>

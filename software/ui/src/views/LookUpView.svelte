@@ -64,7 +64,7 @@
 </script>
 
 <section class="stack" aria-label="Look Up Decoded Telemetry">
-  <div class="card row-wrap" style="justify-content: space-between;">
+  <div class="panel row-wrap" style="justify-content: space-between;">
     <div class="row-wrap" role="tablist" aria-label="Telemetry Category Tabs">
       {#each CATEGORY_TABS as tab (tab.id)}
         <button
@@ -97,7 +97,7 @@
     </div>
   </div>
 
-  <div class="card row-wrap">
+  <div class="panel row-wrap">
     <div class="field-group" style="flex: 1;">
       <label class="field-label" for="lookup.decoder_input">External Decoder Stream (readsb JSON / AIS-catcher JSON / direwolf APRS)</label>
       <input
@@ -123,7 +123,7 @@
     </button>
   </div>
 
-  <div class="card">
+  <div class="panel">
     {#if $connectionState === 'connecting' && $decodedEvents.length === 0}
       <p data-testid="lookup.loading">Listening for decoded ADS-B, AIS, Weather Sat, and APRS frames...</p>
     {:else if filteredEvents.length === 0}

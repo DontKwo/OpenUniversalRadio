@@ -189,11 +189,11 @@
 </script>
 
 <section class="stack" aria-label="Transmit Safety Console">
-  <div class="card row-wrap" style="justify-content: space-between;">
+  <div class="panel row-wrap" style="justify-content: space-between;">
     <div class="stack" style="gap: 0.2rem;">
       <h2 style="margin: 0;">Transmit Safety Console</h2>
       <span class="muted-text">
-        Simulation only: this version never keys real hardware. Every request is checked by TransmitService, the Hard Floor list and the simulated Safety Controller.
+        Simulation only: this version never keys physical hardware. Every request is checked by TransmitService, the Hard Floor list and the simulated Safety Controller.
       </span>
     </div>
     <div class="row-wrap">
@@ -264,7 +264,7 @@
   </div>
 
   <div class="grid-two">
-    <div class="card stack">
+    <div class="panel stack">
       <strong>Emission Parameters &amp; Safeguards</strong>
       <div class="row-wrap">
         <div class="field-group">
@@ -406,7 +406,7 @@
       </div>
 
       {#if !lpfEngaged}
-        <div class="card-elevated" role="alert" data-testid="tx.lpf_warning">
+        <div class="panel-elevated" role="alert" data-testid="tx.lpf_warning">
           <strong>LPF Warning:</strong> Transmitting without a matching band low-pass filter emits harmonics above legal and hardware masks.
         </div>
       {/if}
@@ -545,7 +545,7 @@
       </div>
     </div>
 
-    <div class="card stack" data-testid="tx.compliance_panel">
+    <div class="panel stack" data-testid="tx.compliance_panel">
       <strong>Hard Floor &amp; Safety Controller Compliance</strong>
       {#if preflight}
         <div class="row-wrap">
@@ -575,7 +575,7 @@
         </div>
 
         <p>{preflight.band_advisory}</p>
-        <div class="card-elevated row-wrap" style="justify-content: space-between;">
+        <div class="panel-elevated row-wrap" style="justify-content: space-between;">
           <span>OET-65 Safe Distance:</span>
           <strong class="mono" data-testid="tx.exposure_gauge">
             {preflight.rf_exposure_safe_m.toFixed(2)} meters
@@ -631,7 +631,7 @@
         <p class="muted-text">Evaluating preflight compliance against TransmitService...</p>
       {/if}
 
-      <div class="card-elevated stack">
+      <div class="panel-elevated stack">
         <strong>Safety Controller Interlocks</strong>
         <div class="row-wrap">
           <span class={safety.interlock_closed ? 'badge badge-rx' : 'badge badge-fault'}>
@@ -650,7 +650,7 @@
     </div>
   </div>
 
-  <div class="card stack">
+  <div class="panel stack">
     <strong>Live Transmit Audit Log</strong>
     {#if $transmitLog.length === 0}
       <p class="muted-text" data-testid="tx.log_empty">No transmit attempts logged in this session yet.</p>
