@@ -294,7 +294,7 @@
 </script>
 
 <section class="stack" aria-label="Settings, Radio Source, Themes, Firmware, and Template Workbench">
-  <div class="card stack" data-testid="settings.hal_card">
+  <div class="panel stack" data-testid="settings.hal_card">
     <div class="row-wrap" style="justify-content: space-between;">
       <strong>Hardware Radio Source (HAL)</strong>
       <span class="badge badge-neutral mono" data-testid="settings.hal_status">
@@ -376,9 +376,9 @@
     </div>
   </div>
 
-  <div class="card stack">
+  <div class="panel stack">
     <strong>Interface Pack Theme Switcher (WCAG AA/AAA)</strong>
-    <div class="grid-cards" data-testid="settings.theme_grid">
+    <div class="grid-panels" data-testid="settings.theme_grid">
       {#each THEME_LIST as pack (pack.id)}
         <button
           type="button"
@@ -399,7 +399,7 @@
   </div>
 
   <div class="grid-two">
-    <div class="card stack">
+    <div class="panel stack">
       <strong>Single-Config Policy &amp; YAML Editor</strong>
       <div class="row-wrap">
         <div class="field-group">
@@ -544,7 +544,7 @@
       {/if}
     </div>
 
-    <div class="card stack">
+    <div class="panel stack">
       <div class="row-wrap" style="justify-content: space-between;">
         <strong>Firmware Manager &amp; A/B Reflasher</strong>
         <span class="badge badge-neutral mono" data-testid="settings.fw_slot">
@@ -559,7 +559,7 @@
       {:else}
         <div class="stack" data-testid="settings.fw_list">
           {#each $firmwareCatalog as fw (`${fw.variant}_${fw.target_arch}`)}
-            <div class="card-elevated row-wrap" style="justify-content: space-between;">
+            <div class="panel-elevated row-wrap" style="justify-content: space-between;">
               <div class="stack" style="gap: 0.15rem;">
                 <strong>{fw.variant} ({fw.target_arch}) v{fw.version}</strong>
                 <span class="mono muted-text">
@@ -585,7 +585,7 @@
       {/if}
 
       {#if fwDryRunResult}
-        <div class="card-elevated stack" data-testid="settings.fw_dryrun_result">
+        <div class="panel-elevated stack" data-testid="settings.fw_dryrun_result">
           <div class="row-wrap">
             <span class={fwDryRunResult.verified ? 'badge badge-rx' : 'badge badge-fault'}>
               {fwDryRunResult.verified ? 'SHA-256 VERIFIED' : 'VERIFICATION FAILED'}
@@ -602,7 +602,7 @@
   </div>
 
   <div class="grid-two">
-    <div class="card stack">
+    <div class="panel stack">
       <strong>Template Workbench (Prompt-to-Artifact with Permissions Diff)</strong>
       <div class="row-wrap">
         <div class="field-group" style="flex: 1;">
@@ -647,7 +647,7 @@
       </button>
 
       {#if wbResult}
-        <div class="card-elevated stack" data-testid="settings.wb_result">
+        <div class="panel-elevated stack" data-testid="settings.wb_result">
           <div class="row-wrap" style="justify-content: space-between;">
             <strong>{wbResult.artifact_name} ({wbResult.artifact_kind})</strong>
             <span class={wbResult.sim_verified ? 'badge badge-rx' : 'badge badge-warn'}>
@@ -669,7 +669,7 @@
             {/each}
           </div>
 
-          <pre class="card mono" style="overflow-x: auto; margin: 0; font-size: 0.85rem;">{wbResult.code_preview}</pre>
+          <pre class="panel mono" style="overflow-x: auto; margin: 0; font-size: 0.85rem;">{wbResult.code_preview}</pre>
 
           <div class="row-wrap">
             <button
@@ -700,7 +700,7 @@
       {/if}
     </div>
 
-    <div class="card stack">
+    <div class="panel stack">
       <strong>Installed Interface Packs &amp; Permissions</strong>
       {#if $interfacePacks.length === 0}
         <p class="muted-text" data-testid="settings.packs_empty">
@@ -709,7 +709,7 @@
       {:else}
         <div class="stack" data-testid="settings.packs_list">
           {#each $interfacePacks as pack (pack.id)}
-            <div class="card-elevated stack">
+            <div class="panel-elevated stack">
               <div class="row-wrap" style="justify-content: space-between;">
                 <div>
                   <strong>{pack.name} v{pack.version}</strong>

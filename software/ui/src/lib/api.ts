@@ -1,5 +1,6 @@
 import { ApiClientError, toFriendlyError } from './errors';
 import * as normalizers from './normalizers';
+import { handleStaticApi, isStaticClientOrigin } from './offlineSim';
 import { UI_STRINGS } from './strings';
 import type {
   ConfigResponse,
@@ -97,6 +98,9 @@ export class RadioApiClient {
     path: string,
     payload?: unknown,
   ): Promise<TResponse> {
+    if (isStaticClientOrigin()) {
+      return handleStaticApi(method, path, payload) as TResponse;
+    }
     const controller = new AbortController();
     const timerHandle = setTimeout(() => controller.abort(), this.timeoutMs);
     const url = `${this.baseUrl}${path}`;

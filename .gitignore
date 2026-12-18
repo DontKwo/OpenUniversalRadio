@@ -19,3 +19,9 @@ artifacts/
 firmware/**/build/
 data/recordings/*.sigmf-data
 data/recordings/*.sigmf-meta
+dist-pages/
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/
+android/app/release-keystore.jks

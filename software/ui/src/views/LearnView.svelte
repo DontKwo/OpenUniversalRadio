@@ -36,7 +36,7 @@
 </script>
 
 <section class="stack" aria-label="Guided RF Learning and Quiz">
-  <div class="card row-wrap" style="justify-content: space-between;">
+  <div class="panel row-wrap" style="justify-content: space-between;">
     <div class="stack" style="gap: 0.2rem;">
       <h2 style="margin: 0;">Learn RF &amp; Safe Operations</h2>
       <span class="muted-text">
@@ -63,7 +63,7 @@
 
   <div class="stack" data-testid="learn.lessons_list">
     {#each RF_LESSONS as lesson (lesson.id)}
-      <article class="card stack">
+      <article class="panel stack">
         <div class="row-wrap" style="justify-content: space-between;">
           <div class="row-wrap">
             <strong>{lesson.title}</strong>
@@ -87,7 +87,7 @@
 
         <span>{lesson.summary}</span>
 
-        <div class="card-elevated stack">
+        <div class="panel-elevated stack">
           <strong>Check Question: {lesson.question}</strong>
           <div class="stack">
             {#each lesson.choices as choiceText, choiceIdx (`${lesson.id}_c_${choiceIdx}`)}

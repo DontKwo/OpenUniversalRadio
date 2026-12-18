@@ -51,7 +51,7 @@
 </script>
 
 <section class="stack" aria-label="Spectrum Occupancy Watch Rules and Alerts">
-  <div class="card stack">
+  <div class="panel stack">
     <strong>Add Frequency Occupancy Watch Rule</strong>
     <form class="row-wrap" on:submit|preventDefault={addWatchRule}>
       <div class="field-group">
@@ -113,7 +113,7 @@
 
       <button
         type="submit"
-        class="btn-primary"
+        class="btn-primary ui-pulse-confirm"
         data-testid="alerts.add_rule_btn"
         aria-label="Create frequency occupancy watch rule"
         title={TOOLTIPS.alertsAddRule}
@@ -124,14 +124,14 @@
   </div>
 
   <div class="grid-two">
-    <div class="card stack">
+    <div class="panel stack">
       <strong>Active Watch Rules (Monitored Span: {formatFrequencyHz($daemonStatus.center_hz)})</strong>
       {#if $alertRules.length === 0}
         <p class="muted-text" data-testid="alerts.rules_empty">No occupancy rules configured.</p>
       {:else}
         <div class="stack" data-testid="alerts.rules_list">
           {#each $alertRules as rule (rule.id)}
-            <div class="card-elevated row-wrap" style="justify-content: space-between;">
+            <div class="panel-elevated row-wrap" style="justify-content: space-between;">
               <div class="stack" style="gap: 0.15rem;">
                 <strong>{rule.label}</strong>
                 <span class="mono muted-text">
@@ -203,7 +203,7 @@
       {/if}
     </div>
 
-    <div class="card stack">
+    <div class="panel stack">
       <div class="row-wrap" style="justify-content: space-between;">
         <strong>Trigger Event History</strong>
         {#if !confirmClearLogPending}

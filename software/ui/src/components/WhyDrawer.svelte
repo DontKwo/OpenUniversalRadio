@@ -43,11 +43,11 @@
 
 {#if $showWhyDrawer}
   <div
-    class="drawer-backdrop"
+    class="drawer-backdrop ui-focus-scrim"
     role="presentation"
   >
     <div
-      class="drawer-panel stack"
+      class="drawer-panel ui-mask-reveal stack"
       role="dialog"
       aria-modal="true"
       aria-labelledby="why.title"
@@ -94,7 +94,7 @@
       </div>
 
       {#if $whyDrawerTab === 'glossary'}
-        <div class="card-elevated stack" data-testid="why.context">
+        <div class="panel-elevated stack" data-testid="why.context">
           <strong>About {currentMeta.label} Screen</strong>
           <span>{currentMeta.why}</span>
         </div>
@@ -117,7 +117,7 @@
         {:else}
           <div class="stack" data-testid="why.entries">
             {#each filteredEntries as item (item.id)}
-              <article class="card-elevated stack">
+              <article class="panel-elevated stack">
                 <strong>{item.term}</strong>
                 <span>{item.summary}</span>
                 <span class="muted-text">Safety Note: {item.safetyNote}</span>
@@ -126,7 +126,7 @@
           </div>
         {/if}
       {:else}
-        <div class="card-elevated stack" data-testid="why.tiers_overview">
+        <div class="panel-elevated stack" data-testid="why.tiers_overview">
           <strong>Zero-Dead-End Hardware Guarantee</strong>
           <span>
             Every tier in Open Universal Radio uses standard 50-ohm SMA/N ports, Anderson Powerpole DC distribution,
@@ -152,7 +152,7 @@
         {:else}
           <div class="stack" data-testid="why.tiers_list">
             {#each filteredTiers as tier (tier.id)}
-              <article class="card-elevated stack" data-testid="why.tier_card" data-item={tier.id}>
+              <article class="panel-elevated stack" data-testid="why.tier_card" data-item={tier.id}>
                 <div class="row-wrap" style="justify-content: space-between;">
                   <strong>{tier.name}</strong>
                   <div class="row-wrap" style="gap: 0.35rem;">

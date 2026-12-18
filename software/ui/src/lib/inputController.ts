@@ -140,7 +140,7 @@ function getFocusableScopeRoot(): ParentNode {
   if (typeof document === 'undefined') {
     throw new Error('DOM unavailable');
   }
-  const dialogs = Array.from(document.querySelectorAll('[role="dialog"]'));
+  const dialogs = Array.from(document.querySelectorAll('[role="dialog"], .ui-focus-scrim [role="dialog"]'));
   if (dialogs.length > 0) {
     return dialogs[dialogs.length - 1];
   }

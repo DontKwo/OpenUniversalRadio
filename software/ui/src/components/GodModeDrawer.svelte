@@ -94,11 +94,11 @@
 
 {#if $showGodModeDrawer}
   <div
-    class="drawer-backdrop"
+    class="drawer-backdrop ui-focus-scrim"
     role="presentation"
   >
     <div
-      class="drawer-panel stack"
+      class="drawer-panel ui-mask-reveal stack"
       role="dialog"
       aria-modal="true"
       aria-labelledby="godmode.title"
@@ -173,7 +173,7 @@
         {$daemonStatus.telemetry.dummy_load_engaged ? 'Dummy Load Relay: ENGAGED' : 'Dummy Load Relay: BYPASSED (Antenna)'}
       </button>
 
-      <div class="card-elevated stack">
+      <div class="panel-elevated stack">
         <strong>Inject Virtual Hardware Faults</strong>
         <button
           type="button"

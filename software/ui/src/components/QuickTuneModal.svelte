@@ -139,8 +139,8 @@
 </script>
 
 {#if $showQuickPalette}
-  <div class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Quick Tune and Command Palette">
-    <div class="modal-panel stack" data-testid="palette.modal">
+  <div class="modal-backdrop ui-focus-scrim" role="dialog" aria-modal="true" aria-label="Quick Tune and Command Palette">
+    <div class="modal-panel ui-mask-reveal stack" data-testid="palette.modal">
       <div class="row-wrap" style="justify-content: space-between;">
         <h2 style="margin: 0;">Quick Tune &amp; Command Palette</h2>
         <div class="row-wrap">
@@ -192,7 +192,7 @@
         />
         <button
           type="submit"
-          class="btn-primary"
+          class="btn-primary ui-pulse-confirm"
           disabled={results.length === 0}
           data-testid="palette.go_btn"
           aria-label="Execute top matching frequency or command"

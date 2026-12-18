@@ -40,7 +40,12 @@ The download runs on both Intel and Apple silicon Macs.
 
 Both Linux downloads are static musl binaries and need no particular glibc version.
 
-### Android, iPhone, iPad, and repurposed tablets (companion PWA)
+### Android & Live Web
+
+- **Android APK**: Download `OpenUniversalRadio-Android.apk` from [Latest Releases](https://github.com/DontKwo/OpenUniversalRadio/releases/latest) using [Android APK Installation Guide](APK_INSTALLATION.md).
+- **Live Web App**: Launch the simulated SDR workspace directly in your browser at [Open Universal Radio Web App](https://dontkwo.github.io/OpenUniversalRadio/).
+
+### Companion LAN Bridge (connect Android or iPad to desktop `our-daemon`)
 
 1. Run the daemon on any host computer or Raspberry Pi with LAN binding enabled:
 
@@ -76,6 +81,7 @@ Most users never need flags, though headless kiosks and advanced builders can pa
 ## Related Documentation
 
 - [Project Overview](../README.md)
+- [Android APK Installation Guide](APK_INSTALLATION.md)
 - [User Guide](USER_GUIDE.md)
 - [Hardware Setup and Drivers](HARDWARE_SETUP_AND_DRIVERS.md)
 - [Buying and Assembly Guide](BUYING_AND_ASSEMBLY_GUIDE.md)

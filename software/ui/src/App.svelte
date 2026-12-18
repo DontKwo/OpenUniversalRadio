@@ -137,7 +137,7 @@
     <div class="stack" style="padding: 0.45rem 0.9rem 0;" aria-live="polite">
       {#each $toastQueue as toast (toast.id)}
         <div
-          class={toast.severity === 'error' ? 'banner banner-error card' : 'card-elevated row-wrap'}
+          class={toast.severity === 'error' ? 'banner banner-error panel' : 'panel-elevated row-wrap'}
           style="justify-content: space-between;"
           role={toast.severity === 'error' ? 'alert' : 'status'}
           data-testid="toast.item"
@@ -202,7 +202,7 @@
         </main>
 
         {#if showMobileMore}
-          <div class="mobile-more-sheet stack" role="dialog" aria-label="More workspaces" data-testid="mobile.more_sheet">
+          <div class="mobile-more-sheet ui-focus-scrim ui-mask-reveal stack" role="dialog" aria-label="More workspaces" data-testid="mobile.more_sheet">
             <div class="row-wrap" style="justify-content: space-between;">
               <strong>More Workspaces</strong>
               <button
@@ -215,7 +215,7 @@
                 Close
               </button>
             </div>
-            <div class="grid-cards">
+            <div class="grid-panels">
               {#each MOBILE_EXTRA_VIEWS as extra (extra.id)}
                 <button
                   type="button"

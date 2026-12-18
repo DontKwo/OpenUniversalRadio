@@ -143,7 +143,7 @@
 
 <section class="stack" aria-label="RF Engineering Calculators and Digital Twin">
   <div class="grid-two">
-    <div class="card stack">
+    <div class="panel stack">
       <strong>FCC OET-65 RF Exposure Calculator</strong>
       <div class="row-wrap">
         <div class="field-group">
@@ -211,7 +211,7 @@
         Compute Safe Distance
       </button>
       {#if expResult}
-        <div class="card-elevated stack mono" data-testid="eng.exp_result">
+        <div class="panel-elevated stack mono" data-testid="eng.exp_result">
           <span>Power Density: {expResult.power_density_mw_cm2.toFixed(4)} mW/cm^2</span>
           <span>Uncontrolled Safe Dist: {expResult.safe_distance_uncontrolled_m.toFixed(2)} m</span>
           <span>Controlled Safe Dist: {expResult.safe_distance_controlled_m.toFixed(2)} m</span>
@@ -220,7 +220,7 @@
       {/if}
     </div>
 
-    <div class="card stack">
+    <div class="panel stack">
       <strong>Link Budget &amp; Path Loss</strong>
       <div class="row-wrap">
         <div class="field-group">
@@ -275,7 +275,7 @@
         Compute Link Budget
       </button>
       {#if linkResult}
-        <div class="card-elevated stack mono" data-testid="eng.link_result">
+        <div class="panel-elevated stack mono" data-testid="eng.link_result">
           <span>FSPL: {linkResult.fspl_db.toFixed(1)} dB | EIRP: {linkResult.eirp_dbm.toFixed(1)} dBm</span>
           <span>RX Signal: {linkResult.rx_power_dbm.toFixed(1)} dBm | SNR: {linkResult.snr_db.toFixed(1)} dB</span>
           <span>Link Margin: {linkResult.link_margin_db.toFixed(1)} dB</span>
@@ -283,7 +283,7 @@
       {/if}
     </div>
 
-    <div class="card stack">
+    <div class="panel stack">
       <strong>DC Power, AWG Voltage Drop &amp; Runtime</strong>
       <div class="row-wrap">
         <div class="field-group">
@@ -350,7 +350,7 @@
         Compute Power Budget
       </button>
       {#if pwrResult}
-        <div class="card-elevated stack mono" data-testid="eng.pwr_result">
+        <div class="panel-elevated stack mono" data-testid="eng.pwr_result">
           <span>DC Current: {pwrResult.dc_current_a.toFixed(1)} A | Drop: {pwrResult.voltage_drop_v.toFixed(2)} V</span>
           <span>Battery Runtime: {pwrResult.battery_runtime_hours.toFixed(2)} h | PA Rise: {pwrResult.thermal_rise_c.toFixed(1)} C</span>
           <span>Conductor Check: {pwrResult.wire_safe ? 'SAFE' : 'UNDERSIZED WIRE'}</span>
@@ -358,7 +358,7 @@
       {/if}
     </div>
 
-    <div class="card stack">
+    <div class="panel stack">
       <strong>Station Digital Twin &amp; Virtual SWR Sweep</strong>
       <div class="row-wrap">
         <div class="field-group">
@@ -408,7 +408,7 @@
       </button>
 
       {#if twinResult}
-        <div class="card-elevated stack" data-testid="eng.twin_result">
+        <div class="panel-elevated stack" data-testid="eng.twin_result">
           <div>
             <strong>Suitability:</strong> {twinResult.antenna_score} ({twinResult.antenna_reason})
           </div>

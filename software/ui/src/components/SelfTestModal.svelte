@@ -46,11 +46,11 @@
 
 {#if $showSelfTestModal}
   <div
-    class="modal-backdrop"
+    class="modal-backdrop ui-focus-scrim"
     role="presentation"
   >
     <div
-      class="modal-panel stack"
+      class="modal-panel ui-mask-reveal stack"
       role="dialog"
       aria-modal="true"
       aria-labelledby="selftest.title"
@@ -96,7 +96,7 @@
       </div>
 
       {#if errorText}
-        <div class="card-elevated" role="alert" data-testid="selftest.error">
+        <div class="panel-elevated" role="alert" data-testid="selftest.error">
           <strong>Diagnostic Error:</strong> {errorText}
         </div>
       {/if}
@@ -106,7 +106,7 @@
       {:else if $selfTestReport}
         <div class="stack" data-testid="selftest.results">
           {#each $selfTestReport.checks as checkItem (checkItem.subsystem)}
-            <div class="card-elevated stack">
+            <div class="panel-elevated stack">
               <div class="row-wrap" style="justify-content: space-between;">
                 <strong>{checkItem.subsystem}</strong>
                 <span

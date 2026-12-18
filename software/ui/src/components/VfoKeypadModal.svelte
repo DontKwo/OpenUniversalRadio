@@ -54,8 +54,8 @@
 </script>
 
 {#if $showVfoKeypad}
-  <div class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Touch and Controller VFO Keypad">
-    <div class="modal-panel stack keypad-modal" data-testid="keypad.modal">
+  <div class="modal-backdrop ui-focus-scrim" role="dialog" aria-modal="true" aria-label="Touch and Controller VFO Keypad">
+    <div class="modal-panel ui-mask-reveal stack keypad-modal" data-testid="keypad.modal">
       <div class="row-wrap" style="justify-content: space-between;">
         <h2 style="margin: 0;">Direct VFO Keypad</h2>
         <button
@@ -69,7 +69,7 @@
         </button>
       </div>
 
-      <div class="card-elevated stack" style="gap: 0.2rem;">
+      <div class="panel-elevated stack" style="gap: 0.2rem;">
         <span class="muted-text">Current: {formatFrequencyHz($daemonStatus.center_hz)} ({$daemonStatus.mode})</span>
         <div class="mono keypad-readout" data-testid="keypad.display">
           {digitBuffer || '0.000'}
