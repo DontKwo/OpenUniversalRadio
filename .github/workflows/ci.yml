@@ -32,7 +32,7 @@ jobs:
         with:
           repository: DontKwo/ai-dev-tools
           path: .toolchain/ai-dev-tools
-          ref: 5605573b3e279441ed69ba5f254563c19167073b
+          ref: 39794340f908eac09a370ee96d55db7fd3cc276e
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v7
@@ -353,7 +353,7 @@ jobs:
   release:
     name: Publish Semantic Release
     needs: [build, build-android]
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -421,6 +421,14 @@ jobs:
               fh.write(f"tag={tag}\n")
           '
 
+      - name: Tag commit on main
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -f "${{ steps.version.outputs.tag }}"
+          git push origin "refs/tags/${{ steps.version.outputs.tag }}" --force
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
         with:
@@ -451,7 +459,7 @@ jobs:
         with:
           repository: DontKwo/ai-dev-tools
           path: .toolchain/ai-dev-tools
-          ref: 5605573b3e279441ed69ba5f254563c19167073b
+          ref: 39794340f908eac09a370ee96d55db7fd3cc276e
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v7

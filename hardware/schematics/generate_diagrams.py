@@ -14,6 +14,7 @@ import yaml
 from hardware.schematics import diagram_theme
 
 plt.switch_backend("Agg")
+plt.rcParams["svg.fonttype"] = "none"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 logger = logging.getLogger(__name__)
 
