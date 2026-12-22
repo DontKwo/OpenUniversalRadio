@@ -1,35 +1,93 @@
-import { defineConfig } from 'vite';
-import { svelte, vitePreprocess } from '@sveltejs/vite-plugin-svelte';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { defineConfig, type Plugin } from 'vite';
+import react from '@vitejs/plugin-react';
+import stylex from '@stylexjs/unplugin';
 
+const uiDir = path.dirname(fileURLToPath(import.meta.url));
+const astryxDir = path.resolve(uiDir, '../../packages/astryx-ui/src');
+const uiNodeModules = path.resolve(uiDir, 'node_modules');
+const distDir = path.resolve(uiDir, 'dist');
 const daemonHost = '127.0.0.1';
 const daemonPort = '8080';
-const httpScheme = 'http';
-const wsScheme = 'ws';
+
+function inlineExtraStylexAsset(): Plugin {
+  return {
+    name: 'astryx-inline-stylex-css',
+    enforce: 'post',
+    closeBundle(): void {
+      const htmlPath = path.join(distDir, 'index.html');
+      const stylexCssPath = path.join(distDir, 'assets', 'stylex.css');
+      if (!fs.existsSync(htmlPath) || !fs.existsSync(stylexCssPath)) {
+        return;
+      }
+      const css = fs.readFileSync(stylexCssPath, 'utf-8');
+      const html = fs.readFileSync(htmlPath, 'utf-8');
+      if (css.trim() && !html.includes(css)) {
+        fs.writeFileSync(htmlPath, html.replace('</head>', `<style>${css}</style></head>`), 'utf-8');
+      }
+      fs.rmSync(stylexCssPath, { force: true });
+    },
+  };
+}
 
 export default defineConfig({
   base: './',
   plugins: [
-    svelte({
-      preprocess: vitePreprocess(),
+    stylex.vite({
+      useCSSLayers: false,
+      treeshake: {
+        definedConsts: true,
+      },
+      aliases: {
+        '@dontkwo/astryx-ui/tokens.stylex': [path.join(astryxDir, 'tokens.stylex.ts')],
+        '@dontkwo/astryx-ui/*': [path.join(astryxDir, '*')],
+        '@dontkwo/astryx-ui': [path.join(astryxDir, 'index.ts')],
+      },
+      unstable_moduleResolution: {
+        type: 'commonJS',
+        rootDir: uiDir,
+      },
     }),
+    react(),
+    inlineExtraStylexAsset(),
   ],
   server: {
     host: daemonHost,
     port: 5173,
     proxy: {
       '/api': {
-        target: `${httpScheme}://${daemonHost}:${daemonPort}`,
+        target: `http://${daemonHost}:${daemonPort}`,
         changeOrigin: true,
       },
       '/ws': {
-        target: `${wsScheme}://${daemonHost}:${daemonPort}`,
+        target: `ws://${daemonHost}:${daemonPort}`,
         ws: true,
         changeOrigin: true,
       },
     },
   },
+  resolve: {
+    alias: [
+      {
+        find: /^@dontkwo\/astryx-ui\/(.+)$/,
+        replacement: path.join(astryxDir, '$1'),
+      },
+      {
+        find: /^@dontkwo\/astryx-ui$/,
+        replacement: path.join(astryxDir, 'index.ts'),
+      },
+      {
+        find: '@stylexjs/stylex',
+        replacement: path.join(uiNodeModules, '@stylexjs/stylex'),
+      },
+    ],
+    dedupe: ['react', 'react-dom', '@stylexjs/stylex'],
+  },
   build: {
     outDir: 'dist',
+    assetsInlineLimit: 4096,
     emptyOutDir: true,
     sourcemap: false,
   },

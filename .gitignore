@@ -1,9 +1,11 @@
 .git/
 target/
 **/target/
+src-tauri/gen/
 node_modules/
 **/node_modules/
 software/ui/dist/
+software/ui/src/wasm/
 __pycache__/
 **/__pycache__/
 .pytest_cache/

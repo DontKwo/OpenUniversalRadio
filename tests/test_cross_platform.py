@@ -11,7 +11,7 @@ def test_android_shell_and_motion_craft_present() -> None:
     assert (root / "android" / "app" / "build.gradle").is_file()
     assert (root / "android" / "app" / "src" / "main" / "java" / "org" / "dontkwo" / "openuniversalradio" / "MainActivity.java").is_file()
     assert (root / "docs" / "APK_INSTALLATION.md").is_file()
-    theme_css = (root / "software" / "ui" / "src" / "lib" / "theme.css").read_text(encoding="utf-8")
+    theme_css = (root / "packages" / "astryx-ui" / "src" / "themeTokens.css").read_text(encoding="utf-8")
     for marker in (".ui-focus-scrim", ".ui-pulse-confirm", ".ui-mask-reveal", "overscroll-behavior"):
         assert marker in theme_css
 

@@ -18,7 +18,7 @@ This document records verified electrical, mechanical CAD/STL, firmware, softwar
 | CAD & STL Mechanical Suite | [test_cad_mechanical.py](../tests/test_cad_mechanical.py) | 146 passed | 14 `.scad`, 30 watertight `.stl`, 9 `.png` engineering sheets |
 | Hardware, RF & BOM Suite | [test_hardware_engineering.py](../tests/test_hardware_engineering.py) | 20 passed | 8 BOMs, 6 netlists, 12 diagrams, Friis/IIP3/OET-65/thermal |
 | Workbench & Flasher Suite | [test_workbench.py](../tests/test_workbench.py) | 13 passed | Schema/physics guards, approval gates, UF2/OTA roundtrip |
-| Svelte UI Typecheck & Unit | [software/ui/package.json](../software/ui/package.json) | 0 errors + 8 passed | `svelte-check` (0 warnings) and Vitest UI invariants |
+| React 19 UI Typecheck & Unit | [software/ui/package.json](../software/ui/package.json) | 0 errors + 8 passed | `tsc --noEmit && vite build` and Vitest UI invariants |
 | Live Browser & Binary E2E | [test_gui_e2e.py](../tests/test_gui_e2e.py) | 5 passed | Desktop, Transmit/Safety, 800x480 Bezel, 360px Mobile, isolated standalone `--self-test` |
 
 | Real Radio Hardware | none | Not tested | No receiver, transmitter or firmware target has been run on hardware |
@@ -61,8 +61,8 @@ This document records verified electrical, mechanical CAD/STL, firmware, softwar
 
 ## Web UI, Accessibility & Live Browser E2E Verification
 
-1. **Static Hygiene & Compilation**: `npx svelte-check --tsconfig ./tsconfig.json` reported 0 errors and 0 warnings; `vitest run` passed all 8 unit tests verifying zero hardcoded hex colors outside theme tokens, zero `console.log` calls, pure ASCII sources, and button test IDs.
-2. **Real-Daemon Playwright Suite**: Executed 5 end-to-end tests against compiled `our-daemon.exe` across desktop (`1280x800`), Portable Bezel (`800x480`), mobile (`360px`) viewports, and an isolated empty working directory verifying embedded `data/` + embedded Web UI self-test & serving, logging interactive controls in [ui_evidence.json](../ui_evidence.json) and saving 5 screenshots under [assets/screenshots/](../assets/screenshots/01_desktop_explore.png):
+1. **Static Hygiene & Compilation**: `tsc --noEmit && vite build` reported 0 errors and 0 warnings, and `vitest run` passed all 8 unit tests verifying zero hardcoded hex colors outside theme tokens, zero `console.log` calls, pure ASCII sources, and button test IDs.
+2. **Real-Daemon Playwright Suite**: Executed end-to-end tests against compiled `our-daemon.exe` across desktop (`1280x800`), Portable Bezel (`800x480`), mobile (`360px`) viewports, and an isolated empty working directory verifying embedded `data/` + embedded Web UI self-test and serving, logging interactive controls in [ui_evidence.json](../ui_evidence.json) and saving screenshots under [assets/screenshots/](../assets/screenshots/01_desktop_explore.png):
    - Live FFT waterfall and click-to-tune navigation across views and theme packs
    - `121.5 MHz` Hard Floor check showing `SIM/DUMMY: WOULD BLOCK ON ANTENNA` and `Citation: ITU RR 5.200; Appendix 15`, plus Safe/Arm/Key interlock and simulated fault injection
    - `800x480` touchscreen bezel VFO stepping/PTT and `360px` single-column mobile navigation

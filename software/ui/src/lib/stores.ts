@@ -1,9 +1,9 @@
-import { derived, get, writable } from 'svelte/store';
+import { createObservable, getStoreValue, type ObservableStore } from './observable';
 import { apiClient, normalizeArrayPayload, RadioStreamClient } from './api';
 import { webAudioMonitor } from './audio';
 import { pushToast, toFriendlyError } from './errors';
 import { detectSpectrumPeaks } from './geometry';
-import { normalizeThemeId } from './theme';
+import { normalizeThemeId, THEME_PACKS } from './theme';
 import type {
   AlertEvent,
   AlertRule,
@@ -117,59 +117,59 @@ export const BAND_PRESETS: BookmarkItem[] = [
 const initialSkin: DeviceSkin =
   typeof window !== 'undefined' && window.innerWidth <= 600 ? 'mobile' : 'desktop';
 
-export const activeView = writable<ViewId>('home');
-export const activeSkin = writable<DeviceSkin>(initialSkin);
-export const activeTheme = writable<ThemeId>(readStored<ThemeId>('our.theme', 'modern-dark'));
-export const activePalette = writable<PaletteId>(readStored<PaletteId>('our.palette', 'viridis'));
-export const activeComplexity = writable<ComplexityLevel>(
+export const activeView = createObservable<ViewId>('home');
+export const activeSkin = createObservable<DeviceSkin>(initialSkin);
+export const activeTheme = createObservable<ThemeId>(readStored<ThemeId>('our.theme', 'modern-dark'));
+export const activePalette = createObservable<PaletteId>(readStored<PaletteId>('our.palette', 'viridis'));
+export const activeComplexity = createObservable<ComplexityLevel>(
   readStored<ComplexityLevel>('our.complexity', 'beginner'),
 );
-export const tuningStepHz = writable<number>(readStored<number>('our.step_hz', 25_000));
-export const connectionState = writable<ConnectionState>('connecting');
-export const offlineReason = writable<string>('');
-export const audioEnabled = writable<boolean>(false);
-export const audioVolume = writable<number>(readStored<number>('our.audio_vol', 0.55));
-export const squelchDb = writable<number>(-85);
+export const tuningStepHz = createObservable<number>(readStored<number>('our.step_hz', 25_000));
+export const connectionState = createObservable<ConnectionState>('connecting');
+export const offlineReason = createObservable<string>('');
+export const audioEnabled = createObservable<boolean>(false);
+export const audioVolume = createObservable<number>(readStored<number>('our.audio_vol', 0.55));
+export const squelchDb = createObservable<number>(-85);
 
-export const showSelfTestModal = writable<boolean>(false);
-export const showGodModeDrawer = writable<boolean>(false);
-export const showWhyDrawer = writable<boolean>(false);
-export const showQuickPalette = writable<boolean>(false);
-export const showVfoKeypad = writable<boolean>(false);
-export const showControlsModal = writable<boolean>(false);
-export const whyDrawerTab = writable<'glossary' | 'tiers'>('glossary');
+export const showSelfTestModal = createObservable<boolean>(false);
+export const showGodModeDrawer = createObservable<boolean>(false);
+export const showWhyDrawer = createObservable<boolean>(false);
+export const showQuickPalette = createObservable<boolean>(false);
+export const showVfoKeypad = createObservable<boolean>(false);
+export const showControlsModal = createObservable<boolean>(false);
+export const whyDrawerTab = createObservable<'glossary' | 'tiers'>('glossary');
 
 export type PointerDeviceKind = 'pointer' | 'touch' | 'keyboard' | 'gamepad';
-export const activeInputKind = writable<PointerDeviceKind>('pointer');
-export const connectedGamepads = writable<string[]>([]);
-export const lastInputSummary = writable<string>('Mouse & Keyboard ready');
-export const companionLanIps = writable<string[]>([]);
-export const wakeLockActive = writable<boolean>(false);
-export const peakHoldEnabled = writable<boolean>(false);
-export const bookmarkScanActive = writable<boolean>(false);
+export const activeInputKind = createObservable<PointerDeviceKind>('pointer');
+export const connectedGamepads = createObservable<string[]>([]);
+export const lastInputSummary = createObservable<string>('Mouse & Keyboard ready');
+export const companionLanIps = createObservable<string[]>([]);
+export const wakeLockActive = createObservable<boolean>(false);
+export const peakHoldEnabled = createObservable<boolean>(false);
+export const bookmarkScanActive = createObservable<boolean>(false);
 
-export const daemonStatus = writable<DaemonStatus>(DEFAULT_STATUS);
-export const systemConfig = writable<SystemConfig | null>(null);
-export const rawConfigYaml = writable<string>('');
-export const hasConfigBackup = writable<boolean>(false);
-export const activeScenarioId = writable<string>('fm_city_broadcast');
-export const spectrumDbfs = writable<number[]>([]);
-export const waterfallHistory = writable<number[][]>([]);
-export const decodedEvents = writable<DecodedEvent[]>([]);
+export const daemonStatus = createObservable<DaemonStatus>(DEFAULT_STATUS);
+export const systemConfig = createObservable<SystemConfig | null>(null);
+export const rawConfigYaml = createObservable<string>('');
+export const hasConfigBackup = createObservable<boolean>(false);
+export const activeScenarioId = createObservable<string>('fm_city_broadcast');
+export const spectrumDbfs = createObservable<number[]>([]);
+export const waterfallHistory = createObservable<number[][]>([]);
+export const decodedEvents = createObservable<DecodedEvent[]>([]);
 
-export const taskList = writable<TaskRecipe[]>([]);
-export const profileList = writable<HardwareProfile[]>([]);
-export const simScenarios = writable<SimScenario[]>([]);
-export const transmitLog = writable<TransmitLogEntry[]>([]);
-export const interfacePacks = writable<InterfacePack[]>([]);
-export const firmwareCatalog = writable<FirmwareManifest[]>([]);
-export const firmwareActiveSlot = writable<string>('A');
-export const recordingsList = writable<RecordingItem[]>([]);
-export const selfTestReport = writable<SelfTestReport | null>(null);
+export const taskList = createObservable<TaskRecipe[]>([]);
+export const profileList = createObservable<HardwareProfile[]>([]);
+export const simScenarios = createObservable<SimScenario[]>([]);
+export const transmitLog = createObservable<TransmitLogEntry[]>([]);
+export const interfacePacks = createObservable<InterfacePack[]>([]);
+export const firmwareCatalog = createObservable<FirmwareManifest[]>([]);
+export const firmwareActiveSlot = createObservable<string>('A');
+export const recordingsList = createObservable<RecordingItem[]>([]);
+export const selfTestReport = createObservable<SelfTestReport | null>(null);
 
-export const bookmarks = writable<BookmarkItem[]>(readStored<BookmarkItem[]>('our.bookmarks', []));
+export const bookmarks = createObservable<BookmarkItem[]>(readStored<BookmarkItem[]>('our.bookmarks', []));
 
-export const alertRules = writable<AlertRule[]>(
+export const alertRules = createObservable<AlertRule[]>(
   readStored<AlertRule[]>('our.alert_rules', [
     {
       id: 'rule.noaa_wx',
@@ -189,18 +189,21 @@ export const alertRules = writable<AlertRule[]>(
     },
   ]),
 );
-export const alertEvents = writable<AlertEvent[]>([]);
+export const alertEvents = createObservable<AlertEvent[]>([]);
 
 activePalette.subscribe((val) => writeStored('our.palette', val));
 tuningStepHz.subscribe((val) => writeStored('our.step_hz', val));
 bookmarks.subscribe((val) => writeStored('our.bookmarks', val));
 alertRules.subscribe((val) => writeStored('our.alert_rules', val));
 
-export const spectrumPeaks = derived(
-  [spectrumDbfs, daemonStatus],
-  ([bins, status]): SpectrumPeak[] =>
-    detectSpectrumPeaks(bins, status.center_hz, status.sample_rate_hz, 6),
-);
+export const spectrumPeaks: ObservableStore<SpectrumPeak[]> = createObservable<SpectrumPeak[]>([]);
+const recomputePeaks = (): void => {
+  const bins = spectrumDbfs.get();
+  const status = daemonStatus.get();
+  spectrumPeaks.set(detectSpectrumPeaks(bins, status.center_hz, status.sample_rate_hz, 6));
+};
+spectrumDbfs.subscribe(recomputePeaks);
+daemonStatus.subscribe(recomputePeaks);
 
 let streamClient: RadioStreamClient | null = null;
 let alertEventSeq = 1;
@@ -220,12 +223,27 @@ export function applyThemeToDocument(themeId: ThemeId | string): void {
   activeTheme.set(normalized);
   writeStored('our.theme', normalized);
   if (typeof document !== 'undefined') {
-    document.documentElement.setAttribute('data-theme', normalized);
+    const pack = THEME_PACKS[normalized];
+    const root = document.documentElement;
+    root.setAttribute('data-theme', pack.colorScheme === 'light' ? 'light' : 'dark');
+    root.setAttribute('data-our-theme', normalized);
+    root.style.colorScheme = pack.colorScheme;
+    root.style.setProperty('--ui-bg', pack.bgPrimary);
+    root.style.setProperty('--ui-surface', pack.bgSecondary);
+    root.style.setProperty('--ui-surface-2', pack.bgElevated);
+    root.style.setProperty('--ui-border', pack.borderSubtle);
+    root.style.setProperty('--ui-text', pack.textPrimary);
+    root.style.setProperty('--ui-muted', pack.textMuted);
+    root.style.setProperty('--ui-accent', pack.accentPrimary);
+    root.style.setProperty('--ui-accent-text', pack.accentContrast);
+    root.style.setProperty('--ui-success', pack.successFill);
+    root.style.setProperty('--ui-danger', pack.dangerFill);
+    root.style.fontSize = `${Math.round(pack.fontScale * 100)}%`;
   }
 }
 
 export function toggleAudioMonitor(nextState: boolean): void {
-  webAudioMonitor.setVolume(get(audioVolume));
+  webAudioMonitor.setVolume(getStoreValue(audioVolume));
   const actual = webAudioMonitor.toggle(nextState);
   audioEnabled.set(actual);
 }
@@ -269,7 +287,7 @@ function evaluateSpectrumAlerts(bins: number[], centerHz: number, sampleRateHz: 
   if (nowMs - lastAlertMs < 4000 || bins.length < 4 || sampleRateHz <= 0) {
     return;
   }
-  const rules = get(alertRules);
+  const rules = getStoreValue(alertRules);
   const startHz = centerHz - sampleRateHz / 2;
   const stepHz = sampleRateHz / Math.max(1, bins.length - 1);
 
@@ -429,7 +447,7 @@ export function startLiveStream(): void {
   if (streamClient) {
     streamClient.disconnect();
   }
-  let wasOffline = get(connectionState) !== 'online';
+  let wasOffline = getStoreValue(connectionState) !== 'online';
   streamClient = new RadioStreamClient(
     handleStreamFrame,
     (connected: boolean, message?: string): void => {
@@ -465,7 +483,7 @@ export async function tuneRadio(
   nextBandwidthHz?: number,
 ): Promise<void> {
   const clampedFreq = Math.max(500, Math.round(nextFreqHz));
-  const currentStatus = get(daemonStatus);
+  const currentStatus = getStoreValue(daemonStatus);
   const modeToUse = nextMode ?? currentStatus.mode;
   const bwToUse = nextBandwidthHz ?? currentStatus.bandwidth_hz;
 

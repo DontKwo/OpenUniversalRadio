@@ -54,9 +54,9 @@ Open Universal Radio (OUR) is an open, infinitely customizable radio platform th
 - **Daemon and DSP core:** Rust, one codebase compiled natively and to WebAssembly. Transforms use an existing FFT crate; SIMD kernels are added where profiling justifies them. One static binary keeps the Pi image small.
 - **Scripting:** Python, for Expert-mode scripts and Workbench tooling only.
 - **API:** OpenAPI and JSON Schema generate clients and validators.
-- **UI:** TypeScript with Svelte; WebGL2 waterfall (WebGPU where available); binary WebSocket frames for spectrum, IQ and audio; Web Audio for sound.
+- **UI:** React 19 with Astryx StyleX and compiled Rust WebAssembly (`our-wasm`), HTML5 Canvas spectrum and waterfall, binary WebSocket frames for spectrum, IQ, and audio, plus Web Audio for sound.
 - **Contracts:** JSON Schema and OpenAPI for the API; YAML schemas for profiles, scenarios and configuration. Every module is tested against its contract.
-- **Packaging:** native installers for Windows, macOS and Linux; an x86 mini-PC image; a Raspberry Pi image; an installable web app. Docker serves CI and the simulator. Real SDRs on Windows and macOS use the native installer because USB passthrough in Docker Desktop is unreliable.
+- **Packaging:** Native installers for Windows, macOS, and Linux alongside an x86 mini-PC image, Raspberry Pi image, and installable web app. Docker serves CI and the simulator, while real SDRs on Windows and macOS use the native installer because USB passthrough in Docker Desktop is unreliable.
 - **Reference projects:** OpenWebRX+, SDR++, SDRangel, SatDump, GQRX, KiwiSDR, Universal Radio Hacker, GNU Radio, gr-satellites, rpitx, Meshtastic, and HackRF with PortaPack Mayhem firmware.
 
 ### 3.3 Hardware abstraction layer (HAL)
@@ -73,11 +73,11 @@ One interface, many backends:
 - **GPIO-TX:** rpitx-style transmit from a Raspberry Pi 1 to 4 pin. Bench use only, behind a warning. The output is a square wave rich in harmonics and always needs a low-pass filter.
 - **Amplifier link:** control and sensing for external amplifiers (section 4.3).
 
-Interface: list devices and capabilities; set center frequency, sample rate, gain, bias tee, antenna port, reference clock source; start and stop receive and transmit streams; T/R switching; telemetry (temperature, overload flag, current draw, forward and reflected power).
+Interface: list devices and capabilities. Set center frequency, sample rate, gain, bias tee, antenna port, and reference clock source, start and stop streams, switch T/R relays, and read telemetry including temperature, overload flags, current draw, forward power, and reflected power.
 
 ### 3.4 Roles
 
-A sensor node (SDR plus a small computer) streams samples; a compute node demodulates and decodes; a display is any browser. They can be one device or several, all through the same API. Chrome-family browsers on desktop and Android can also talk to some SDRs directly over WebUSB with DSP in WebAssembly. Support varies by device; Firefox, Safari and iOS lack WebUSB.
+A sensor node (SDR plus a small computer) streams samples. A compute node demodulates and decodes, and a display is any browser. They can be one device or several, all through the same API. Chrome-family browsers on desktop and Android can also talk to some SDRs directly over WebUSB with DSP in WebAssembly. Support varies by device because Firefox, Safari and iOS lack WebUSB.
 
 ### 3.5 Reuse policy
 
@@ -90,7 +90,7 @@ Software is MIT License (Copyright (c) 2026 DontKwo) to match repository standar
 A laptop-side application that turns plain language into radio artifacts: decoders, modulators, tasks, hardware profiles, band plans, themes, layouts and complete interfaces.
 
 - **Pipeline:** the AI drafts a contract and tests, writes code or data, runs it in OUR-Sim against a generated scenario, scans permissions, shows a human-readable permissions diff, and installs on approval.
-- **Rules:** every RF number must cite a datasheet or measurement; anything touching transmit passes through the transmit service regardless of who wrote it; transmit-related output requires human review.
+- **Rules:** every RF number must cite a datasheet or measurement. Anything touching transmit passes through the transmit service regardless of who wrote it, and transmit-related output requires human review.
 - **Models:** the user chooses a cloud model or a local model. The radio itself runs no generative AI.
 
 ## 4. Hardware
@@ -137,7 +137,7 @@ Any class can drive any amplifier. A portable radio is the control head and exci
 
 **Signal path above P0:** SDR, attenuator, driver, amplifier, per-band low-pass filter, T/R relay, directional coupler (SWR and power sensing), antenna. The coupler sits nearest the antenna so that it measures what the antenna sees. A relay routes the transmitter to a dummy load by default until the first dummy-load check passes. The dummy load is rated for the full output of the class under test and the test duration.
 
-**Drive ladder:** each stage drives the next. An SDR delivers about 10-50 mW; P1 modules lift that to about 5 W; LDMOS boards of 1 kW typically need about 2-20 W of drive; tube-based and legal-limit commercial amplifiers typically need 30-100 W, so a P2 amplifier drives them (verify per product). Required drive, gain and maximum input are profile fields. The planner sets attenuator steps so no stage exceeds its maximum input.
+**Drive ladder:** each stage drives the next. An SDR delivers about 10-50 mW, P1 modules lift that to about 5 W, and LDMOS boards of 1 kW typically need about 2-20 W of drive. Tube-based and legal-limit commercial amplifiers typically need 30-100 W, so a P2 amplifier drives them (verify per product). Required drive, gain and maximum input are profile fields. The planner sets attenuator steps so no stage exceeds its maximum input.
 
 | Class | Output | Typical parts | DC input at full output | Approx. cost | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -195,7 +195,7 @@ Rules that follow:
 - Receiver inputs tolerate little: HackRF -5 dBm, Airspy HF+ +10 dBm. A transmitter output never connects to an SDR input without calibrated attenuation.
 - The RTL-SDR Blog V4 bias tee supplies 4.5 V. An LNB needs a 13-18 V injector.
 - Filters before an LNA add loss and noise; the planner chooses placement per band.
-- Ferrites on USB leads and coax near SDRs; powered USB 3 hubs; bias-tee current budgeted in the planner.
+- **Ferrites and USB power:** Attach ferrites on USB leads and coax near SDRs, power high-draw receivers from powered USB 3 hubs, and budget bias-tee current in the planner.
 - GNSS-SDR on a Pi is a demonstration at best; run it on a laptop from recorded IQ.
 - A Pi Zero 2 W can stream samples but not decode heavily.
 
@@ -230,7 +230,7 @@ Every band has a recipe of antenna, filter, amplifier and converter, and the sof
 - HF: V4 with a long wire; better with an Airspy HF+ Discovery.
 - Special bands: 978 MHz UAT (United States), 143 MHz GRAVES meteor scatter, 1420 MHz hydrogen line (receive only in practice; it lies inside a Hard Floor band), 161.975/162.025 MHz AIS and 162.4-162.55 MHz weather radio, 400 MHz radiosondes, 433/868/915 MHz ISM, 10.489 GHz QO-100 via LNB.
 - Above 6 GHz: LNB or other downconverters for receive and upconverters or transverters for transmit, as profiles.
-- Frequency accuracy: calibrate against a signal of known frequency (a broadcast carrier, a digital-TV pilot, a cellular synchronization channel where one exists, or a GNSS-disciplined reference); a TCXO is recommended; a GPS-disciplined clock in K7. The planner shows each device's stated clock accuracy.
+- Frequency accuracy: calibrate against a signal of known frequency such as a broadcast carrier, digital-TV pilot, or GNSS-disciplined reference. A TCXO is recommended for VHF/UHF, and a GPS-disciplined clock anchors K7. The planner shows each device's stated clock accuracy.
 
 ## 7. Antenna system
 
@@ -274,7 +274,7 @@ Every band has a recipe of antenna, filter, amplifier and converter, and the sof
 - **Profiles (YAML):** antennas, filters, LNAs, converters, amplifiers, SDRs. Fields include frequency range, gain curve, noise figure, P1dB/IP3, loss, power rating, efficiency, clock accuracy, bias requirement, connector type. A validator rejects physically impossible values.
 - **Signal-chain planner:** picks path, gain, sample rate, converter offset, drive level and filter; always displays the true frequency.
 - **Task engine:** recipes of frequency or search range, demodulator or modulator, decoder, recommended antenna, plain-language explanation and "Why?" text.
-- **Transmit engine:** modulators for voice, CW, digital modes, SSTV, packet, data and arbitrary IQ; T/R sequencing; PTT; ID timer. It runs only behind the transmit service.
+- **Transmit engine:** Modulates voice, CW, digital modes, SSTV, packet, data, and arbitrary IQ with T/R sequencing, PTT control, and ID timers running strictly behind the transmit service.
 - **Scanner:** sweeps ranges and logs activity; honest about short bursts it can miss.
 - **Recorder and library:** audio, images and IQ in SigMF with metadata.
 - **Rewindable IQ recorder:** a rolling buffer of selected spans, with decimated archives for longer history.
@@ -311,19 +311,19 @@ Everything the hardware can do is in scope.
 
 **Engineering tools**
 
-- Link-budget, filter and antenna calculators with printable cut lists; antenna modeling with an open NEC engine; NanoVNA Touchstone import; RF exposure calculator.
-- Supply, battery, voltage-drop, cable and duty-cycle calculators for every amplifier class (section 4.3).
-- Station digital twin: real antennas, cables, filters and amplifiers entered once; the planner predicts what the station can receive and transmit.
-- Logbook with ADIF export; export to SigMF, GeoJSON/KML, CSV, WAV and PNG.
+- Link-budget, filter, and antenna calculators with printable cut lists, open NEC antenna modeling, NanoVNA Touchstone import, and RF exposure analysis.
+- Supply, battery, voltage-drop, cable, and duty-cycle calculators for every amplifier class (section 4.3).
+- Station digital twin: real antennas, cables, filters, and amplifiers entered once so the planner predicts what the station can receive and transmit.
+- Logbook with ADIF, SigMF, GeoJSON/KML, CSV, WAV, and PNG export.
 
 **Experience**
 
-- "What can I hear right now?" tile from location, time, band conditions and an offline shortwave schedule.
-- Flowgraph editor with live preview; Python console in Expert mode; HTTP and WebSocket API.
-- Server mode: many listeners on one SDR with per-user permissions, as in OpenWebRX; remote operation through the access service.
-- Learning mode with guided lessons on simulated or real signals; exam study mode.
-- Accessibility: large-text and high-contrast themes, screen-reader support, offline spoken announcements, color-blind-safe palettes, one-handed layouts; externalized strings in many languages.
-- Offline first, no telemetry; optional sharing (ADS-B aggregators, signal reports) off by default; Home Assistant and MQTT output.
+- "What can I hear right now?" tile computed from location, time, band conditions, and an offline shortwave schedule.
+- Flowgraph editor with live preview, Python scripting in Expert mode, and the HTTP plus WebSocket API.
+- Server mode supporting multiple listeners on one SDR with per-user permissions as in OpenWebRX.
+- Learning mode with guided lessons on simulated or real signals plus exam study quizzes.
+- Accessibility: large-text and high-contrast themes, screen-reader support, color-blind-safe palettes, one-handed mobile layouts, and externalized strings.
+- Offline-first operation with zero telemetry. Optional sharing integrations and Home Assistant / MQTT output stay disabled by default.
 - Self-test: one tap checks radio, antenna, GNSS, battery, thermals, amplifier chain and transmit path, with plain-language fixes.
 - Demo mode: the whole app runs on the simulator.
 - Shared gallery of radio recipes; offline voice control through keyword spotting.
@@ -336,7 +336,7 @@ Jamming, navigation-signal spoofing, decrypting encrypted traffic, and replaying
 
 ### 10.1 Principle
 
-Transmit is on by default. The transmit service protects equipment and people, informs the operator about the rules where they are, logs everything, and enforces only the Hard Floor. Laws differ by country and band; responsibility for lawful use lies with the operator, and the documentation says so once, plainly. A click-through acknowledgment serves as notice and a record; it does not make an unlawful transmission lawful. Licence status is never an input to a transmit decision.
+Transmit is open by default in simulation and bench testing. The transmit service protects equipment and people, informs operators about regional band plans, logs every action, and enforces only the Hard Floor. Responsibility for lawful use lies with the operator, and licence status is never an input to a transmit decision.
 
 ### 10.2 The Hard Floor
 
@@ -369,7 +369,7 @@ Dummy-load and simulator use are exempt. Dummy-load mode is a declared, logged s
 
 ### 10.3 Hardware chain
 
-SDR, driver and filter, optional amplifier on its own supply, per-band low-pass filter, T/R relay, directional coupler and SWR/power sensor nearest the antenna, antenna; a dummy load for testing; an arm control and a hardware kill path. The safety controller (section 4.3) keys the amplifier and relay. Spurious output is measured on the reference build before transmit guidance is published. HackRF is half-duplex, so relay and software sequencing matter.
+SDR, driver and filter, optional amplifier on its own supply, per-band low-pass filter, T/R relay, directional coupler and SWR sensor nearest the antenna, dummy load for testing, arm control, and a hardware kill path. The safety controller (section 4.3) keys the amplifier and relay, and spurious output is checked against reference limits before transmit. HackRF is half-duplex so relay and software sequencing are coordinated explicitly.
 
 ### 10.4 Software behavior
 
@@ -405,7 +405,7 @@ The simulator has no real RF output. Any frequency and power can be used inside 
 
 ### 10.6 Honest limits
 
-- The code is open; anyone can modify it. Official builds are signed; modified builds show "Unofficial build" and log it.
+- The code is open so anyone can inspect or modify it, and official release binaries carry build provenance attestations.
 - Protection features can be disabled in Expert settings by an operator who accepts the risk to their hardware; the Hard Floor stays in official builds. Safety-controller functions cannot be disabled from software.
 - An SDR connected directly to an antenna bypasses filters and sensors; the documentation says so plainly.
 - The Hard Floor covers only transmissions the platform originates. A rig used with its own microphone or key, or a module running its own firmware, is outside it.
@@ -465,15 +465,15 @@ Run the entire radio (interface, task engine, planner, modulators, decoders, tra
 
 ### 12.2 Staged components
 
-**Stage A (phases 0 to 3):** scenario YAML; emitters (FM, AM, NFM, SSB, CW, ADS-B, weather radio with SAME, pagers, APRS, ISM sensors, FT8, WSPR, AIS, SSTV); noise; channelizer-based mixing; File backend with public IQ; device skin; basic god-mode panel; session record and replay with deterministic seeds. Satellite and digital-voice decoders are tested on recorded IQ through the File backend; SGP4 prediction and Doppler are ordinary software and need no simulation.
+**Stage A (phases 0 to 3):** Scenario YAML files, deterministic synthetic emitters (FM, AM, NFM, SSB, CW, ADS-B, weather radio, APRS, ISM sensors, FT8, AIS), channel noise, channelizer mixing, File backend replay, device skins, simulator fault drawer, and seeded record/replay.
 
-**Stage B (phase 4):** virtual hardware impairments (overload, intermodulation, DC spike, image response, ppm drift, AGC, USB drops, phase noise); satellites with Doppler transmitting imagery from source pictures; the virtual transmit ether (amplifier, low-pass filter including missing-filter harmonics, relay, SWR sensor, antenna, propagation to every virtual receiver); virtual test equipment (spectrum analyzer, vector network analyzer, power meter, oscilloscope, frequency counter, dummy load, field-strength meter); fault injection (overload, unplugged antenna, low battery, thermal throttle, GPS loss, amplifier failure, SWR spike, interlock open, heartbeat loss).
+**Stage B (phase 4):** Virtual hardware impairments (overload clipping, DC spike, image rejection, ppm drift, AGC), Doppler weather satellite simulation, virtual transmit ether with LPF harmonic checks, virtual test equipment, and safety fault injection for SWR spikes, open interlock, heartbeat loss, and thermal throttling.
 
-**Stage C (phases 5 to 7, on demand):** terrain-aware and ionospheric propagation using existing ITM and VOACAP-class libraries, solar activity, multipath, rain and ducting, meteor scatter and sporadic E, man-made noise models, antenna patterns, multi-station worlds, QSO bots, and the heavier emitters (DAB+, DVB-T, DMR/P25/NXDN/TETRA voice, GNSS constellations, radiosondes, LoRa, radar).
+**Stage C (phases 5 to 7, on demand):** Terrain-aware and ionospheric propagation using ITM and VOACAP models, solar activity, multipath, rain fading, man-made noise models, antenna radiation patterns, and extended wideband decoders.
 
-**Stage D (phases 8 to 10, on demand):** microcontroller firmware emulation (Renode or Wokwi), GPU acceleration, antenna mutual coupling, and calibration against measured data.
+**Stage D (phases 8 to 10, on demand):** Microcontroller firmware emulation, GPU waterfall acceleration, antenna mutual coupling, and bench-measured calibration profiles.
 
-**Always available:** god-mode panel (drag antennas onto ports, change scenario, time-warp, teleport, change weather and solar conditions, add or remove emitters, inject faults); device skin (800x480 frame with bezel, ports, knob and LED, full-screen, or phone size); virtual peripherals (GNSS module, battery gauge, thermal throttling, camera, knob, speaker, kill switch, touch screen); session record and replay, screenshot capture and fuzzing.
+**Always available:** Simulator fault drawer (swap antennas, change scenario, inject faults), responsive device skins (`1280x800` desktop, `800x480` Portable Bezel, `360x780` mobile), virtual peripherals, deterministic SigMF record and replay, screenshot capture, and fuzz testing.
 
 Existing tools are reused wherever they exist: GNU Radio for reference vectors, gr-satellites for satellite IQ, WSJT-X or ft8_lib encoders for FT8 and WSPR, Mode S/ADS-B message encoders from existing libraries with an own modulator (verified against reference datasheet), readsb and dump1090 for decode comparison, SigMF libraries, CelesTrak for orbital elements, NEC2 for antenna patterns, openEMS only for structures NEC cannot model.
 
@@ -501,7 +501,7 @@ Synthesize each emitter at its own narrow rate and mix into the SDR passband, us
 6. An RTL-SDR V4 on the laptop runs the same tasks live; differences become simulator models (phase 2).
 7. Stage A emitters in order of difficulty: FM, AM, NFM, ADS-B, weather radio, pagers, APRS, ISM, FT8, AIS, SSTV; satellites and digital voice from recorded IQ (phase 3).
 8. Stage B: virtual hardware, impairments, transmit path and ether, test equipment, transmit service and safety-controller logic, with automated tests for every protection, warning, Hard Floor entry and policy mode (phase 4).
-9. Packaging: Docker image; scripts building the mini-PC and Pi images; QEMU to check that images boot and install (phase 6).
+9. Packaging: Docker image, mini-PC and Pi OS image scripts, and Tauri v2 native desktop builds.
 10. Stage C items as products and bugs require them (phases 5 to 7).
 11. Transmit hardware measurements feed Stage D calibration (phases 8 to 10).
 
@@ -602,7 +602,7 @@ Phases 0 to 5 need no hardware beyond the laptop, apart from the single receiver
 - Licence status is not a design input.
 - Power classes P0 through P4, with an identical amplifier interface from P1 up; DE-9 for the local control link.
 - The safety controller is mandatory above P0, with an interlock path that works without firmware.
-- Rust daemon and DSP core; Python for scripting; TypeScript with Svelte for the interface.
+- Rust daemon, DSP core, and Tauri v2 native desktop host with Python hardware/workbench scripts and React 19 Astryx StyleX UI.
 - Kits K0 to K7; a laptop or mini PC with a phone or tablet screen is the default hardware.
 - AI Workbench is in scope and runs off the radio; the radio has no generative AI.
 - Simulator targets staged fidelity from L0 to L4 under the size rule.

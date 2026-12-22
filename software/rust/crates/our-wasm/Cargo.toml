@@ -1,0 +1,27 @@
+[package]
+name = "our-wasm"
+version = "0.3.0"
+edition = "2021"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false
+
+[dependencies]
+base64.workspace = true
+our-contracts = { path = "../our-contracts" }
+our-dsp = { path = "../our-dsp" }
+our-hardfloor = { path = "../our-hardfloor" }
+our-planner = { path = "../our-planner" }
+our-safety = { path = "../our-safety" }
+our-sim = { path = "../our-sim" }
+our-transmit = { path = "../our-transmit" }
+serde.workspace = true
+serde_json.workspace = true
+wasm-bindgen.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { version = "0.4", features = ["wasm_js"] }

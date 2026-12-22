@@ -55,7 +55,7 @@ def _find_toolchain_root() -> Path | None:
         str(Path.home() / "projects" / "ai-dev-tools"),
     ]
     for cand in candidates:
-        if cand and (Path(cand) / "scripts" / "ui_engine.py").exists():
+        if cand and (Path(cand) / "src" / "adt" / "linter" / "ui_audit.py").exists():
             return Path(cand)
     return None
 
@@ -65,13 +65,14 @@ def _attach_source_hashes(interactions: list[dict[str, Any]]) -> None:
     root = _find_toolchain_root()
     if root is None:
         return
-    sys.path.insert(0, str(root))
+    src_root = str(root / "src")
+    sys.path.insert(0, src_root)
     try:
-        ui_config = importlib.import_module("scripts.ui_config")
-        ui_engine = importlib.import_module("scripts.ui_engine")
-        manifest = ui_engine.build_manifest(REPO_ROOT, ui_config.load_ui_config(REPO_ROOT))
+        ui_config = importlib.import_module("adt.linter.ui_config")
+        ui_audit = importlib.import_module("adt.linter.ui_audit")
+        manifest = ui_audit.build_manifest(REPO_ROOT, ui_config.load_ui_config(REPO_ROOT))
     finally:
-        sys.path.remove(str(root))
+        sys.path.remove(src_root)
     hash_by_id = {c.id: c.source_hash for c in manifest.controls}
     for entry in interactions:
         digest = hash_by_id.get(entry["control_id"])
@@ -88,6 +89,7 @@ def _head_commit() -> str:
 
 
 _ITEM_RULES: list[tuple[str, str]] = [
+    (r"nav\.home", "topbar.home"),
     (r"nav\.sidebar_home", "nav.sidebar_item|home"),
     (r"nav\.(?!home$|sidebar_item$)(\w+)", "nav.sidebar_item|{0}"),
     (r"mobile\.nav_(?!more$)(\w+)", "mobile.nav_item|{0}"),
@@ -97,7 +99,9 @@ _ITEM_RULES: list[tuple[str, str]] = [
     (r"palette\.item_(\d+)", "palette.item_btn|{0}"),
     (r"explore\.preset_(\w+)", "explore.preset_btn|{0}"),
     (r"home\.tile_(\w+)", "home.tile_btn|{0}"),
+    (r"bezel\.tile_(\w+)", "bezel.tile_btn|{0}"),
     (r"settings\.theme_(\w+)", "settings.theme_btn|{0}"),
+    (r"tx\.preset_(\w+)", "tx.preset_btn|{0}"),
 ]
 
 
@@ -115,6 +119,8 @@ def _resolve(page: Page, testid: str) -> tuple[str, Locator]:
         match = re.fullmatch(pattern, testid)
         if not match:
             continue
+        if "|" not in template:
+            return template, page.locator(f'[data-testid="{template}"]').first
         static_id, item = template.replace("{0}", match.group(1) if match.groups() else "").split("|")
         if static_id == "keypad.chip_btn":
             item = str(float(item.replace("_", ".")))
@@ -132,6 +138,13 @@ def _resolve(page: Page, testid: str) -> tuple[str, Locator]:
 def _real_click(page: Page, testid: str) -> None:
     """Click a UI control by data-testid and record real mouse interaction evidence."""
     static_id, locator = _resolve(page, testid)
+    if not locator.is_visible():
+        more_btn = page.locator('[data-testid="more.toggle"]').first
+        if more_btn.is_visible() and more_btn.get_attribute("aria-expanded") != "true":
+            more_btn.click()
+            _record_interaction("more.toggle", "mouse", "enabled")
+            page.wait_for_timeout(240)
+            static_id, locator = _resolve(page, testid)
     assert locator.is_visible(), f"Control {testid} not visible"
     enabled = locator.is_enabled()
     if enabled:
@@ -644,6 +657,11 @@ def test_desktop_all_tiles_live_waterfall_and_themes(
     page.keyboard.press("End")
     page.keyboard.press("Enter")
     _record_interaction("settings.yaml_editor", "keyboard", "enabled")
+    original_yaml = yaml_box.input_value()
+    page.locator('[data-testid="dropzone.file_input"]').set_input_files(
+        {"name": "e2e_override.yml", "mimeType": "text/yaml", "buffer": original_yaml.encode("utf-8")}
+    )
+    _record_interaction("dropzone.file_input", "mouse", "enabled")
     _real_click(page, "settings.apply_yaml")
     _click_first(page, "settings.pack_activate_btn")
     page.wait_for_timeout(150)
@@ -662,6 +680,7 @@ def test_desktop_all_tiles_live_waterfall_and_themes(
     _real_fill(page, "eng.exp_gain", "3")
     _real_fill(page, "eng.exp_freq", "146.52")
     _real_fill(page, "eng.exp_dist", "3.0")
+    _real_fill(page, "eng.exp_duty", "0.5")
     _real_click(page, "eng.exp_calc")
     _real_fill(page, "eng.link_tx_dbm", "37")
     _real_fill(page, "eng.link_freq", "144.39")
@@ -671,6 +690,7 @@ def test_desktop_all_tiles_live_waterfall_and_themes(
     _real_fill(page, "eng.pwr_supply_v", "13.8")
     _real_fill(page, "eng.pwr_awg", "10")
     _real_fill(page, "eng.pwr_battery_wh", "180")
+    _real_fill(page, "numeric.input", "25")
     _real_click(page, "eng.pwr_calc")
     _real_fill(page, "eng.twin_freq", "146.52")
     _real_select(page, "eng.twin_antenna", "ant_telescopic_whip")
@@ -741,6 +761,8 @@ def test_desktop_all_tiles_live_waterfall_and_themes(
 
     _real_click(page, "nav.home")
     _real_click(page, "nav.sidebar_home")
+    _real_click(page, "main.toggle_theme")
+    _real_click(page, "main.toggle_theme")
 
     assert not page_errors, f"Page errors detected: {page_errors}"
     assert not console_errors, f"Console errors detected: {console_errors}"
@@ -875,7 +897,7 @@ def test_portable_bezel_800x480_and_mobile_360px_skins(
     errs_p, cerrs_p, _ = _attach_error_collectors(page_port)
     page_port.goto(live_daemon_url, wait_until="networkidle")
     _real_click(page_port, "skin.portable")
-    _real_click(page_port, "home.tile_explore")
+    _real_click(page_port, "bezel.tile_explore")
     page_port.wait_for_timeout(900)
     _real_select(page_port, "bezel.step_select", "25000")
     _real_click(page_port, "bezel.vfo_up")
@@ -900,6 +922,8 @@ def test_portable_bezel_800x480_and_mobile_360px_skins(
     assert strip_box is not None and strip_box["height"] < 90.0, f"Mobile strip too tall: {strip_box}"
     _real_click(page_mob, "safety.details_toggle")
     _real_click(page_mob, "safety.details_toggle")
+    _real_click(page_mob, "topbar.menu_toggle")
+    _click_first(page_mob, "topbar.mobile_item")
     _real_click(page_mob, "topbar.menu_toggle")
     _real_click(page_mob, "topbar.menu_toggle")
     _real_click(page_mob, "mobile.nav_more")
@@ -972,6 +996,11 @@ def test_workbench_and_firmware_dryrun_ui_flows(
     assert "receive" in wb_out.lower()
     _real_click(page, "settings.wb_approve")
     _real_click(page, "settings.wb_discard")
+    _real_click(page, "dialog.close")
+    _real_click(page, "settings.wb_discard")
+    _real_click(page, "confirm.cancel")
+    _real_click(page, "settings.wb_discard")
+    _real_click(page, "confirm.accept")
 
     assert not page_errors and not console_errors
     CASE_STATUS[case_name] = "passed"

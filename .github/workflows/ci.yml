@@ -19,44 +19,7 @@ permissions:
 
 jobs:
   lint:
-    name: Strict Linter & Link Audit
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Checkout ai-dev-tools
-        uses: actions/checkout@v7
-        with:
-          repository: DontKwo/ai-dev-tools
-          path: .toolchain/ai-dev-tools
-          ref: 39794340f908eac09a370ee96d55db7fd3cc276e
-
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v7
-
-      - name: Run strict linter audit
-        run: |
-          if [ -f .toolchain/ai-dev-tools/scripts/ai_linter.py ]; then
-            uv run --no-project python .toolchain/ai-dev-tools/scripts/ai_linter.py . --level strict --full --no-cache
-          else
-            uv run --no-project python .toolchain/ai-dev-tools/scripts/claudemd_linter.py . --level strict --full --no-cache
-          fi
-
-      - name: Show lint report on failure
-        if: failure()
-        run: cat .toolchain/ai-dev-tools/scripts/lint_report_*.txt || true
-
-      - name: Run documentation link audit
-        run: |
-          uv run --no-project python .toolchain/ai-dev-tools/scripts/link_checker.py .
+    uses: DontKwo/ai-dev-tools/.github/workflows/reusable-lint.yml@main
 
   test:
     name: Multi-Language Verification Suite
@@ -88,13 +51,27 @@ jobs:
         run: |
           python -m pip install --no-cache-dir numpy matplotlib pillow pyyaml pytest playwright
 
-      - name: Check, test, and build UI SPA
-        working-directory: software/ui
+      - name: Install wasm-pack
+        uses: jetli/wasm-pack-action@v0.4.0
+
+      - name: Install Linux Tauri system packages
         run: |
-          npm ci
-          npx svelte-check --tsconfig ./tsconfig.json
-          npm test
-          npm run build
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev pkg-config
+
+      - name: Build our-wasm and Astryx React 19 UI SPA
+        run: |
+          wasm-pack build software/rust/crates/our-wasm --target web --out-dir ../../../ui/src/wasm
+          npm --prefix software/ui ci
+          npm --prefix software/ui run build
+          npm --prefix software/ui test
+
+      - name: Upload built WASM pkg artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: wasm-pkg
+          path: software/ui/src/wasm/*
+          if-no-files-found: error
 
       - name: Run Rust workspace, embedded safety, WASM SDK, and release daemon build
         run: |
@@ -108,6 +85,7 @@ jobs:
           cargo test --manifest-path firmware/sdk-templates/wasm-dsp-plugin/Cargo.toml
           cargo build --manifest-path firmware/sdk-templates/wasm-dsp-plugin/Cargo.toml --target wasm32-unknown-unknown --release
           cargo build --manifest-path software/rust/Cargo.toml --release --bin our-daemon
+          cargo check --manifest-path src-tauri/Cargo.toml
 
       - name: Verify OS builders, variant planner, and data profiles CLI
         run: |
@@ -143,7 +121,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        os: [windows-latest, macos-15-intel, ubuntu-latest]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -156,18 +134,31 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Build UI bundle (embedded into our-daemon)
+      - name: Download WASM pkg artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: wasm-pkg
+          path: software/ui/src/wasm
+
+      - name: Build UI bundle (embedded into our-daemon & desktop)
         working-directory: software/ui
         run: |
           npm ci
           npm run build
 
-      - name: Build release our-daemon binary
+      - name: Install Linux Tauri system packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev pkg-config
+
+      - name: Build release our-daemon and desktop binaries
         shell: bash
         env:
           OUR_RELEASE_VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
         run: |
           cargo build --manifest-path software/rust/Cargo.toml --release --bin our-daemon
+          cargo build --manifest-path src-tauri/Cargo.toml --release --bin open_universal_radio_desktop
 
       - name: Run Rust workspace tests
         shell: bash
@@ -179,11 +170,16 @@ jobs:
         env:
           OUR_RELEASE_VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
         run: |
-          rustup target add x86_64-apple-darwin
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          cargo build --release --bin our-daemon --manifest-path software/rust/Cargo.toml --target aarch64-apple-darwin
           cargo build --release --bin our-daemon --manifest-path software/rust/Cargo.toml --target x86_64-apple-darwin
-          lipo -create -output our-daemon.universal software/rust/target/release/our-daemon software/rust/target/x86_64-apple-darwin/release/our-daemon
+          lipo -create -output our-daemon.universal software/rust/target/aarch64-apple-darwin/release/our-daemon software/rust/target/x86_64-apple-darwin/release/our-daemon
           mv our-daemon.universal software/rust/target/release/our-daemon
-          lipo -archs software/rust/target/release/our-daemon
+          cargo build --release --bin open_universal_radio_desktop --manifest-path src-tauri/Cargo.toml --target aarch64-apple-darwin
+          cargo build --release --bin open_universal_radio_desktop --manifest-path src-tauri/Cargo.toml --target x86_64-apple-darwin
+          lipo -create -output our-desktop.universal src-tauri/target/aarch64-apple-darwin/release/open_universal_radio_desktop src-tauri/target/x86_64-apple-darwin/release/open_universal_radio_desktop
+          mv our-desktop.universal src-tauri/target/release/open_universal_radio_desktop
+          lipo -archs src-tauri/target/release/open_universal_radio_desktop
 
       - name: Make Linux static binaries (x86_64 and aarch64)
         if: runner.os == 'Linux'
@@ -205,15 +201,15 @@ jobs:
           mkdir -p release-dist
           ISO_DIR="$(mktemp -d)"
           if [ "${{ runner.os }}" = "Windows" ]; then
-            cp software/rust/target/release/our-daemon.exe release-dist/OpenUniversalRadio-Windows.exe
+            cp src-tauri/target/release/open_universal_radio_desktop.exe release-dist/OpenUniversalRadio-Windows.exe
             BIN_ABS="$(pwd -W)/release-dist/OpenUniversalRadio-Windows.exe"
             WIN_ISO="$(cd "$ISO_DIR" && pwd -W)"
             (cd "$ISO_DIR" && LOCALAPPDATA="$WIN_ISO/localappdata" HOME="$WIN_ISO/home" "$BIN_ABS" --self-test)
           elif [ "${{ runner.os }}" = "macOS" ]; then
-            tar -czf release-dist/OpenUniversalRadio-macOS.tar.gz -C software/rust/target/release our-daemon
+            tar -czf release-dist/OpenUniversalRadio-macOS.tar.gz -C src-tauri/target/release open_universal_radio_desktop
             tar -xzf release-dist/OpenUniversalRadio-macOS.tar.gz -C "$ISO_DIR"
-            (cd "$ISO_DIR" && HOME="$ISO_DIR/home" ./our-daemon --self-test)
-            rm -f "$ISO_DIR/our-daemon"
+            (cd "$ISO_DIR" && HOME="$ISO_DIR/home" ./open_universal_radio_desktop --self-test)
+            rm -f "$ISO_DIR/open_universal_radio_desktop"
           else
             tar -czf release-dist/OpenUniversalRadio-Linux.tar.gz -C software/rust/target/release our-daemon
             tar -czf release-dist/OpenUniversalRadio-Linux-arm64.tar.gz -C software/rust/target/aarch64-unknown-linux-musl/release our-daemon
@@ -245,6 +241,12 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: "22"
+
+      - name: Download WASM pkg artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: wasm-pkg
+          path: software/ui/src/wasm
 
       - name: Build UI bundle
         working-directory: software/ui
@@ -325,6 +327,12 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Download WASM pkg artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: wasm-pkg
+          path: software/ui/src/wasm
+
       - name: Build Pages UI bundle
         working-directory: software/ui
         run: |
@@ -340,6 +348,8 @@ jobs:
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
+        with:
+          enablement: true
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

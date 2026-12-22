@@ -12,7 +12,7 @@ use axum::extract::{Path as AxumPath, State};
 use axum::http::{HeaderValue, Method, StatusCode};
 use axum::routing::{delete, get, post};
 use axum::{Json, Router};
-use our_contracts::{from_yaml_str, to_yaml, utc_now_iso, OurSystemConfig, RadioMode, TaskDirection};
+use our_contracts::{from_yaml_str, parse_radio_mode, scenario_id_for_task, to_yaml, utc_now_iso, OurSystemConfig, TaskDirection};
 use our_hal::RadioHal;
 use our_planner::{plan_signal_chain, score_tasks, SignalChainRequest};
 use our_sim::VirtualTxEmission;
@@ -460,19 +460,6 @@ async fn get_tasks(State(state): State<DaemonState>) -> Result<Json<Value>, (Sta
     Ok(Json(json!({ "tasks": scored })))
 }
 
-fn scenario_id_for_task(task_id: &str) -> &'static str {
-    match task_id {
-        "track_adsb_1090" => "adsb_airport_approach",
-        "decode_ft8_20m" | "tx_cw_40m" | "tune_hf_shortwave" => "hf_20m_digital_contest",
-        "decode_aprs_2m" | "decode_noaa_apt_137" | "tx_aprs_2m" | "listen_airband" | "listen_noaa_weather" => {
-            "vhf_safety_and_aprs"
-        }
-        "observe_hydrogen_line" => "hydrogen_line_zenith",
-        "decode_ism_sensors" | "tx_ism_lora_915" => "ism_urban_sensors",
-        _ => "fm_city_broadcast",
-    }
-}
-
 async fn post_task_activate(
     State(state): State<DaemonState>,
     AxumPath(id): AxumPath<String>,
@@ -836,18 +823,4 @@ async fn post_safety_reset(
         "state": state_guard.transmit.safety_state(),
         "outputs": out,
     }))
-}
-
-fn parse_radio_mode(mode: &str) -> RadioMode {
-    match mode.to_ascii_uppercase().as_str() {
-        "FM" => RadioMode::FM,
-        "NFM" => RadioMode::NFM,
-        "AM" => RadioMode::AM,
-        "USB" => RadioMode::USB,
-        "LSB" => RadioMode::LSB,
-        "CW" => RadioMode::CW,
-        "FT8" => RadioMode::FT8,
-        "APRS" => RadioMode::APRS,
-        _ => RadioMode::NFM,
-    }
 }

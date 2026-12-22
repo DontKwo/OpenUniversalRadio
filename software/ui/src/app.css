@@ -1,0 +1,13 @@
+html {
+  scroll-padding-top: calc(var(--sp-10) * 3);
+}
+
+.ui-expand-morph[data-open="false"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ui-expand-morph[data-open="true"] {
+  visibility: visible;
+  pointer-events: auto;
+}

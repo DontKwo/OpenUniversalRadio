@@ -25,9 +25,74 @@ impl DataBundle {
     pub fn load_from_dir(root: &Path) -> Result<Self, ContractError> {
         let hf_raw = read_text(&root.join("hardfloor.yaml"))?;
         let hardfloor: HardFloorData = from_yaml_str(&hf_raw)?;
-        hardfloor.validate()?;
-
         let loaded_bandplans: Vec<BandPlanData> = load_yaml_dir(&root.join("bandplans"))?;
+        let cfg_raw = read_text(&root.join("config").join("default_config.yaml"))?;
+        let profiles: Vec<HardwareProfile> = load_yaml_dir(&root.join("profiles"))?;
+        let tasks: Vec<TaskRecipe> = load_yaml_dir(&root.join("tasks"))?;
+        let scenarios: Vec<SimScenario> = load_yaml_dir(&root.join("scenarios"))?;
+        let packs: Vec<InterfacePack> = load_yaml_dir(&root.join("packs"))?;
+        Self::assemble_and_validate(hardfloor, loaded_bandplans, cfg_raw, profiles, tasks, scenarios, packs)
+    }
+
+    pub fn load_from_embedded(entries: &[(&str, &str)]) -> Result<Self, ContractError> {
+        let mut hf_raw: Option<&str> = None;
+        let mut cfg_raw: Option<&str> = None;
+        let mut bandplan_raws: Vec<&str> = Vec::new();
+        let mut profile_raws: Vec<&str> = Vec::new();
+        let mut task_raws: Vec<&str> = Vec::new();
+        let mut scenario_raws: Vec<&str> = Vec::new();
+        let mut pack_raws: Vec<&str> = Vec::new();
+
+        for &(rel_path, content) in entries {
+            let norm = rel_path.replace('\\', "/");
+            if norm == "hardfloor.yaml" {
+                hf_raw = Some(content);
+            } else if norm == "config/default_config.yaml" {
+                cfg_raw = Some(content);
+            } else if norm.starts_with("bandplans/") {
+                bandplan_raws.push(content);
+            } else if norm.starts_with("profiles/") {
+                profile_raws.push(content);
+            } else if norm.starts_with("tasks/") {
+                task_raws.push(content);
+            } else if norm.starts_with("scenarios/") {
+                scenario_raws.push(content);
+            } else if norm.starts_with("packs/") {
+                pack_raws.push(content);
+            }
+        }
+
+        let hf_str = hf_raw.ok_or_else(|| ContractError::Validation {
+            entity: "HardFloorData".to_string(),
+            message: "hardfloor.yaml is required".to_string(),
+        })?;
+        let hardfloor: HardFloorData = from_yaml_str(hf_str)?;
+        let cfg_str = cfg_raw.ok_or_else(|| ContractError::Validation {
+            entity: "OurSystemConfig".to_string(),
+            message: "config/default_config.yaml is required".to_string(),
+        })?;
+
+        Self::assemble_and_validate(
+            hardfloor,
+            parse_yaml_slice(bandplan_raws)?,
+            cfg_str.to_string(),
+            parse_yaml_slice(profile_raws)?,
+            parse_yaml_slice(task_raws)?,
+            parse_yaml_slice(scenario_raws)?,
+            parse_yaml_slice(pack_raws)?,
+        )
+    }
+
+    fn assemble_and_validate(
+        hardfloor: HardFloorData,
+        loaded_bandplans: Vec<BandPlanData>,
+        cfg_raw: String,
+        profiles: Vec<HardwareProfile>,
+        tasks: Vec<TaskRecipe>,
+        scenarios: Vec<SimScenario>,
+        packs: Vec<InterfacePack>,
+    ) -> Result<Self, ContractError> {
+        hardfloor.validate()?;
         let mut bandplans = std::collections::HashMap::new();
         for bp in loaded_bandplans {
             bp.validate()?;
@@ -40,31 +105,20 @@ impl DataBundle {
                 entity: "BandPlanData".to_string(),
                 message: "bandplans/us.yaml is required".to_string(),
             })?;
-
-        let cfg_raw = read_text(&root.join("config").join("default_config.yaml"))?;
         let default_config: OurSystemConfig = from_yaml_str(&cfg_raw)?;
         default_config.validate()?;
-
-        let profiles: Vec<HardwareProfile> = load_yaml_dir(&root.join("profiles"))?;
         for p in &profiles {
             p.validate()?;
         }
-
-        let tasks: Vec<TaskRecipe> = load_yaml_dir(&root.join("tasks"))?;
         for t in &tasks {
             t.validate()?;
         }
-
-        let scenarios: Vec<SimScenario> = load_yaml_dir(&root.join("scenarios"))?;
         for s in &scenarios {
             s.validate()?;
         }
-
-        let packs: Vec<InterfacePack> = load_yaml_dir(&root.join("packs"))?;
         for pk in &packs {
             pk.validate()?;
         }
-
         Ok(Self {
             hardfloor,
             bandplan_us,
@@ -105,6 +159,14 @@ impl DataBundle {
     pub fn scenario_by_id(&self, id: &str) -> Option<&SimScenario> {
         self.scenarios.iter().find(|s| s.id == id)
     }
+}
+
+fn parse_yaml_slice<T: DeserializeOwned>(items: Vec<&str>) -> Result<Vec<T>, ContractError> {
+    let mut out = Vec::with_capacity(items.len());
+    for raw in items {
+        out.push(from_yaml_str(raw)?);
+    }
+    Ok(out)
 }
 
 fn read_text(path: &Path) -> Result<String, ContractError> {

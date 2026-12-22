@@ -1,6 +1,6 @@
 import { ApiClientError, toFriendlyError } from './errors';
 import * as normalizers from './normalizers';
-import { handleStaticApi, isStaticClientOrigin } from './offlineSim';
+import { handleWasmApi, isStaticClientOrigin, stepWasmFrame } from './wasmBridge';
 import { UI_STRINGS } from './strings';
 import type {
   ConfigResponse,
@@ -99,7 +99,7 @@ export class RadioApiClient {
     payload?: unknown,
   ): Promise<TResponse> {
     if (isStaticClientOrigin()) {
-      return handleStaticApi(method, path, payload) as TResponse;
+      return (await handleWasmApi(method, path, payload)) as TResponse;
     }
     const controller = new AbortController();
     const timerHandle = setTimeout(() => controller.abort(), this.timeoutMs);
@@ -480,6 +480,7 @@ export class RadioStreamClient {
   private readonly wsUrl: string;
   private socket: WebSocket | null = null;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  private wasmTimer: ReturnType<typeof setInterval> | null = null;
   private reconnectDelayMs = 600;
   private stopped = false;
 
@@ -497,11 +498,35 @@ export class RadioStreamClient {
   }
 
   public connect(): void {
+    this.stopped = false;
+    if (isStaticClientOrigin()) {
+      this.onStatus(true);
+      if (this.wasmTimer === null && typeof setInterval !== 'undefined') {
+        const pump = (): void => {
+          if (this.stopped) {
+            return;
+          }
+          void stepWasmFrame()
+            .then((raw) => {
+              if (this.stopped) {
+                return;
+              }
+              const normalized = normalizers.normalizeStreamFrame(raw);
+              if (normalized) {
+                this.onFrame(normalized);
+              }
+            })
+            .catch(() => {});
+        };
+        pump();
+        this.wasmTimer = setInterval(pump, 66);
+      }
+      return;
+    }
     if (typeof WebSocket === 'undefined') {
       this.onStatus(false, UI_STRINGS.daemonOfflineDetail);
       return;
     }
-    this.stopped = false;
     this.cleanupSocket();
     try {
       this.socket = new WebSocket(this.wsUrl);
@@ -538,6 +563,10 @@ export class RadioStreamClient {
 
   public disconnect(): void {
     this.stopped = true;
+    if (this.wasmTimer !== null) {
+      clearInterval(this.wasmTimer);
+      this.wasmTimer = null;
+    }
     if (this.reconnectTimer !== null) {
       clearTimeout(this.reconnectTimer);
       this.reconnectTimer = null;

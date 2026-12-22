@@ -31,7 +31,7 @@ fn base_tx_req(freq_hz: f64, power_w: f64) -> TransmitRequest {
 #[cfg(not(feature = "receive-only"))]
 #[test]
 fn hardfloor_strict_classroom_and_typed_confirm_gates_work() {
-    let bundle = load_workspace_bundle(env!("CARGO_MANIFEST_DIR"));
+    let bundle = load_workspace_bundle(env!("CARGO_MANIFEST_DIR")).expect("workspace bundle loads");
     let mut svc = TransmitService::new(bundle.hardfloor.clone(), bundle.bandplan_us.clone());
     let hl2 = bundle.profile_by_id("hermes_lite_2").unwrap();
     let hackrf = bundle.profile_by_id("hackrf_pro").unwrap();
@@ -103,7 +103,7 @@ fn hardfloor_strict_classroom_and_typed_confirm_gates_work() {
 #[cfg(not(feature = "receive-only"))]
 #[test]
 fn above_p0_requires_armed_safety_controller_and_interlock() {
-    let bundle = load_workspace_bundle(env!("CARGO_MANIFEST_DIR"));
+    let bundle = load_workspace_bundle(env!("CARGO_MANIFEST_DIR")).expect("workspace bundle loads");
     let mut svc = TransmitService::new(bundle.hardfloor.clone(), bundle.bandplan_us.clone());
     let hl2 = bundle.profile_by_id("hermes_lite_2").unwrap();
     let lpf = bundle.profile_by_id("flt_hf_vhf_lpf_bank").unwrap();
@@ -184,7 +184,7 @@ fn rf_exposure_link_budget_and_power_budget_calculators_are_physically_accurate(
 #[cfg(feature = "receive-only")]
 #[test]
 fn receive_only_feature_disables_all_transmit_paths() {
-    let bundle = load_workspace_bundle(env!("CARGO_MANIFEST_DIR"));
+    let bundle = load_workspace_bundle(env!("CARGO_MANIFEST_DIR")).expect("workspace bundle loads");
     let mut svc = TransmitService::new(bundle.hardfloor.clone(), bundle.bandplan_us.clone());
     let hl2 = bundle.profile_by_id("hermes_lite_2").unwrap();
     let lpf = bundle.profile_by_id("flt_hf_vhf_lpf_bank").unwrap();
@@ -202,7 +202,7 @@ fn receive_only_feature_disables_all_transmit_paths() {
 #[cfg(not(feature = "receive-only"))]
 #[test]
 fn strict_bandplan_containment_frs_murs_power_nan_and_runtime_variant() {
-    let bundle = load_workspace_bundle(env!("CARGO_MANIFEST_DIR"));
+    let bundle = load_workspace_bundle(env!("CARGO_MANIFEST_DIR")).expect("workspace bundle loads");
     let mut svc = TransmitService::new(bundle.hardfloor.clone(), bundle.bandplan_us.clone());
     let hl2 = bundle.profile_by_id("hermes_lite_2").unwrap();
     let hackrf = bundle.profile_by_id("hackrf_pro").unwrap();
