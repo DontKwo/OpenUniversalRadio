@@ -56,7 +56,7 @@ export function computeNonOverlappingLabels(
       const minX = leftMarginMinX + halfBoxW;
       const maxX = boundsWidth - padding - halfBoxW;
       const textX = Math.max(minX, Math.min(maxX, candidate.anchorX + offsetX));
-      const minY = padding + candidate.boxHeight;
+      const minY = Math.max(24, padding + candidate.boxHeight);
       const maxY = boundsHeight - padding;
       const textY = Math.max(minY, Math.min(maxY, candidate.anchorY + offsetY));
       const box: BoundingBox = {

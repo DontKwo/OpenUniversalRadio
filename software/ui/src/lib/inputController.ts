@@ -1,4 +1,4 @@
-import { get } from 'svelte/store';
+import { getStoreValue } from './observable';
 import { apiClient } from './api';
 import { pushToast } from './errors';
 import {
@@ -55,7 +55,7 @@ const BASE_VIEW_ORDER: ViewId[] = [
 const SKIN_ORDER: DeviceSkin[] = ['desktop', 'portable', 'mobile'];
 
 function getVisibleViews(): ViewId[] {
-  const level = get(activeComplexity);
+  const level = getStoreValue(activeComplexity);
   return level === 'beginner'
     ? BASE_VIEW_ORDER.filter((view) => view !== 'engineering')
     : BASE_VIEW_ORDER;
@@ -63,7 +63,7 @@ function getVisibleViews(): ViewId[] {
 
 export function stepWorkspaceView(delta: number): void {
   const views = getVisibleViews();
-  const currentIdx = views.indexOf(get(activeView));
+  const currentIdx = views.indexOf(getStoreValue(activeView));
   const nextIdx = (Math.max(0, currentIdx) + delta + views.length) % views.length;
   const nextView = views[nextIdx];
   activeView.set(nextView);
@@ -71,15 +71,15 @@ export function stepWorkspaceView(delta: number): void {
 }
 
 export function cycleDeviceSkin(): void {
-  const current = get(activeSkin);
+  const current = getStoreValue(activeSkin);
   const nextSkin = SKIN_ORDER[(SKIN_ORDER.indexOf(current) + 1) % SKIN_ORDER.length];
   activeSkin.set(nextSkin);
   lastInputSummary.set(`Layout -> ${nextSkin}`);
 }
 
 export function stepTuneBySteps(steps: number): void {
-  const status = get(daemonStatus);
-  const stepHz = Math.max(100, get(tuningStepHz));
+  const status = getStoreValue(daemonStatus);
+  const stepHz = Math.max(100, getStoreValue(tuningStepHz));
   const nextHz = Math.max(1_000, status.center_hz + steps * stepHz);
   void tuneRadio(nextHz);
   const khzDelta = ((steps * stepHz) / 1000).toFixed(0);
@@ -98,7 +98,7 @@ function isTextEditableTarget(target: EventTarget | null): boolean {
 }
 
 function closeTopOverlayOrUnkey(): boolean {
-  const status = get(daemonStatus);
+  const status = getStoreValue(daemonStatus);
   if (status.tx_active) {
     void apiClient
       .transmitUnkey()
@@ -109,27 +109,27 @@ function closeTopOverlayOrUnkey(): boolean {
       .catch(() => undefined);
     return true;
   }
-  if (get(showVfoKeypad)) {
+  if (getStoreValue(showVfoKeypad)) {
     showVfoKeypad.set(false);
     return true;
   }
-  if (get(showQuickPalette)) {
+  if (getStoreValue(showQuickPalette)) {
     showQuickPalette.set(false);
     return true;
   }
-  if (get(showControlsModal)) {
+  if (getStoreValue(showControlsModal)) {
     showControlsModal.set(false);
     return true;
   }
-  if (get(showSelfTestModal)) {
+  if (getStoreValue(showSelfTestModal)) {
     showSelfTestModal.set(false);
     return true;
   }
-  if (get(showGodModeDrawer)) {
+  if (getStoreValue(showGodModeDrawer)) {
     showGodModeDrawer.set(false);
     return true;
   }
-  if (get(showWhyDrawer)) {
+  if (getStoreValue(showWhyDrawer)) {
     showWhyDrawer.set(false);
     return true;
   }
@@ -325,7 +325,7 @@ function handleGlobalKeyDown(event: KeyboardEvent): void {
   }
   if (event.key.toLowerCase() === 'm' && !event.ctrlKey && !event.metaKey && !event.altKey) {
     event.preventDefault();
-    const nextAudio = !get(audioEnabled);
+    const nextAudio = !getStoreValue(audioEnabled);
     toggleAudioMonitor(nextAudio);
     lastInputSummary.set(`Key: M (Audio ${nextAudio ? 'ON' : 'OFF'})`);
     return;
@@ -413,7 +413,7 @@ export function installInputController(): () => void {
       }
       if (justPressed(2)) {
         activeInputKind.set('gamepad');
-        const nextAudio = !get(audioEnabled);
+        const nextAudio = !getStoreValue(audioEnabled);
         toggleAudioMonitor(nextAudio);
         lastInputSummary.set(`Gamepad X (Audio ${nextAudio ? 'ON' : 'OFF'})`);
       }
@@ -486,7 +486,7 @@ export function installInputController(): () => void {
   function onGamepadConnected(): void {
     activeInputKind.set('gamepad');
     syncConnectedGamepads();
-    const names = get(connectedGamepads);
+    const names = getStoreValue(connectedGamepads);
     if (names.length > 0) {
       pushToast('info', `Controller paired: ${names[0]}`);
       lastInputSummary.set(`Gamepad: ${names[0]}`);

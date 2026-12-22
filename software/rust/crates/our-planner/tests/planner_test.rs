@@ -5,7 +5,7 @@ use our_planner::{
 };
 
 fn bundle_fixture() -> DataBundle {
-    load_workspace_bundle(env!("CARGO_MANIFEST_DIR"))
+    load_workspace_bundle(env!("CARGO_MANIFEST_DIR")).expect("workspace data bundle loads")
 }
 
 #[test]

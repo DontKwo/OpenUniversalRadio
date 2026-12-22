@@ -282,10 +282,12 @@ impl DaemonState {
             "our_sim",
             true,
             &transmit,
-            initial_psd,
-            initial_cls,
-            None,
-            sim_hal.engine().decoded_events(),
+            StreamFramePayload {
+                bins_dbfs: initial_psd,
+                classified: initial_cls,
+                audio_pcm_b64: None,
+                decoded_events: sim_hal.engine().decoded_events(),
+            },
         );
 
         let inner = AppInner {
@@ -360,10 +362,12 @@ impl DaemonState {
                 &hal_backend,
                 sim_active,
                 &guard.transmit,
-                psd,
-                cls,
-                audio_pcm_b64,
-                events,
+                StreamFramePayload {
+                    bins_dbfs: psd,
+                    classified: cls,
+                    audio_pcm_b64,
+                    decoded_events: events,
+                },
             );
             guard.latest_frame = frame.clone();
             frame
@@ -589,18 +593,27 @@ pub fn build_safety_inputs_with_dt(inner: &AppInner, dt_ms: u32) -> SafetyInputs
     }
 }
 
-#[allow(clippy::too_many_arguments)]
+pub struct StreamFramePayload {
+    pub bins_dbfs: Vec<f32>,
+    pub classified: ClassificationResult,
+    pub audio_pcm_b64: Option<String>,
+    pub decoded_events: Vec<DecodedEvent>,
+}
+
 pub fn build_stream_frame(
     config: &OurSystemConfig,
     sim_hal: &SimHal,
     hal_backend: &str,
     simulation_banner: bool,
     transmit: &TransmitService,
-    bins_dbfs: Vec<f32>,
-    classified: ClassificationResult,
-    audio_pcm_b64: Option<String>,
-    decoded_events: Vec<DecodedEvent>,
+    payload: StreamFramePayload,
 ) -> StreamFrame {
+    let StreamFramePayload {
+        bins_dbfs,
+        classified,
+        audio_pcm_b64,
+        decoded_events,
+    } = payload;
     let mut peak = -140.0_f32;
     let mut sorted = bins_dbfs.clone();
     for &b in &bins_dbfs {

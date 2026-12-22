@@ -51,7 +51,7 @@ Chief & Sole Systems Engineer (Architecture, Contracts, Integration, Final Audit
 ### 5. Frontend GUI & UX Engineer
 - **Owned Paths**: `software/ui/`.
 - **Deliverables**:
-  - Responsive TypeScript + Svelte 4 + Vite 5 SPA styled exclusively through central tokens (`theme.css`) across 6 themes (Modern Dark, Modern Light, High-Contrast WCAG AA, Retro Dial, Dark Tactical, Large-Print).
+  - Responsive TypeScript + React 19 + `@dontkwo/astryx-ui` StyleX + Vite SPA styled exclusively through central tokens (`theme.ts` and `packages/astryx-ui`) across 6 themes (Modern Dark, Modern Light, High-Contrast WCAG AA, Retro Dial, Dark Tactical, Large-Print).
   - Unhideable Safety Strip, Desktop / 800x480 Portable Bezel / 360px Mobile skin switcher, live WebSocket spectrum/waterfall, all 10 home tiles, Config/YAML editor, Firmware Reflasher, AI Workbench permissions diff UI, God-Mode Simulator drawer, Self-Test modal, and "Why?" glossary.
 - **Acceptance Gate**: Production build succeeds cleanly with zero TypeScript errors and zero hardcoded style literals outside theme files.
 

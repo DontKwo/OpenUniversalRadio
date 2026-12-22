@@ -1,8 +1,8 @@
-import { writable } from 'svelte/store';
+import { createObservable } from './observable';
 import { UI_STRINGS } from './strings';
 import type { FriendlyToast } from './types';
 
-export const toastQueue = writable<FriendlyToast[]>([]);
+export const toastQueue = createObservable<FriendlyToast[]>([]);
 
 let nextToastSeq = 1;
 
@@ -45,11 +45,12 @@ export function pushToast(
   const id = `toast_${nextToastSeq}`;
   nextToastSeq += 1;
   toastQueue.update((items) => {
-    const trimmed = items.slice(-3);
+    const trimmed = items.filter((item) => item.message !== message).slice(-1);
     return [...trimmed, { id, severity, message, detail }];
   });
-  if (severity === 'info' && typeof setTimeout !== 'undefined') {
-    setTimeout(() => dismissToast(id), 5000);
+  if ((severity === 'info' || severity === 'warn') && typeof setTimeout !== 'undefined') {
+    const timeoutMs = severity === 'warn' ? 5500 : 4500;
+    setTimeout(() => dismissToast(id), timeoutMs);
   }
 }
 

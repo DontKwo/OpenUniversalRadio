@@ -277,7 +277,7 @@ describe('API client routing and friendly error formatting', () => {
 
 describe('Source hygiene and UI quality invariants', () => {
   it('contains zero hex literals outside theme files, zero console.log, pure ASCII, and valid button testids', () => {
-    const sourceModules = import.meta.glob<string>(['../../**/*.ts', '../../**/*.svelte'], {
+    const sourceModules = import.meta.glob<string>(['../../**/*.ts', '../../**/*.tsx', '!../../wasm/**'], {
       query: '?raw',
       import: 'default',
       eager: true,
@@ -306,7 +306,7 @@ describe('Source hygiene and UI quality invariants', () => {
         expect(hexMatches).toEqual([]);
       }
 
-      if (normalizedPath.endsWith('.svelte')) {
+      if (normalizedPath.endsWith('.tsx')) {
         const buttonPattern = new RegExp('<' + 'button\\b[\\s\\S]*?>', 'g');
         const buttonTags = content.match(buttonPattern) ?? [];
         for (const tag of buttonTags) {

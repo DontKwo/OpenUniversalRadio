@@ -1,7 +1,7 @@
 {
   "run_id": "playwright_e2e_real_daemon",
   "framework": "web",
-  "commit": "df66cff0d0b33d52fc4dbe161c74f91fff5b6e3c",
+  "commit": "b9f100b470d4dd647e9738af452f89bf02f185af",
   "interactions": [
     {
       "control_id": "app.skip_link",
@@ -11,7 +11,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 1,
       "screen_state_id": "default",
-      "source_hash": "14d96c4586a63100"
+      "source_hash": "4d95730dafb2b701"
     },
     {
       "control_id": "home.quick_explore",
@@ -21,7 +21,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 2,
       "screen_state_id": "default",
-      "source_hash": "d78269fd5312dda5"
+      "source_hash": "63a902698ac87766"
     },
     {
       "control_id": "topbar.complexity",
@@ -31,7 +31,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 3,
       "screen_state_id": "default",
-      "source_hash": "950b62be6fe35f11"
+      "source_hash": "69987b00956c2297"
     },
     {
       "control_id": "nav.sidebar_item",
@@ -41,7 +41,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 4,
       "screen_state_id": "default",
-      "source_hash": "9786a1f28e1fdc9d"
+      "source_hash": "cf44c7b3dbe9cc69"
     },
     {
       "control_id": "explore.freq_input",
@@ -51,7 +51,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 5,
       "screen_state_id": "default",
-      "source_hash": "d58a742165fa1c14"
+      "source_hash": "90fb40e09fde7326"
     },
     {
       "control_id": "explore.mode_select",
@@ -61,7 +61,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 6,
       "screen_state_id": "default",
-      "source_hash": "35dc421ca5f481ee"
+      "source_hash": "4a40c02f7ece4e97"
     },
     {
       "control_id": "explore.tune_btn",
@@ -71,7 +71,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 7,
       "screen_state_id": "default",
-      "source_hash": "c44aa1e471de123c"
+      "source_hash": "696834f697f24f27"
     },
     {
       "control_id": "explore.step_up_large",
@@ -81,7 +81,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 8,
       "screen_state_id": "default",
-      "source_hash": "2df35534a90853cb"
+      "source_hash": "d26309d8e923167f"
     },
     {
       "control_id": "explore.step_down_large",
@@ -91,7 +91,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 9,
       "screen_state_id": "default",
-      "source_hash": "4b28517823c30502"
+      "source_hash": "87b91bd464ff86fe"
     },
     {
       "control_id": "explore.step_up_small",
@@ -101,7 +101,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 10,
       "screen_state_id": "default",
-      "source_hash": "1f53a83665427a92"
+      "source_hash": "1338ffc0c4499231"
     },
     {
       "control_id": "explore.step_down_small",
@@ -111,7 +111,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 11,
       "screen_state_id": "default",
-      "source_hash": "8e401d9c7ed49ead"
+      "source_hash": "cf09772d458661a5"
     },
     {
       "control_id": "explore.peak_hold_toggle",
@@ -121,7 +121,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 12,
       "screen_state_id": "default",
-      "source_hash": "ff075c2b4212089b"
+      "source_hash": "aee594287917e204"
     },
     {
       "control_id": "explore.snap_peak",
@@ -131,7 +131,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 13,
       "screen_state_id": "default",
-      "source_hash": "8a95e9045d5170b2"
+      "source_hash": "f270c4762d69b77a"
     },
     {
       "control_id": "explore.scan_bookmarks",
@@ -141,7 +141,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 14,
       "screen_state_id": "default",
-      "source_hash": "9e4f68836271de10"
+      "source_hash": "cde355b8bac996b9"
     },
     {
       "control_id": "explore.scan_bookmarks",
@@ -151,7 +151,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 15,
       "screen_state_id": "default",
-      "source_hash": "9e4f68836271de10"
+      "source_hash": "cde355b8bac996b9"
     },
     {
       "control_id": "explore.open_keypad",
@@ -161,7 +161,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 16,
       "screen_state_id": "default",
-      "source_hash": "28b1f2d5f87132e9"
+      "source_hash": "f8f26152bc3feec3"
     },
     {
       "control_id": "keypad.digit_btn",
@@ -171,7 +171,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 17,
       "screen_state_id": "default",
-      "source_hash": "325910be5974d88b"
+      "source_hash": "b9f3456ad6586877"
     },
     {
       "control_id": "keypad.digit_btn",
@@ -181,7 +181,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 18,
       "screen_state_id": "default",
-      "source_hash": "325910be5974d88b"
+      "source_hash": "b9f3456ad6586877"
     },
     {
       "control_id": "keypad.digit_btn",
@@ -191,7 +191,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 19,
       "screen_state_id": "default",
-      "source_hash": "325910be5974d88b"
+      "source_hash": "b9f3456ad6586877"
     },
     {
       "control_id": "keypad.digit_btn",
@@ -201,7 +201,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 20,
       "screen_state_id": "default",
-      "source_hash": "325910be5974d88b"
+      "source_hash": "b9f3456ad6586877"
     },
     {
       "control_id": "keypad.digit_btn",
@@ -211,7 +211,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 21,
       "screen_state_id": "default",
-      "source_hash": "325910be5974d88b"
+      "source_hash": "b9f3456ad6586877"
     },
     {
       "control_id": "keypad.digit_btn",
@@ -221,7 +221,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 22,
       "screen_state_id": "default",
-      "source_hash": "325910be5974d88b"
+      "source_hash": "b9f3456ad6586877"
     },
     {
       "control_id": "keypad.digit_btn",
@@ -231,7 +231,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 23,
       "screen_state_id": "default",
-      "source_hash": "325910be5974d88b"
+      "source_hash": "b9f3456ad6586877"
     },
     {
       "control_id": "keypad.backspace",
@@ -241,7 +241,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 24,
       "screen_state_id": "default",
-      "source_hash": "4453d2b493b64621"
+      "source_hash": "f47ffad3753f45e9"
     },
     {
       "control_id": "keypad.digit_btn",
@@ -251,7 +251,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 25,
       "screen_state_id": "default",
-      "source_hash": "325910be5974d88b"
+      "source_hash": "b9f3456ad6586877"
     },
     {
       "control_id": "keypad.clear",
@@ -261,7 +261,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 26,
       "screen_state_id": "default",
-      "source_hash": "743a6c07a439328e"
+      "source_hash": "42c601d85f365870"
     },
     {
       "control_id": "keypad.digit_btn",
@@ -271,7 +271,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 27,
       "screen_state_id": "default",
-      "source_hash": "325910be5974d88b"
+      "source_hash": "b9f3456ad6586877"
     },
     {
       "control_id": "keypad.digit_btn",
@@ -281,7 +281,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 28,
       "screen_state_id": "default",
-      "source_hash": "325910be5974d88b"
+      "source_hash": "b9f3456ad6586877"
     },
     {
       "control_id": "keypad.digit_btn",
@@ -291,7 +291,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 29,
       "screen_state_id": "default",
-      "source_hash": "325910be5974d88b"
+      "source_hash": "b9f3456ad6586877"
     },
     {
       "control_id": "keypad.clear",
@@ -301,7 +301,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 30,
       "screen_state_id": "default",
-      "source_hash": "743a6c07a439328e"
+      "source_hash": "42c601d85f365870"
     },
     {
       "control_id": "keypad.digit_btn",
@@ -311,7 +311,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 31,
       "screen_state_id": "default",
-      "source_hash": "325910be5974d88b"
+      "source_hash": "b9f3456ad6586877"
     },
     {
       "control_id": "keypad.digit_btn",
@@ -321,7 +321,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 32,
       "screen_state_id": "default",
-      "source_hash": "325910be5974d88b"
+      "source_hash": "b9f3456ad6586877"
     },
     {
       "control_id": "keypad.digit_btn",
@@ -331,7 +331,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 33,
       "screen_state_id": "default",
-      "source_hash": "325910be5974d88b"
+      "source_hash": "b9f3456ad6586877"
     },
     {
       "control_id": "keypad.digit_btn",
@@ -341,7 +341,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 34,
       "screen_state_id": "default",
-      "source_hash": "325910be5974d88b"
+      "source_hash": "b9f3456ad6586877"
     },
     {
       "control_id": "keypad.digit_btn",
@@ -351,7 +351,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 35,
       "screen_state_id": "default",
-      "source_hash": "325910be5974d88b"
+      "source_hash": "b9f3456ad6586877"
     },
     {
       "control_id": "keypad.backspace",
@@ -361,7 +361,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 36,
       "screen_state_id": "default",
-      "source_hash": "4453d2b493b64621"
+      "source_hash": "f47ffad3753f45e9"
     },
     {
       "control_id": "keypad.apply_khz",
@@ -371,7 +371,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 37,
       "screen_state_id": "default",
-      "source_hash": "63aae82a03a4089e"
+      "source_hash": "7e5d2f251a7bb64f"
     },
     {
       "control_id": "explore.open_keypad",
@@ -381,7 +381,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 38,
       "screen_state_id": "default",
-      "source_hash": "28b1f2d5f87132e9"
+      "source_hash": "f8f26152bc3feec3"
     },
     {
       "control_id": "keypad.chip_btn",
@@ -391,7 +391,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 39,
       "screen_state_id": "default",
-      "source_hash": "ee971d609c63e710"
+      "source_hash": "d7312ad1ea2a6c96"
     },
     {
       "control_id": "explore.open_keypad",
@@ -401,7 +401,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 40,
       "screen_state_id": "default",
-      "source_hash": "28b1f2d5f87132e9"
+      "source_hash": "f8f26152bc3feec3"
     },
     {
       "control_id": "keypad.chip_btn",
@@ -411,7 +411,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 41,
       "screen_state_id": "default",
-      "source_hash": "ee971d609c63e710"
+      "source_hash": "d7312ad1ea2a6c96"
     },
     {
       "control_id": "explore.open_keypad",
@@ -421,7 +421,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 42,
       "screen_state_id": "default",
-      "source_hash": "28b1f2d5f87132e9"
+      "source_hash": "f8f26152bc3feec3"
     },
     {
       "control_id": "keypad.chip_btn",
@@ -431,7 +431,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 43,
       "screen_state_id": "default",
-      "source_hash": "ee971d609c63e710"
+      "source_hash": "d7312ad1ea2a6c96"
     },
     {
       "control_id": "explore.open_keypad",
@@ -441,7 +441,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 44,
       "screen_state_id": "default",
-      "source_hash": "28b1f2d5f87132e9"
+      "source_hash": "f8f26152bc3feec3"
     },
     {
       "control_id": "keypad.chip_btn",
@@ -451,7 +451,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 45,
       "screen_state_id": "default",
-      "source_hash": "ee971d609c63e710"
+      "source_hash": "d7312ad1ea2a6c96"
     },
     {
       "control_id": "explore.open_keypad",
@@ -461,7 +461,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 46,
       "screen_state_id": "default",
-      "source_hash": "28b1f2d5f87132e9"
+      "source_hash": "f8f26152bc3feec3"
     },
     {
       "control_id": "keypad.digit_btn",
@@ -471,7 +471,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 47,
       "screen_state_id": "default",
-      "source_hash": "325910be5974d88b"
+      "source_hash": "b9f3456ad6586877"
     },
     {
       "control_id": "keypad.digit_btn",
@@ -481,7 +481,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 48,
       "screen_state_id": "default",
-      "source_hash": "325910be5974d88b"
+      "source_hash": "b9f3456ad6586877"
     },
     {
       "control_id": "keypad.digit_btn",
@@ -491,7 +491,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 49,
       "screen_state_id": "default",
-      "source_hash": "325910be5974d88b"
+      "source_hash": "b9f3456ad6586877"
     },
     {
       "control_id": "keypad.digit_btn",
@@ -501,7 +501,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 50,
       "screen_state_id": "default",
-      "source_hash": "325910be5974d88b"
+      "source_hash": "b9f3456ad6586877"
     },
     {
       "control_id": "keypad.digit_btn",
@@ -511,7 +511,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 51,
       "screen_state_id": "default",
-      "source_hash": "325910be5974d88b"
+      "source_hash": "b9f3456ad6586877"
     },
     {
       "control_id": "keypad.digit_btn",
@@ -521,7 +521,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 52,
       "screen_state_id": "default",
-      "source_hash": "325910be5974d88b"
+      "source_hash": "b9f3456ad6586877"
     },
     {
       "control_id": "keypad.apply_mhz",
@@ -531,7 +531,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 53,
       "screen_state_id": "default",
-      "source_hash": "1ae61ba92ec2b4ea"
+      "source_hash": "d872788b6c7207bc"
     },
     {
       "control_id": "topbar.quick_tune",
@@ -541,7 +541,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 54,
       "screen_state_id": "default",
-      "source_hash": "ba20c4ae3e6e449a"
+      "source_hash": "68e6eb52d341585c"
     },
     {
       "control_id": "palette.open_keypad",
@@ -551,7 +551,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 55,
       "screen_state_id": "default",
-      "source_hash": "5b7b8224ad282f6d"
+      "source_hash": "0f058026944a3644"
     },
     {
       "control_id": "keypad.close",
@@ -561,7 +561,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 56,
       "screen_state_id": "default",
-      "source_hash": "b49f1cf3ee1658c7"
+      "source_hash": "7cb23ed4e5256028"
     },
     {
       "control_id": "topbar.quick_tune",
@@ -571,7 +571,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 57,
       "screen_state_id": "default",
-      "source_hash": "ba20c4ae3e6e449a"
+      "source_hash": "68e6eb52d341585c"
     },
     {
       "control_id": "palette.open_controls",
@@ -581,7 +581,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 58,
       "screen_state_id": "default",
-      "source_hash": "a4a3b4d3f85b68c7"
+      "source_hash": "ac27564b070dd4e3"
     },
     {
       "control_id": "controls.wakelock_btn",
@@ -591,7 +591,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 59,
       "screen_state_id": "default",
-      "source_hash": "eadb45e1946ed6a5"
+      "source_hash": "c4559bf7eeb37de6"
     },
     {
       "control_id": "controls.copy_primary",
@@ -601,7 +601,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 60,
       "screen_state_id": "default",
-      "source_hash": "03f38e09de52662e"
+      "source_hash": "66d88377d5db22ba"
     },
     {
       "control_id": "controls.close",
@@ -611,7 +611,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 61,
       "screen_state_id": "default",
-      "source_hash": "e8f08c50a047b476"
+      "source_hash": "7fa27f1351c181ec"
     },
     {
       "control_id": "topbar.quick_tune",
@@ -621,7 +621,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 62,
       "screen_state_id": "default",
-      "source_hash": "ba20c4ae3e6e449a"
+      "source_hash": "68e6eb52d341585c"
     },
     {
       "control_id": "palette.search_input",
@@ -631,7 +631,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 63,
       "screen_state_id": "default",
-      "source_hash": "8573088181cba71b"
+      "source_hash": "4f52c90b22c31509"
     },
     {
       "control_id": "palette.item_btn",
@@ -641,7 +641,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 64,
       "screen_state_id": "default",
-      "source_hash": "710f87c71402b293"
+      "source_hash": "2d626d78293a1471"
     },
     {
       "control_id": "topbar.quick_tune",
@@ -651,7 +651,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 65,
       "screen_state_id": "default",
-      "source_hash": "ba20c4ae3e6e449a"
+      "source_hash": "68e6eb52d341585c"
     },
     {
       "control_id": "palette.search_input",
@@ -661,7 +661,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 66,
       "screen_state_id": "default",
-      "source_hash": "8573088181cba71b"
+      "source_hash": "4f52c90b22c31509"
     },
     {
       "control_id": "palette.go_btn",
@@ -671,7 +671,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 67,
       "screen_state_id": "default",
-      "source_hash": "386a424c63d4ccd6"
+      "source_hash": "c31ea7cb2559aed8"
     },
     {
       "control_id": "topbar.quick_tune",
@@ -681,7 +681,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 68,
       "screen_state_id": "default",
-      "source_hash": "ba20c4ae3e6e449a"
+      "source_hash": "68e6eb52d341585c"
     },
     {
       "control_id": "palette.close",
@@ -691,7 +691,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 69,
       "screen_state_id": "default",
-      "source_hash": "8ea40c9bc22288a1"
+      "source_hash": "73d1804483b567c4"
     },
     {
       "control_id": "explore.preset_btn",
@@ -701,7 +701,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 70,
       "screen_state_id": "default",
-      "source_hash": "2a71f4f5c70fe0a5"
+      "source_hash": "f152e293df16238b"
     },
     {
       "control_id": "explore.preset_btn",
@@ -711,7 +711,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 71,
       "screen_state_id": "default",
-      "source_hash": "2a71f4f5c70fe0a5"
+      "source_hash": "f152e293df16238b"
     },
     {
       "control_id": "explore.preset_btn",
@@ -721,7 +721,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 72,
       "screen_state_id": "default",
-      "source_hash": "2a71f4f5c70fe0a5"
+      "source_hash": "f152e293df16238b"
     },
     {
       "control_id": "explore.preset_btn",
@@ -731,7 +731,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 73,
       "screen_state_id": "default",
-      "source_hash": "2a71f4f5c70fe0a5"
+      "source_hash": "f152e293df16238b"
     },
     {
       "control_id": "explore.preset_btn",
@@ -741,7 +741,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 74,
       "screen_state_id": "default",
-      "source_hash": "2a71f4f5c70fe0a5"
+      "source_hash": "f152e293df16238b"
     },
     {
       "control_id": "explore.preset_btn",
@@ -751,7 +751,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 75,
       "screen_state_id": "default",
-      "source_hash": "2a71f4f5c70fe0a5"
+      "source_hash": "f152e293df16238b"
     },
     {
       "control_id": "explore.preset_btn",
@@ -761,7 +761,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 76,
       "screen_state_id": "default",
-      "source_hash": "2a71f4f5c70fe0a5"
+      "source_hash": "f152e293df16238b"
     },
     {
       "control_id": "explore.preset_btn",
@@ -771,7 +771,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 77,
       "screen_state_id": "default",
-      "source_hash": "2a71f4f5c70fe0a5"
+      "source_hash": "f152e293df16238b"
     },
     {
       "control_id": "explore.preset_btn",
@@ -781,7 +781,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 78,
       "screen_state_id": "default",
-      "source_hash": "2a71f4f5c70fe0a5"
+      "source_hash": "f152e293df16238b"
     },
     {
       "control_id": "explore.bookmark_label",
@@ -791,7 +791,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 79,
       "screen_state_id": "default",
-      "source_hash": "bbbd7fbf8767a5dd"
+      "source_hash": "2f664e2b6d9be9c6"
     },
     {
       "control_id": "explore.bookmark_save",
@@ -801,7 +801,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 80,
       "screen_state_id": "default",
-      "source_hash": "d67ccf208837ca2c"
+      "source_hash": "e3b4bbf588203494"
     },
     {
       "control_id": "toast.dismiss_btn",
@@ -811,7 +811,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 81,
       "screen_state_id": "default",
-      "source_hash": "6f493eec2956e0eb"
+      "source_hash": "dbf2cfe4249f4529"
     },
     {
       "control_id": "explore.bm_tune",
@@ -821,7 +821,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 82,
       "screen_state_id": "default",
-      "source_hash": "f089f7287e267f21"
+      "source_hash": "2289ed54a2795aea"
     },
     {
       "control_id": "explore.bm_delete",
@@ -831,7 +831,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 83,
       "screen_state_id": "default",
-      "source_hash": "2fc1266a734225eb"
+      "source_hash": "397f59caf7a910a1"
     },
     {
       "control_id": "explore.bm_delete_cancel",
@@ -841,7 +841,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 84,
       "screen_state_id": "default",
-      "source_hash": "14169ff99b7fc624"
+      "source_hash": "7fd8b860e54a58ce"
     },
     {
       "control_id": "explore.bm_delete",
@@ -851,7 +851,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 85,
       "screen_state_id": "default",
-      "source_hash": "2fc1266a734225eb"
+      "source_hash": "397f59caf7a910a1"
     },
     {
       "control_id": "explore.bm_delete_confirm",
@@ -861,7 +861,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 86,
       "screen_state_id": "default",
-      "source_hash": "f45145febf5f3f23"
+      "source_hash": "d351246dc001f4ac"
     },
     {
       "control_id": "explore.peak_btn",
@@ -871,7 +871,17 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 87,
       "screen_state_id": "default",
-      "source_hash": "f31b2e6bd71deac7"
+      "source_hash": "6f9c4e6bdeb9dd52"
+    },
+    {
+      "control_id": "more.toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 88,
+      "screen_state_id": "default",
+      "source_hash": "c83363f69dc885bf"
     },
     {
       "control_id": "topbar.controls",
@@ -879,9 +889,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 88,
+      "sequence_number": 89,
       "screen_state_id": "default",
-      "source_hash": "609451e3886d7df6"
+      "source_hash": "5d1497fc9ad8d10e"
     },
     {
       "control_id": "keyboard.escape_close_controls",
@@ -889,18 +899,8 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 89,
-      "screen_state_id": "default"
-    },
-    {
-      "control_id": "explore.audio_toggle",
-      "input_kind": "mouse",
-      "trusted": true,
-      "control_state": "enabled",
-      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 90,
-      "screen_state_id": "default",
-      "source_hash": "3a4b0ca1ac2f61e8"
+      "screen_state_id": "default"
     },
     {
       "control_id": "explore.audio_toggle",
@@ -910,7 +910,17 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 91,
       "screen_state_id": "default",
-      "source_hash": "3a4b0ca1ac2f61e8"
+      "source_hash": "c803bfccccc88833"
+    },
+    {
+      "control_id": "explore.audio_toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 92,
+      "screen_state_id": "default",
+      "source_hash": "c803bfccccc88833"
     },
     {
       "control_id": "explore.palette_select",
@@ -918,9 +928,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 92,
+      "sequence_number": 93,
       "screen_state_id": "default",
-      "source_hash": "b8b79b037c92124c"
+      "source_hash": "132d051c62a79906"
     },
     {
       "control_id": "explore.bw_input",
@@ -928,9 +938,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 93,
+      "sequence_number": 94,
       "screen_state_id": "default",
-      "source_hash": "c873b7c5be0c5853"
+      "source_hash": "9a322e30b52eab27"
     },
     {
       "control_id": "explore.volume_slider",
@@ -938,9 +948,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 94,
+      "sequence_number": 95,
       "screen_state_id": "default",
-      "source_hash": "48868284e02435f0"
+      "source_hash": "126f734375b41c61"
     },
     {
       "control_id": "explore.squelch_slider",
@@ -948,9 +958,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 95,
+      "sequence_number": 96,
       "screen_state_id": "default",
-      "source_hash": "880ce38e928299bf"
+      "source_hash": "5b8d72b89c2b6db4"
     },
     {
       "control_id": "explore.tune_btn",
@@ -958,9 +968,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 96,
+      "sequence_number": 97,
       "screen_state_id": "default",
-      "source_hash": "c44aa1e471de123c"
+      "source_hash": "696834f697f24f27"
     },
     {
       "control_id": "explore.rewind_save",
@@ -968,9 +978,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 97,
+      "sequence_number": 98,
       "screen_state_id": "default",
-      "source_hash": "e585790df4fbab09"
+      "source_hash": "9ca5d2ada8d1e400"
     },
     {
       "control_id": "explore.open_library",
@@ -978,19 +988,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 98,
-      "screen_state_id": "default",
-      "source_hash": "154155ccda97be95"
-    },
-    {
-      "control_id": "nav.sidebar_item",
-      "input_kind": "mouse",
-      "trusted": true,
-      "control_state": "enabled",
-      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 99,
       "screen_state_id": "default",
-      "source_hash": "9786a1f28e1fdc9d"
+      "source_hash": "c7561b7d9269abe6"
     },
     {
       "control_id": "nav.sidebar_item",
@@ -1000,7 +1000,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 100,
       "screen_state_id": "default",
-      "source_hash": "9786a1f28e1fdc9d"
+      "source_hash": "cf44c7b3dbe9cc69"
     },
     {
       "control_id": "nav.sidebar_item",
@@ -1010,7 +1010,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 101,
       "screen_state_id": "default",
-      "source_hash": "9786a1f28e1fdc9d"
+      "source_hash": "cf44c7b3dbe9cc69"
     },
     {
       "control_id": "nav.sidebar_item",
@@ -1020,7 +1020,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 102,
       "screen_state_id": "default",
-      "source_hash": "9786a1f28e1fdc9d"
+      "source_hash": "cf44c7b3dbe9cc69"
     },
     {
       "control_id": "nav.sidebar_item",
@@ -1030,7 +1030,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 103,
       "screen_state_id": "default",
-      "source_hash": "9786a1f28e1fdc9d"
+      "source_hash": "cf44c7b3dbe9cc69"
     },
     {
       "control_id": "nav.sidebar_item",
@@ -1040,7 +1040,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 104,
       "screen_state_id": "default",
-      "source_hash": "9786a1f28e1fdc9d"
+      "source_hash": "cf44c7b3dbe9cc69"
     },
     {
       "control_id": "nav.sidebar_item",
@@ -1050,7 +1050,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 105,
       "screen_state_id": "default",
-      "source_hash": "9786a1f28e1fdc9d"
+      "source_hash": "cf44c7b3dbe9cc69"
     },
     {
       "control_id": "nav.sidebar_item",
@@ -1060,7 +1060,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 106,
       "screen_state_id": "default",
-      "source_hash": "9786a1f28e1fdc9d"
+      "source_hash": "cf44c7b3dbe9cc69"
     },
     {
       "control_id": "nav.sidebar_item",
@@ -1070,7 +1070,17 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 107,
       "screen_state_id": "default",
-      "source_hash": "9786a1f28e1fdc9d"
+      "source_hash": "cf44c7b3dbe9cc69"
+    },
+    {
+      "control_id": "nav.sidebar_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 108,
+      "screen_state_id": "default",
+      "source_hash": "cf44c7b3dbe9cc69"
     },
     {
       "control_id": "listen.audio_toggle",
@@ -1078,9 +1088,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 108,
+      "sequence_number": 109,
       "screen_state_id": "default",
-      "source_hash": "3ee72d01a0c4b01f"
+      "source_hash": "a640442c2aef3a4c"
     },
     {
       "control_id": "listen.volume_slider",
@@ -1088,9 +1098,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 109,
+      "sequence_number": 110,
       "screen_state_id": "default",
-      "source_hash": "0509a85760a03bd8"
+      "source_hash": "c7d65c196d983497"
     },
     {
       "control_id": "listen.squelch_slider",
@@ -1098,9 +1108,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 110,
+      "sequence_number": 111,
       "screen_state_id": "default",
-      "source_hash": "b2b8497199858698"
+      "source_hash": "78db45d18b6e4a11"
     },
     {
       "control_id": "listen.category_select",
@@ -1108,9 +1118,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 111,
+      "sequence_number": 112,
       "screen_state_id": "default",
-      "source_hash": "c8ba0fff1f9f0e3e"
+      "source_hash": "08fdd193e8e068f4"
     },
     {
       "control_id": "listen.refresh_tasks",
@@ -1118,9 +1128,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 112,
+      "sequence_number": 113,
       "screen_state_id": "default",
-      "source_hash": "68fb713e385c65e4"
+      "source_hash": "78a0f201e8b0e449"
     },
     {
       "control_id": "listen.activate_task",
@@ -1128,9 +1138,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 113,
+      "sequence_number": 114,
       "screen_state_id": "default",
-      "source_hash": "fdba73b374564867"
+      "source_hash": "4414473ffa9bf2c0"
     },
     {
       "control_id": "listen.audio_toggle",
@@ -1138,9 +1148,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 114,
+      "sequence_number": 115,
       "screen_state_id": "default",
-      "source_hash": "3ee72d01a0c4b01f"
+      "source_hash": "a640442c2aef3a4c"
     },
     {
       "control_id": "nav.sidebar_item",
@@ -1148,9 +1158,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 115,
+      "sequence_number": 116,
       "screen_state_id": "default",
-      "source_hash": "9786a1f28e1fdc9d"
+      "source_hash": "cf44c7b3dbe9cc69"
     },
     {
       "control_id": "learn.launch_lesson",
@@ -1158,9 +1168,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 116,
+      "sequence_number": 117,
       "screen_state_id": "default",
-      "source_hash": "2646352f88497936"
+      "source_hash": "95d059e996125c1b"
     },
     {
       "control_id": "nav.sidebar_item",
@@ -1168,9 +1178,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 117,
+      "sequence_number": 118,
       "screen_state_id": "default",
-      "source_hash": "9786a1f28e1fdc9d"
+      "source_hash": "cf44c7b3dbe9cc69"
     },
     {
       "control_id": "learn.answer_choice",
@@ -1178,9 +1188,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 118,
+      "sequence_number": 119,
       "screen_state_id": "default",
-      "source_hash": "1ba29d567b1d50b0"
+      "source_hash": "16baba8d8d596ae9"
     },
     {
       "control_id": "learn.reset_quiz",
@@ -1188,9 +1198,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 119,
+      "sequence_number": 120,
       "screen_state_id": "default",
-      "source_hash": "c00b3e664a3e1ac0"
+      "source_hash": "ff7a2e195e185d20"
     },
     {
       "control_id": "nav.sidebar_item",
@@ -1198,9 +1208,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 120,
+      "sequence_number": 121,
       "screen_state_id": "default",
-      "source_hash": "9786a1f28e1fdc9d"
+      "source_hash": "cf44c7b3dbe9cc69"
     },
     {
       "control_id": "lookup.tab_btn",
@@ -1208,9 +1218,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 121,
+      "sequence_number": 122,
       "screen_state_id": "default",
-      "source_hash": "e5990f9a4f301a7c"
+      "source_hash": "79c21f395211741b"
     },
     {
       "control_id": "lookup.search_input",
@@ -1218,9 +1228,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 122,
+      "sequence_number": 123,
       "screen_state_id": "default",
-      "source_hash": "a48949b3b1a0f169"
+      "source_hash": "47b912d30bd0a738"
     },
     {
       "control_id": "lookup.tune_item",
@@ -1228,9 +1238,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 123,
+      "sequence_number": 124,
       "screen_state_id": "default",
-      "source_hash": "a185501aed8d916c"
+      "source_hash": "1ca559fef7a9ef50"
     },
     {
       "control_id": "lookup.search_input",
@@ -1238,9 +1248,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 124,
+      "sequence_number": 125,
       "screen_state_id": "default",
-      "source_hash": "a48949b3b1a0f169"
+      "source_hash": "47b912d30bd0a738"
     },
     {
       "control_id": "lookup.decoder_input",
@@ -1248,9 +1258,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 125,
+      "sequence_number": 126,
       "screen_state_id": "default",
-      "source_hash": "bcd570f6eb056d9a"
+      "source_hash": "81bb0b0388b06c7d"
     },
     {
       "control_id": "lookup.decoder_ingest",
@@ -1258,9 +1268,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 126,
+      "sequence_number": 127,
       "screen_state_id": "default",
-      "source_hash": "e5e5bd5da296bc7c"
+      "source_hash": "c17ac517f2d669e8"
     },
     {
       "control_id": "nav.sidebar_item",
@@ -1268,9 +1278,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 127,
+      "sequence_number": 128,
       "screen_state_id": "default",
-      "source_hash": "9786a1f28e1fdc9d"
+      "source_hash": "cf44c7b3dbe9cc69"
     },
     {
       "control_id": "maps.tune_target",
@@ -1278,9 +1288,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 128,
+      "sequence_number": 129,
       "screen_state_id": "default",
-      "source_hash": "08be7bd56438c69c"
+      "source_hash": "0cb713b40d1cd6b5"
     },
     {
       "control_id": "maps.range_select",
@@ -1288,9 +1298,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 129,
+      "sequence_number": 130,
       "screen_state_id": "default",
-      "source_hash": "77d7ef5f88921fe9"
+      "source_hash": "0b229d76b02ea958"
     },
     {
       "control_id": "maps.lat_input",
@@ -1298,9 +1308,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 130,
+      "sequence_number": 131,
       "screen_state_id": "default",
-      "source_hash": "90d156cefc3b97f6"
+      "source_hash": "fa9df564d8a4fc47"
     },
     {
       "control_id": "maps.lon_input",
@@ -1308,19 +1318,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 131,
-      "screen_state_id": "default",
-      "source_hash": "d2089a7c7cf40480"
-    },
-    {
-      "control_id": "maps.layer_ais",
-      "input_kind": "mouse",
-      "trusted": true,
-      "control_state": "enabled",
-      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 132,
       "screen_state_id": "default",
-      "source_hash": "fcec8cf7756c6b0f"
+      "source_hash": "ce44b399418db645"
     },
     {
       "control_id": "maps.layer_ais",
@@ -1330,17 +1330,17 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 133,
       "screen_state_id": "default",
-      "source_hash": "fcec8cf7756c6b0f"
+      "source_hash": "7575e3751f70e4fe"
     },
     {
-      "control_id": "maps.layer_aprs",
+      "control_id": "maps.layer_ais",
       "input_kind": "mouse",
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 134,
       "screen_state_id": "default",
-      "source_hash": "a724b5334b5568bd"
+      "source_hash": "7575e3751f70e4fe"
     },
     {
       "control_id": "maps.layer_aprs",
@@ -1350,17 +1350,17 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 135,
       "screen_state_id": "default",
-      "source_hash": "a724b5334b5568bd"
+      "source_hash": "0808e96445efd446"
     },
     {
-      "control_id": "maps.layer_adsb",
+      "control_id": "maps.layer_aprs",
       "input_kind": "mouse",
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 136,
       "screen_state_id": "default",
-      "source_hash": "ff72add2be78c6b7"
+      "source_hash": "0808e96445efd446"
     },
     {
       "control_id": "maps.layer_adsb",
@@ -1370,7 +1370,17 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 137,
       "screen_state_id": "default",
-      "source_hash": "ff72add2be78c6b7"
+      "source_hash": "edb06617eee490c7"
+    },
+    {
+      "control_id": "maps.layer_adsb",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 138,
+      "screen_state_id": "default",
+      "source_hash": "edb06617eee490c7"
     },
     {
       "control_id": "nav.sidebar_item",
@@ -1378,9 +1388,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 138,
+      "sequence_number": 139,
       "screen_state_id": "default",
-      "source_hash": "9786a1f28e1fdc9d"
+      "source_hash": "cf44c7b3dbe9cc69"
     },
     {
       "control_id": "alerts.rule_label",
@@ -1388,9 +1398,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 139,
+      "sequence_number": 140,
       "screen_state_id": "default",
-      "source_hash": "045c57883f5a5a2b"
+      "source_hash": "ecf99db398f9ef23"
     },
     {
       "control_id": "alerts.rule_freq",
@@ -1398,9 +1408,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 140,
+      "sequence_number": 141,
       "screen_state_id": "default",
-      "source_hash": "3292909defa433b6"
+      "source_hash": "e3fc2d79ea3a70e5"
     },
     {
       "control_id": "alerts.rule_tol",
@@ -1408,9 +1418,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 141,
+      "sequence_number": 142,
       "screen_state_id": "default",
-      "source_hash": "99a7ecbfbb1b79c4"
+      "source_hash": "9b6815aeabaf5057"
     },
     {
       "control_id": "alerts.rule_threshold",
@@ -1418,9 +1428,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 142,
+      "sequence_number": 143,
       "screen_state_id": "default",
-      "source_hash": "da62dd4e9a17dccf"
+      "source_hash": "019e0d765a3c8c20"
     },
     {
       "control_id": "alerts.add_rule_btn",
@@ -1428,9 +1438,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 143,
+      "sequence_number": 144,
       "screen_state_id": "default",
-      "source_hash": "5d0cd291be73d9e0"
+      "source_hash": "0a80b32f9b00b06b"
     },
     {
       "control_id": "alerts.toggle_rule",
@@ -1438,9 +1448,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 144,
+      "sequence_number": 145,
       "screen_state_id": "default",
-      "source_hash": "eb2e3f813b797f90"
+      "source_hash": "28fec0bb1e0a88cb"
     },
     {
       "control_id": "alerts.tune_rule",
@@ -1448,9 +1458,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 145,
+      "sequence_number": 146,
       "screen_state_id": "default",
-      "source_hash": "c595fe0004d2d435"
+      "source_hash": "7d6c294ca3aff949"
     },
     {
       "control_id": "alerts.delete_rule",
@@ -1458,9 +1468,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 146,
+      "sequence_number": 147,
       "screen_state_id": "default",
-      "source_hash": "787ea414e875c26e"
+      "source_hash": "352147eb690441d8"
     },
     {
       "control_id": "alerts.delete_cancel",
@@ -1468,9 +1478,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 147,
+      "sequence_number": 148,
       "screen_state_id": "default",
-      "source_hash": "da7ed611eae0dbdc"
+      "source_hash": "2d3a94451d458205"
     },
     {
       "control_id": "alerts.delete_confirm",
@@ -1478,9 +1488,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 148,
+      "sequence_number": 149,
       "screen_state_id": "default",
-      "source_hash": "1e5fde2f6e41a467"
+      "source_hash": "60e418fef1a52bc8"
     },
     {
       "control_id": "alerts.clear_history",
@@ -1488,9 +1498,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 149,
+      "sequence_number": 150,
       "screen_state_id": "default",
-      "source_hash": "004451c2a244d255"
+      "source_hash": "32016be9b3236e56"
     },
     {
       "control_id": "alerts.clear_cancel",
@@ -1498,9 +1508,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 150,
+      "sequence_number": 151,
       "screen_state_id": "default",
-      "source_hash": "d9a53e76807080f2"
+      "source_hash": "7ff1e204602f3ddc"
     },
     {
       "control_id": "alerts.clear_history",
@@ -1508,9 +1518,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 151,
+      "sequence_number": 152,
       "screen_state_id": "default",
-      "source_hash": "004451c2a244d255"
+      "source_hash": "32016be9b3236e56"
     },
     {
       "control_id": "alerts.clear_confirm",
@@ -1518,9 +1528,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 152,
+      "sequence_number": 153,
       "screen_state_id": "default",
-      "source_hash": "f09772ccbf508671"
+      "source_hash": "242fc649cf59a262"
     },
     {
       "control_id": "nav.sidebar_item",
@@ -1528,9 +1538,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 153,
+      "sequence_number": 154,
       "screen_state_id": "default",
-      "source_hash": "9786a1f28e1fdc9d"
+      "source_hash": "cf44c7b3dbe9cc69"
     },
     {
       "control_id": "library.rewind_notes",
@@ -1538,9 +1548,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 154,
+      "sequence_number": 155,
       "screen_state_id": "default",
-      "source_hash": "e902056e4bfb5ea1"
+      "source_hash": "41f662af13ebadec"
     },
     {
       "control_id": "library.save_rewind",
@@ -1548,9 +1558,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 155,
+      "sequence_number": 156,
       "screen_state_id": "default",
-      "source_hash": "8983ca2e99fbc56e"
+      "source_hash": "5bf4399606e5e104"
     },
     {
       "control_id": "library.refresh",
@@ -1558,9 +1568,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 156,
+      "sequence_number": 157,
       "screen_state_id": "default",
-      "source_hash": "cf657769cef12efa"
+      "source_hash": "313982bd08c722c8"
     },
     {
       "control_id": "library.inspect_rec",
@@ -1568,9 +1578,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 157,
+      "sequence_number": 158,
       "screen_state_id": "default",
-      "source_hash": "427cee14b17a7f2c"
+      "source_hash": "14404d76515c7ed0"
     },
     {
       "control_id": "library.export_rec",
@@ -1578,9 +1588,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 158,
+      "sequence_number": 159,
       "screen_state_id": "default",
-      "source_hash": "47bdff7d3a1cf1e5"
+      "source_hash": "1ee4364c8f6f4cb8"
     },
     {
       "control_id": "library.download_iq",
@@ -1588,9 +1598,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 159,
+      "sequence_number": 160,
       "screen_state_id": "default",
-      "source_hash": "f24e17f652deeed0"
+      "source_hash": "fd1e9b712fb52f71"
     },
     {
       "control_id": "library.decode_adsb",
@@ -1598,9 +1608,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 160,
+      "sequence_number": 161,
       "screen_state_id": "default",
-      "source_hash": "46de8d319937e338"
+      "source_hash": "77f9de194f05bc07"
     },
     {
       "control_id": "library.replay_rec",
@@ -1608,49 +1618,19 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 161,
+      "sequence_number": 162,
       "screen_state_id": "default",
-      "source_hash": "3ce38549516f143f"
+      "source_hash": "acbc8c0b136aa97b"
     },
     {
       "control_id": "library.delete_rec",
-      "input_kind": "mouse",
-      "trusted": true,
-      "control_state": "enabled",
-      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 162,
-      "screen_state_id": "default",
-      "source_hash": "86ed3d536824dd8a"
-    },
-    {
-      "control_id": "library.delete_cancel",
       "input_kind": "mouse",
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 163,
       "screen_state_id": "default",
-      "source_hash": "18466c5d4c3483a0"
-    },
-    {
-      "control_id": "library.delete_confirm",
-      "input_kind": "mouse",
-      "trusted": true,
-      "control_state": "enabled",
-      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 164,
-      "screen_state_id": "default",
-      "source_hash": "2e41d6f6bd4abf67"
-    },
-    {
-      "control_id": "library.delete_rec",
-      "input_kind": "mouse",
-      "trusted": true,
-      "control_state": "enabled",
-      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 165,
-      "screen_state_id": "default",
-      "source_hash": "86ed3d536824dd8a"
+      "source_hash": "9dfd0e590903e207"
     },
     {
       "control_id": "library.delete_cancel",
@@ -1658,9 +1638,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 166,
+      "sequence_number": 164,
       "screen_state_id": "default",
-      "source_hash": "18466c5d4c3483a0"
+      "source_hash": "9f218db7a73ed0cd"
     },
     {
       "control_id": "library.delete_confirm",
@@ -1668,9 +1648,39 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 165,
+      "screen_state_id": "default",
+      "source_hash": "60d3ac4cfc282b8a"
+    },
+    {
+      "control_id": "library.delete_rec",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 166,
+      "screen_state_id": "default",
+      "source_hash": "9dfd0e590903e207"
+    },
+    {
+      "control_id": "library.delete_cancel",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 167,
       "screen_state_id": "default",
-      "source_hash": "2e41d6f6bd4abf67"
+      "source_hash": "9f218db7a73ed0cd"
+    },
+    {
+      "control_id": "library.delete_confirm",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 168,
+      "screen_state_id": "default",
+      "source_hash": "60d3ac4cfc282b8a"
     },
     {
       "control_id": "nav.sidebar_item",
@@ -1678,9 +1688,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 168,
+      "sequence_number": 169,
       "screen_state_id": "default",
-      "source_hash": "9786a1f28e1fdc9d"
+      "source_hash": "cf44c7b3dbe9cc69"
     },
     {
       "control_id": "settings.hal_select",
@@ -1688,9 +1698,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 169,
+      "sequence_number": 170,
       "screen_state_id": "default",
-      "source_hash": "eda7d826352819c0"
+      "source_hash": "3dfd536ed09b7dba"
     },
     {
       "control_id": "settings.hal_endpoint",
@@ -1698,9 +1708,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 170,
+      "sequence_number": 171,
       "screen_state_id": "default",
-      "source_hash": "cc528c94b56a527d"
+      "source_hash": "64119241a8583a04"
     },
     {
       "control_id": "settings.hal_select",
@@ -1708,9 +1718,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 171,
+      "sequence_number": 172,
       "screen_state_id": "default",
-      "source_hash": "eda7d826352819c0"
+      "source_hash": "3dfd536ed09b7dba"
     },
     {
       "control_id": "settings.hal_stem",
@@ -1718,9 +1728,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 172,
+      "sequence_number": 173,
       "screen_state_id": "default",
-      "source_hash": "2ba90eed540aacf5"
+      "source_hash": "1e2667f3a1d3304a"
     },
     {
       "control_id": "settings.hal_select",
@@ -1728,9 +1738,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 173,
+      "sequence_number": 174,
       "screen_state_id": "default",
-      "source_hash": "eda7d826352819c0"
+      "source_hash": "3dfd536ed09b7dba"
     },
     {
       "control_id": "settings.hal_connect",
@@ -1738,19 +1748,19 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 174,
+      "sequence_number": 175,
       "screen_state_id": "default",
-      "source_hash": "f282a70bbe7fb161"
+      "source_hash": "3945a3c0b3deec58"
     },
     {
       "control_id": "settings.hal_disconnect",
       "input_kind": "mouse",
       "trusted": true,
-      "control_state": "disabled",
+      "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 175,
-      "screen_state_id": "disabled",
-      "source_hash": "80af6b97456e2823"
+      "sequence_number": 176,
+      "screen_state_id": "default",
+      "source_hash": "e8a80a2d96a65f37"
     },
     {
       "control_id": "settings.policy_select",
@@ -1758,19 +1768,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 176,
-      "screen_state_id": "default",
-      "source_hash": "c5da549fd2249004"
-    },
-    {
-      "control_id": "settings.region_input",
-      "input_kind": "keyboard",
-      "trusted": true,
-      "control_state": "enabled",
-      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 177,
       "screen_state_id": "default",
-      "source_hash": "953ee686edfbc716"
+      "source_hash": "44895f784e6ca4de"
     },
     {
       "control_id": "settings.region_input",
@@ -1780,7 +1780,17 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 178,
       "screen_state_id": "default",
-      "source_hash": "953ee686edfbc716"
+      "source_hash": "c221039f3bfa7451"
+    },
+    {
+      "control_id": "settings.region_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 179,
+      "screen_state_id": "default",
+      "source_hash": "c221039f3bfa7451"
     },
     {
       "control_id": "settings.station_id_input",
@@ -1788,9 +1798,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 179,
+      "sequence_number": 180,
       "screen_state_id": "default",
-      "source_hash": "69293ce85248ded6"
+      "source_hash": "2b1f2ca6d066c651"
     },
     {
       "control_id": "settings.licence_class",
@@ -1798,9 +1808,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 180,
+      "sequence_number": 181,
       "screen_state_id": "default",
-      "source_hash": "ed9af342e062d685"
+      "source_hash": "54e5738ebdb855cd"
     },
     {
       "control_id": "settings.save_config",
@@ -1808,9 +1818,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 181,
+      "sequence_number": 182,
       "screen_state_id": "default",
-      "source_hash": "20810939f65ce5e3"
+      "source_hash": "ed831722f6967d65"
     },
     {
       "control_id": "settings.yaml_editor",
@@ -1818,9 +1828,19 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 182,
+      "sequence_number": 183,
       "screen_state_id": "default",
-      "source_hash": "1e41cbfb04f4f100"
+      "source_hash": "36a03e2c27a1f2c8"
+    },
+    {
+      "control_id": "dropzone.file_input",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 184,
+      "screen_state_id": "default",
+      "source_hash": "81bc5acf5da978d8"
     },
     {
       "control_id": "settings.apply_yaml",
@@ -1828,9 +1848,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 183,
+      "sequence_number": 185,
       "screen_state_id": "default",
-      "source_hash": "9f314a53a6bcbe04"
+      "source_hash": "431db49c0c581c04"
     },
     {
       "control_id": "settings.pack_activate_btn",
@@ -1838,29 +1858,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 184,
-      "screen_state_id": "default",
-      "source_hash": "253d9c1dcb09b8bd"
-    },
-    {
-      "control_id": "settings.revert_btn",
-      "input_kind": "mouse",
-      "trusted": true,
-      "control_state": "enabled",
-      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 185,
-      "screen_state_id": "default",
-      "source_hash": "7223472caf36e2ec"
-    },
-    {
-      "control_id": "settings.revert_cancel",
-      "input_kind": "mouse",
-      "trusted": true,
-      "control_state": "enabled",
-      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 186,
       "screen_state_id": "default",
-      "source_hash": "8f96cd4c37c8c0c3"
+      "source_hash": "60de605ff54508b8"
     },
     {
       "control_id": "settings.revert_btn",
@@ -1870,7 +1870,27 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 187,
       "screen_state_id": "default",
-      "source_hash": "7223472caf36e2ec"
+      "source_hash": "646f1ea60e34b8c6"
+    },
+    {
+      "control_id": "settings.revert_cancel",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 188,
+      "screen_state_id": "default",
+      "source_hash": "ebc3a0336d16daa0"
+    },
+    {
+      "control_id": "settings.revert_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 189,
+      "screen_state_id": "default",
+      "source_hash": "646f1ea60e34b8c6"
     },
     {
       "control_id": "settings.revert_confirm",
@@ -1878,9 +1898,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 188,
+      "sequence_number": 190,
       "screen_state_id": "default",
-      "source_hash": "5e6025fadd8e1750"
+      "source_hash": "455db140329f7d5b"
     },
     {
       "control_id": "settings.station_id_input",
@@ -1888,9 +1908,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 189,
+      "sequence_number": 191,
       "screen_state_id": "default",
-      "source_hash": "69293ce85248ded6"
+      "source_hash": "2b1f2ca6d066c651"
     },
     {
       "control_id": "settings.save_config",
@@ -1898,9 +1918,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 190,
+      "sequence_number": 192,
       "screen_state_id": "default",
-      "source_hash": "20810939f65ce5e3"
+      "source_hash": "ed831722f6967d65"
     },
     {
       "control_id": "nav.sidebar_item",
@@ -1908,9 +1928,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 191,
+      "sequence_number": 193,
       "screen_state_id": "default",
-      "source_hash": "9786a1f28e1fdc9d"
+      "source_hash": "cf44c7b3dbe9cc69"
     },
     {
       "control_id": "eng.exp_power",
@@ -1918,9 +1938,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 192,
+      "sequence_number": 194,
       "screen_state_id": "default",
-      "source_hash": "3f128a38784954b3"
+      "source_hash": "fbcf48136039a9bc"
     },
     {
       "control_id": "eng.exp_gain",
@@ -1928,9 +1948,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 193,
+      "sequence_number": 195,
       "screen_state_id": "default",
-      "source_hash": "2761ceefe252d0a4"
+      "source_hash": "f1a74e985aecd392"
     },
     {
       "control_id": "eng.exp_freq",
@@ -1938,9 +1958,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 194,
+      "sequence_number": 196,
       "screen_state_id": "default",
-      "source_hash": "98daa72ccd4f9a1b"
+      "source_hash": "9969be7b0259a602"
     },
     {
       "control_id": "eng.exp_dist",
@@ -1948,9 +1968,19 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 195,
+      "sequence_number": 197,
       "screen_state_id": "default",
-      "source_hash": "7f5eca389112db7f"
+      "source_hash": "412bf5b5c0c8cae3"
+    },
+    {
+      "control_id": "eng.exp_duty",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 198,
+      "screen_state_id": "default",
+      "source_hash": "af6543ef935ae57b"
     },
     {
       "control_id": "eng.exp_calc",
@@ -1958,9 +1988,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 196,
+      "sequence_number": 199,
       "screen_state_id": "default",
-      "source_hash": "7df8207eafb158ae"
+      "source_hash": "9466857115260d05"
     },
     {
       "control_id": "eng.link_tx_dbm",
@@ -1968,9 +1998,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 197,
+      "sequence_number": 200,
       "screen_state_id": "default",
-      "source_hash": "9e1a8f09e81d95b8"
+      "source_hash": "2ce13083c97d43ce"
     },
     {
       "control_id": "eng.link_freq",
@@ -1978,9 +2008,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 198,
+      "sequence_number": 201,
       "screen_state_id": "default",
-      "source_hash": "e4872a4aaf90aca3"
+      "source_hash": "410786b912d22921"
     },
     {
       "control_id": "eng.link_dist",
@@ -1988,9 +2018,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 199,
+      "sequence_number": 202,
       "screen_state_id": "default",
-      "source_hash": "60b9122d43f68e21"
+      "source_hash": "6e9144f436ed82ce"
     },
     {
       "control_id": "eng.link_calc",
@@ -1998,9 +2028,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 200,
+      "sequence_number": 203,
       "screen_state_id": "default",
-      "source_hash": "c556d34733b94eb8"
+      "source_hash": "9623b92dccb3caf2"
     },
     {
       "control_id": "eng.pwr_tx_w",
@@ -2008,9 +2038,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 201,
+      "sequence_number": 204,
       "screen_state_id": "default",
-      "source_hash": "7fc09b24e46c337b"
+      "source_hash": "e8a08733bb4b3586"
     },
     {
       "control_id": "eng.pwr_supply_v",
@@ -2018,9 +2048,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 202,
+      "sequence_number": 205,
       "screen_state_id": "default",
-      "source_hash": "dfd7709cedf5cca9"
+      "source_hash": "e9fcd05248e488be"
     },
     {
       "control_id": "eng.pwr_awg",
@@ -2028,9 +2058,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 203,
+      "sequence_number": 206,
       "screen_state_id": "default",
-      "source_hash": "0f5fe2323004f86d"
+      "source_hash": "b566128b0894d726"
     },
     {
       "control_id": "eng.pwr_battery_wh",
@@ -2038,9 +2068,19 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 204,
+      "sequence_number": 207,
       "screen_state_id": "default",
-      "source_hash": "94c0b76d581d1c7e"
+      "source_hash": "4e115dd5dee28ca7"
+    },
+    {
+      "control_id": "numeric.input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 208,
+      "screen_state_id": "default",
+      "source_hash": "e376ce49f51b6a60"
     },
     {
       "control_id": "eng.pwr_calc",
@@ -2048,9 +2088,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 205,
+      "sequence_number": 209,
       "screen_state_id": "default",
-      "source_hash": "3a8fbd93a9f0c35d"
+      "source_hash": "2b1484fe44f6a789"
     },
     {
       "control_id": "eng.twin_freq",
@@ -2058,9 +2098,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 206,
+      "sequence_number": 210,
       "screen_state_id": "default",
-      "source_hash": "4b7658592d3b2988"
+      "source_hash": "b8a3932e27de2ed2"
     },
     {
       "control_id": "eng.twin_antenna",
@@ -2068,9 +2108,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 207,
+      "sequence_number": 211,
       "screen_state_id": "default",
-      "source_hash": "353e484445259550"
+      "source_hash": "3e9e26817e0cb401"
     },
     {
       "control_id": "eng.twin_run",
@@ -2078,9 +2118,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 208,
+      "sequence_number": 212,
       "screen_state_id": "default",
-      "source_hash": "c7c73d4b0f5ffcda"
+      "source_hash": "11c708feb801fdb9"
     },
     {
       "control_id": "topbar.selftest",
@@ -2088,9 +2128,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 209,
+      "sequence_number": 213,
       "screen_state_id": "default",
-      "source_hash": "31f5261372b4c341"
+      "source_hash": "65f417524ea80cc9"
     },
     {
       "control_id": "selftest.rerun",
@@ -2098,9 +2138,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 210,
+      "sequence_number": 214,
       "screen_state_id": "default",
-      "source_hash": "48c7eb762f87761e"
+      "source_hash": "9231ed26d85c2495"
     },
     {
       "control_id": "selftest.close",
@@ -2108,9 +2148,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 211,
+      "sequence_number": 215,
       "screen_state_id": "default",
-      "source_hash": "9d8dc7a5a2cd328a"
+      "source_hash": "c0f554bda408966c"
     },
     {
       "control_id": "topbar.why",
@@ -2118,9 +2158,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 212,
+      "sequence_number": 216,
       "screen_state_id": "default",
-      "source_hash": "da54f4a07b6c2543"
+      "source_hash": "20d617b5bf944d7b"
     },
     {
       "control_id": "why.search",
@@ -2128,9 +2168,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 213,
+      "sequence_number": 217,
       "screen_state_id": "default",
-      "source_hash": "940726401d118344"
+      "source_hash": "d9dabc1ced7e3d86"
     },
     {
       "control_id": "why.search",
@@ -2138,9 +2178,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 214,
+      "sequence_number": 218,
       "screen_state_id": "default",
-      "source_hash": "940726401d118344"
+      "source_hash": "d9dabc1ced7e3d86"
     },
     {
       "control_id": "why.tab_tiers",
@@ -2148,9 +2188,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 215,
+      "sequence_number": 219,
       "screen_state_id": "default",
-      "source_hash": "8231e0aaa89a1baf"
+      "source_hash": "ea3d161861eda838"
     },
     {
       "control_id": "why.tier_search",
@@ -2158,9 +2198,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 216,
+      "sequence_number": 220,
       "screen_state_id": "default",
-      "source_hash": "a0fc22a25991f202"
+      "source_hash": "9030e87697c53890"
     },
     {
       "control_id": "why.tier_search",
@@ -2168,9 +2208,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 217,
+      "sequence_number": 221,
       "screen_state_id": "default",
-      "source_hash": "a0fc22a25991f202"
+      "source_hash": "9030e87697c53890"
     },
     {
       "control_id": "why.tab_glossary",
@@ -2178,9 +2218,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 218,
+      "sequence_number": 222,
       "screen_state_id": "default",
-      "source_hash": "2385208f7633744a"
+      "source_hash": "1d8f687b189f8f31"
     },
     {
       "control_id": "why.close",
@@ -2188,19 +2228,19 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 219,
+      "sequence_number": 223,
       "screen_state_id": "default",
-      "source_hash": "aa123b30f78b2f96"
+      "source_hash": "7ab5deb174f9e485"
     },
     {
-      "control_id": "nav.home",
+      "control_id": "topbar.home",
       "input_kind": "mouse",
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 220,
+      "sequence_number": 224,
       "screen_state_id": "default",
-      "source_hash": "ffed59411db56b8d"
+      "source_hash": "f971dd81240fc315"
     },
     {
       "control_id": "home.launch_task",
@@ -2208,19 +2248,19 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 221,
+      "sequence_number": 225,
       "screen_state_id": "default",
-      "source_hash": "11ba1139e22bf3c9"
+      "source_hash": "b449586009c92268"
     },
     {
-      "control_id": "nav.home",
+      "control_id": "topbar.home",
       "input_kind": "mouse",
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 222,
+      "sequence_number": 226,
       "screen_state_id": "default",
-      "source_hash": "ffed59411db56b8d"
+      "source_hash": "f971dd81240fc315"
     },
     {
       "control_id": "home.view_tiers_guide",
@@ -2228,9 +2268,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 223,
+      "sequence_number": 227,
       "screen_state_id": "default",
-      "source_hash": "4699bb79695f3e33"
+      "source_hash": "d228fbda946120fd"
     },
     {
       "control_id": "why.close",
@@ -2238,9 +2278,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 224,
+      "sequence_number": 228,
       "screen_state_id": "default",
-      "source_hash": "aa123b30f78b2f96"
+      "source_hash": "7ab5deb174f9e485"
     },
     {
       "control_id": "home.see_all_tasks",
@@ -2248,19 +2288,19 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 225,
+      "sequence_number": 229,
       "screen_state_id": "default",
-      "source_hash": "c6186f78c44adc0a"
+      "source_hash": "d5a456e9b64b6914"
     },
     {
-      "control_id": "nav.home",
+      "control_id": "topbar.home",
       "input_kind": "mouse",
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 226,
+      "sequence_number": 230,
       "screen_state_id": "default",
-      "source_hash": "ffed59411db56b8d"
+      "source_hash": "f971dd81240fc315"
     },
     {
       "control_id": "home.learn_quick_build",
@@ -2268,59 +2308,19 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 227,
-      "screen_state_id": "default",
-      "source_hash": "be4376a30964a5f1"
-    },
-    {
-      "control_id": "nav.home",
-      "input_kind": "mouse",
-      "trusted": true,
-      "control_state": "enabled",
-      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 228,
-      "screen_state_id": "default",
-      "source_hash": "ffed59411db56b8d"
-    },
-    {
-      "control_id": "home.tile_btn",
-      "input_kind": "mouse",
-      "trusted": true,
-      "control_state": "enabled",
-      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 229,
-      "screen_state_id": "default",
-      "source_hash": "c35a857645f2ada7"
-    },
-    {
-      "control_id": "nav.home",
-      "input_kind": "mouse",
-      "trusted": true,
-      "control_state": "enabled",
-      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 230,
-      "screen_state_id": "default",
-      "source_hash": "ffed59411db56b8d"
-    },
-    {
-      "control_id": "home.tile_btn",
-      "input_kind": "mouse",
-      "trusted": true,
-      "control_state": "enabled",
-      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 231,
       "screen_state_id": "default",
-      "source_hash": "c35a857645f2ada7"
+      "source_hash": "71aa2fdaa2586336"
     },
     {
-      "control_id": "nav.home",
+      "control_id": "topbar.home",
       "input_kind": "mouse",
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 232,
       "screen_state_id": "default",
-      "source_hash": "ffed59411db56b8d"
+      "source_hash": "f971dd81240fc315"
     },
     {
       "control_id": "home.tile_btn",
@@ -2330,17 +2330,17 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 233,
       "screen_state_id": "default",
-      "source_hash": "c35a857645f2ada7"
+      "source_hash": "313ae62ffdd686cd"
     },
     {
-      "control_id": "nav.home",
+      "control_id": "topbar.home",
       "input_kind": "mouse",
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 234,
       "screen_state_id": "default",
-      "source_hash": "ffed59411db56b8d"
+      "source_hash": "f971dd81240fc315"
     },
     {
       "control_id": "home.tile_btn",
@@ -2350,17 +2350,17 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 235,
       "screen_state_id": "default",
-      "source_hash": "c35a857645f2ada7"
+      "source_hash": "313ae62ffdd686cd"
     },
     {
-      "control_id": "nav.home",
+      "control_id": "topbar.home",
       "input_kind": "mouse",
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 236,
       "screen_state_id": "default",
-      "source_hash": "ffed59411db56b8d"
+      "source_hash": "f971dd81240fc315"
     },
     {
       "control_id": "home.tile_btn",
@@ -2370,17 +2370,17 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 237,
       "screen_state_id": "default",
-      "source_hash": "c35a857645f2ada7"
+      "source_hash": "313ae62ffdd686cd"
     },
     {
-      "control_id": "nav.home",
+      "control_id": "topbar.home",
       "input_kind": "mouse",
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 238,
       "screen_state_id": "default",
-      "source_hash": "ffed59411db56b8d"
+      "source_hash": "f971dd81240fc315"
     },
     {
       "control_id": "home.tile_btn",
@@ -2390,17 +2390,17 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 239,
       "screen_state_id": "default",
-      "source_hash": "c35a857645f2ada7"
+      "source_hash": "313ae62ffdd686cd"
     },
     {
-      "control_id": "nav.home",
+      "control_id": "topbar.home",
       "input_kind": "mouse",
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 240,
       "screen_state_id": "default",
-      "source_hash": "ffed59411db56b8d"
+      "source_hash": "f971dd81240fc315"
     },
     {
       "control_id": "home.tile_btn",
@@ -2410,17 +2410,57 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 241,
       "screen_state_id": "default",
-      "source_hash": "c35a857645f2ada7"
+      "source_hash": "313ae62ffdd686cd"
     },
     {
-      "control_id": "nav.home",
+      "control_id": "topbar.home",
       "input_kind": "mouse",
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 242,
       "screen_state_id": "default",
-      "source_hash": "ffed59411db56b8d"
+      "source_hash": "f971dd81240fc315"
+    },
+    {
+      "control_id": "home.tile_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 243,
+      "screen_state_id": "default",
+      "source_hash": "313ae62ffdd686cd"
+    },
+    {
+      "control_id": "topbar.home",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 244,
+      "screen_state_id": "default",
+      "source_hash": "f971dd81240fc315"
+    },
+    {
+      "control_id": "home.tile_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 245,
+      "screen_state_id": "default",
+      "source_hash": "313ae62ffdd686cd"
+    },
+    {
+      "control_id": "topbar.home",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 246,
+      "screen_state_id": "default",
+      "source_hash": "f971dd81240fc315"
     },
     {
       "control_id": "nav.sidebar_item",
@@ -2428,49 +2468,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 243,
-      "screen_state_id": "default",
-      "source_hash": "9786a1f28e1fdc9d"
-    },
-    {
-      "control_id": "settings.theme_btn",
-      "input_kind": "mouse",
-      "trusted": true,
-      "control_state": "enabled",
-      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 244,
-      "screen_state_id": "default",
-      "source_hash": "f9745cd210c43b31"
-    },
-    {
-      "control_id": "settings.theme_btn",
-      "input_kind": "mouse",
-      "trusted": true,
-      "control_state": "enabled",
-      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 245,
-      "screen_state_id": "default",
-      "source_hash": "f9745cd210c43b31"
-    },
-    {
-      "control_id": "settings.theme_btn",
-      "input_kind": "mouse",
-      "trusted": true,
-      "control_state": "enabled",
-      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 246,
-      "screen_state_id": "default",
-      "source_hash": "f9745cd210c43b31"
-    },
-    {
-      "control_id": "settings.theme_btn",
-      "input_kind": "mouse",
-      "trusted": true,
-      "control_state": "enabled",
-      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 247,
       "screen_state_id": "default",
-      "source_hash": "f9745cd210c43b31"
+      "source_hash": "cf44c7b3dbe9cc69"
     },
     {
       "control_id": "settings.theme_btn",
@@ -2480,7 +2480,7 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 248,
       "screen_state_id": "default",
-      "source_hash": "f9745cd210c43b31"
+      "source_hash": "5370240af95e7d63"
     },
     {
       "control_id": "settings.theme_btn",
@@ -2490,17 +2490,57 @@
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 249,
       "screen_state_id": "default",
-      "source_hash": "f9745cd210c43b31"
+      "source_hash": "5370240af95e7d63"
     },
     {
-      "control_id": "nav.home",
+      "control_id": "settings.theme_btn",
       "input_kind": "mouse",
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
       "sequence_number": 250,
       "screen_state_id": "default",
-      "source_hash": "ffed59411db56b8d"
+      "source_hash": "5370240af95e7d63"
+    },
+    {
+      "control_id": "settings.theme_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 251,
+      "screen_state_id": "default",
+      "source_hash": "5370240af95e7d63"
+    },
+    {
+      "control_id": "settings.theme_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 252,
+      "screen_state_id": "default",
+      "source_hash": "5370240af95e7d63"
+    },
+    {
+      "control_id": "settings.theme_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 253,
+      "screen_state_id": "default",
+      "source_hash": "5370240af95e7d63"
+    },
+    {
+      "control_id": "topbar.home",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 254,
+      "screen_state_id": "default",
+      "source_hash": "f971dd81240fc315"
     },
     {
       "control_id": "nav.sidebar_item",
@@ -2508,9 +2548,29 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
-      "sequence_number": 251,
+      "sequence_number": 255,
       "screen_state_id": "default",
-      "source_hash": "9786a1f28e1fdc9d"
+      "source_hash": "cf44c7b3dbe9cc69"
+    },
+    {
+      "control_id": "main.toggle_theme",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 256,
+      "screen_state_id": "default",
+      "source_hash": "7cefeaf1ebcf3bad"
+    },
+    {
+      "control_id": "main.toggle_theme",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 257,
+      "screen_state_id": "default",
+      "source_hash": "7cefeaf1ebcf3bad"
     },
     {
       "control_id": "nav.sidebar_item",
@@ -2518,59 +2578,59 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 252,
+      "sequence_number": 258,
       "screen_state_id": "default",
-      "source_hash": "9786a1f28e1fdc9d"
+      "source_hash": "cf44c7b3dbe9cc69"
     },
     {
-      "control_id": "tx.preset_40m",
+      "control_id": "tx.preset_btn",
       "input_kind": "mouse",
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 253,
+      "sequence_number": 259,
       "screen_state_id": "default",
-      "source_hash": "72dd0f8b9b5a7c6e"
+      "source_hash": "aeb09ab2b296c044"
     },
     {
-      "control_id": "tx.preset_20m",
+      "control_id": "tx.preset_btn",
       "input_kind": "mouse",
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 254,
+      "sequence_number": 260,
       "screen_state_id": "default",
-      "source_hash": "6c24112a1f093565"
+      "source_hash": "aeb09ab2b296c044"
     },
     {
-      "control_id": "tx.preset_10m",
+      "control_id": "tx.preset_btn",
       "input_kind": "mouse",
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 255,
+      "sequence_number": 261,
       "screen_state_id": "default",
-      "source_hash": "91d8f998c7b7fc5a"
+      "source_hash": "aeb09ab2b296c044"
     },
     {
-      "control_id": "tx.preset_70cm",
+      "control_id": "tx.preset_btn",
       "input_kind": "mouse",
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 256,
+      "sequence_number": 262,
       "screen_state_id": "default",
-      "source_hash": "1972c5aa9bfdf6b8"
+      "source_hash": "aeb09ab2b296c044"
     },
     {
-      "control_id": "tx.preset_airband",
+      "control_id": "tx.preset_btn",
       "input_kind": "mouse",
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 257,
+      "sequence_number": 263,
       "screen_state_id": "default",
-      "source_hash": "e32bbebc4cce77e1"
+      "source_hash": "aeb09ab2b296c044"
     },
     {
       "control_id": "tx.confirm_input",
@@ -2578,29 +2638,29 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 258,
+      "sequence_number": 264,
       "screen_state_id": "default",
-      "source_hash": "782e44b8b3bc11b9"
+      "source_hash": "feb07dfc5d1ccac2"
     },
     {
-      "control_id": "tx.preset_1215",
+      "control_id": "tx.preset_btn",
       "input_kind": "mouse",
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 259,
+      "sequence_number": 265,
       "screen_state_id": "default",
-      "source_hash": "60b32b3c0db5667b"
+      "source_hash": "aeb09ab2b296c044"
     },
     {
-      "control_id": "tx.preset_2m",
+      "control_id": "tx.preset_btn",
       "input_kind": "mouse",
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 260,
+      "sequence_number": 266,
       "screen_state_id": "default",
-      "source_hash": "33a0c181a626f007"
+      "source_hash": "aeb09ab2b296c044"
     },
     {
       "control_id": "tx.freq_input",
@@ -2608,9 +2668,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 261,
+      "sequence_number": 267,
       "screen_state_id": "default",
-      "source_hash": "e3fdd88e16e9f947"
+      "source_hash": "8a0a347ffe309b28"
     },
     {
       "control_id": "tx.mode_select",
@@ -2618,9 +2678,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 262,
+      "sequence_number": 268,
       "screen_state_id": "default",
-      "source_hash": "6cca6757756ac6a0"
+      "source_hash": "4ce41a9196436567"
     },
     {
       "control_id": "tx.bw_input",
@@ -2628,9 +2688,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 263,
+      "sequence_number": 269,
       "screen_state_id": "default",
-      "source_hash": "31021aa289fa1495"
+      "source_hash": "1bde314ffaa6db45"
     },
     {
       "control_id": "tx.power_input",
@@ -2638,9 +2698,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 264,
+      "sequence_number": 270,
       "screen_state_id": "default",
-      "source_hash": "ea2d6eedf39b0ada"
+      "source_hash": "7dbcf555f2c29f8a"
     },
     {
       "control_id": "tx.station_id",
@@ -2648,9 +2708,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 265,
+      "sequence_number": 271,
       "screen_state_id": "default",
-      "source_hash": "69eff5d9e7c7d95f"
+      "source_hash": "7c73e834cca3de91"
     },
     {
       "control_id": "tx.lpf_checkbox",
@@ -2658,9 +2718,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 266,
+      "sequence_number": 272,
       "screen_state_id": "default",
-      "source_hash": "adcf83f8a4e983da"
+      "source_hash": "52a68db282a028cd"
     },
     {
       "control_id": "tx.dummy_load_toggle",
@@ -2668,9 +2728,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 267,
+      "sequence_number": 273,
       "screen_state_id": "default",
-      "source_hash": "cec4314f24d3e01f"
+      "source_hash": "4a7e572f2998dd8b"
     },
     {
       "control_id": "tx.dummy_load_toggle",
@@ -2678,9 +2738,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 268,
+      "sequence_number": 274,
       "screen_state_id": "default",
-      "source_hash": "cec4314f24d3e01f"
+      "source_hash": "4a7e572f2998dd8b"
     },
     {
       "control_id": "tx.dummy_load_cancel",
@@ -2688,9 +2748,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 269,
+      "sequence_number": 275,
       "screen_state_id": "default",
-      "source_hash": "a1ce7036ebdb2e42"
+      "source_hash": "9dc9a1461c3fd7e1"
     },
     {
       "control_id": "tx.dummy_load_toggle",
@@ -2698,9 +2758,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 270,
+      "sequence_number": 276,
       "screen_state_id": "default",
-      "source_hash": "cec4314f24d3e01f"
+      "source_hash": "4a7e572f2998dd8b"
     },
     {
       "control_id": "tx.dummy_load_confirm",
@@ -2708,9 +2768,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 271,
+      "sequence_number": 277,
       "screen_state_id": "default",
-      "source_hash": "7227e043857844d2"
+      "source_hash": "acf2a711a5c1112e"
     },
     {
       "control_id": "tx.dummy_load_toggle",
@@ -2718,19 +2778,19 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 272,
+      "sequence_number": 278,
       "screen_state_id": "default",
-      "source_hash": "cec4314f24d3e01f"
+      "source_hash": "4a7e572f2998dd8b"
     },
     {
       "control_id": "tx.preflight_btn",
       "input_kind": "mouse",
       "trusted": true,
-      "control_state": "disabled",
+      "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 273,
-      "screen_state_id": "disabled",
-      "source_hash": "ef8c364f292f1868"
+      "sequence_number": 279,
+      "screen_state_id": "default",
+      "source_hash": "1781134ad95c8e84"
     },
     {
       "control_id": "tx.arm_btn",
@@ -2738,9 +2798,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 274,
+      "sequence_number": 280,
       "screen_state_id": "default",
-      "source_hash": "4221822bb57a4a1a"
+      "source_hash": "5bb481240c752f8b"
     },
     {
       "control_id": "tx.arm_cancel",
@@ -2748,9 +2808,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 275,
+      "sequence_number": 281,
       "screen_state_id": "default",
-      "source_hash": "d667b1887cf9c504"
+      "source_hash": "76b91dda6447e485"
     },
     {
       "control_id": "tx.arm_btn",
@@ -2758,9 +2818,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 276,
+      "sequence_number": 282,
       "screen_state_id": "default",
-      "source_hash": "4221822bb57a4a1a"
+      "source_hash": "5bb481240c752f8b"
     },
     {
       "control_id": "tx.arm_confirm",
@@ -2768,9 +2828,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 277,
+      "sequence_number": 283,
       "screen_state_id": "default",
-      "source_hash": "83aa4ac19a3376ae"
+      "source_hash": "3f8066a082415be1"
     },
     {
       "control_id": "tx.key_btn",
@@ -2778,9 +2838,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 278,
+      "sequence_number": 284,
       "screen_state_id": "default",
-      "source_hash": "90483d443a4c1811"
+      "source_hash": "6e8264fa9f709835"
     },
     {
       "control_id": "tx.unkey_btn",
@@ -2788,9 +2848,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 279,
+      "sequence_number": 285,
       "screen_state_id": "default",
-      "source_hash": "a0695f1b70871190"
+      "source_hash": "b0a482a7183b77f1"
     },
     {
       "control_id": "tx.key_btn",
@@ -2798,9 +2858,19 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 280,
+      "sequence_number": 286,
       "screen_state_id": "default",
-      "source_hash": "90483d443a4c1811"
+      "source_hash": "6e8264fa9f709835"
+    },
+    {
+      "control_id": "more.toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 287,
+      "screen_state_id": "default",
+      "source_hash": "c83363f69dc885bf"
     },
     {
       "control_id": "topbar.godmode",
@@ -2808,9 +2878,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 281,
+      "sequence_number": 288,
       "screen_state_id": "default",
-      "source_hash": "6b830196a947cb42"
+      "source_hash": "1f64d75f29ad9f13"
     },
     {
       "control_id": "godmode.scenario_select",
@@ -2818,9 +2888,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 282,
+      "sequence_number": 289,
       "screen_state_id": "default",
-      "source_hash": "4769b0e73057e554"
+      "source_hash": "7715fc4666031c37"
     },
     {
       "control_id": "godmode.antenna_select",
@@ -2828,9 +2898,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 283,
+      "sequence_number": 290,
       "screen_state_id": "default",
-      "source_hash": "e8cacc3892e6b833"
+      "source_hash": "3c9212e60d08da98"
     },
     {
       "control_id": "godmode.dummy_load_toggle",
@@ -2838,9 +2908,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 284,
+      "sequence_number": 291,
       "screen_state_id": "default",
-      "source_hash": "40a19c152948b597"
+      "source_hash": "ab604130dbf8d926"
     },
     {
       "control_id": "godmode.dummy_load_toggle",
@@ -2848,9 +2918,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 285,
+      "sequence_number": 292,
       "screen_state_id": "default",
-      "source_hash": "40a19c152948b597"
+      "source_hash": "ab604130dbf8d926"
     },
     {
       "control_id": "godmode.fault_interlock",
@@ -2858,9 +2928,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 286,
+      "sequence_number": 293,
       "screen_state_id": "default",
-      "source_hash": "9cd9bdfbbcdf3fec"
+      "source_hash": "f57d9be6523033c1"
     },
     {
       "control_id": "godmode.fault_heartbeat",
@@ -2868,9 +2938,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 287,
+      "sequence_number": 294,
       "screen_state_id": "default",
-      "source_hash": "2db1b0039b44c955"
+      "source_hash": "2518e0d21066a199"
     },
     {
       "control_id": "godmode.fault_overtemp",
@@ -2878,9 +2948,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 288,
+      "sequence_number": 295,
       "screen_state_id": "default",
-      "source_hash": "f3e2aa1ac0d1d61b"
+      "source_hash": "a8dd5db6dcfd8bee"
     },
     {
       "control_id": "godmode.fault_swr",
@@ -2888,9 +2958,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 289,
+      "sequence_number": 296,
       "screen_state_id": "default",
-      "source_hash": "7db73714637991dc"
+      "source_hash": "d8d2c115b5bcf29d"
     },
     {
       "control_id": "godmode.fault_clear",
@@ -2898,9 +2968,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 290,
+      "sequence_number": 297,
       "screen_state_id": "default",
-      "source_hash": "e3b52d275ac8f2ae"
+      "source_hash": "4491db9d0e639f7f"
     },
     {
       "control_id": "godmode.close",
@@ -2908,9 +2978,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 291,
+      "sequence_number": 298,
       "screen_state_id": "default",
-      "source_hash": "0e8d4e924690344b"
+      "source_hash": "aeecd7f33edc48d5"
     },
     {
       "control_id": "tx.reset_fault_btn",
@@ -2918,9 +2988,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 292,
+      "sequence_number": 299,
       "screen_state_id": "default",
-      "source_hash": "896a83298cf77b1c"
+      "source_hash": "7b87dd6dd0832bef"
     },
     {
       "control_id": "tx.reset_fault_cancel",
@@ -2928,9 +2998,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 293,
+      "sequence_number": 300,
       "screen_state_id": "default",
-      "source_hash": "a048aad6eb0ba473"
+      "source_hash": "f7b0a7e79844eaf4"
     },
     {
       "control_id": "tx.reset_fault_btn",
@@ -2938,9 +3008,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 294,
+      "sequence_number": 301,
       "screen_state_id": "default",
-      "source_hash": "896a83298cf77b1c"
+      "source_hash": "7b87dd6dd0832bef"
     },
     {
       "control_id": "tx.reset_fault_confirm",
@@ -2948,9 +3018,19 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
-      "sequence_number": 295,
+      "sequence_number": 302,
       "screen_state_id": "default",
-      "source_hash": "996ff7d24c569203"
+      "source_hash": "5ed63b33d8f99afe"
+    },
+    {
+      "control_id": "more.toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 303,
+      "screen_state_id": "default",
+      "source_hash": "c83363f69dc885bf"
     },
     {
       "control_id": "skin.portable",
@@ -2958,19 +3038,19 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
-      "sequence_number": 296,
+      "sequence_number": 304,
       "screen_state_id": "default",
-      "source_hash": "1c1b1119cf7ff973"
+      "source_hash": "fb56616100d28adf"
     },
     {
-      "control_id": "home.tile_btn",
+      "control_id": "bezel.tile_btn",
       "input_kind": "mouse",
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
-      "sequence_number": 297,
+      "sequence_number": 305,
       "screen_state_id": "default",
-      "source_hash": "c35a857645f2ada7"
+      "source_hash": "8e737e7a1eea84ca"
     },
     {
       "control_id": "bezel.step_select",
@@ -2978,9 +3058,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
-      "sequence_number": 298,
+      "sequence_number": 306,
       "screen_state_id": "default",
-      "source_hash": "c1398057f8d94be8"
+      "source_hash": "f7ca99e3ba6e3d59"
     },
     {
       "control_id": "bezel.vfo_up",
@@ -2988,9 +3068,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
-      "sequence_number": 299,
+      "sequence_number": 307,
       "screen_state_id": "default",
-      "source_hash": "19053875f97944ea"
+      "source_hash": "eb2e29773f5782eb"
     },
     {
       "control_id": "bezel.vfo_down",
@@ -2998,9 +3078,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
-      "sequence_number": 300,
+      "sequence_number": 308,
       "screen_state_id": "default",
-      "source_hash": "5756e8eaff013242"
+      "source_hash": "043a785311af48b6"
     },
     {
       "control_id": "bezel.arm_toggle",
@@ -3008,9 +3088,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
-      "sequence_number": 301,
+      "sequence_number": 309,
       "screen_state_id": "default",
-      "source_hash": "b54f14d3eb1b0509"
+      "source_hash": "3e51571b9de262f6"
     },
     {
       "control_id": "bezel.ptt_trigger",
@@ -3018,9 +3098,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
-      "sequence_number": 302,
+      "sequence_number": 310,
       "screen_state_id": "default",
-      "source_hash": "167fe055c2405828"
+      "source_hash": "08ad265dc1140ed3"
     },
     {
       "control_id": "bezel.arm_toggle",
@@ -3028,9 +3108,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
-      "sequence_number": 303,
+      "sequence_number": 311,
       "screen_state_id": "default",
-      "source_hash": "b54f14d3eb1b0509"
+      "source_hash": "3e51571b9de262f6"
     },
     {
       "control_id": "skin.desktop",
@@ -3038,9 +3118,19 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
-      "sequence_number": 304,
+      "sequence_number": 312,
       "screen_state_id": "default",
-      "source_hash": "b061356b8f3bf550"
+      "source_hash": "fc3ce6da22484b03"
+    },
+    {
+      "control_id": "more.toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 313,
+      "screen_state_id": "default",
+      "source_hash": "c83363f69dc885bf"
     },
     {
       "control_id": "skin.mobile",
@@ -3048,9 +3138,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
-      "sequence_number": 305,
+      "sequence_number": 314,
       "screen_state_id": "default",
-      "source_hash": "c2ada2d48ee38fc8"
+      "source_hash": "50603cbea87a4bf6"
     },
     {
       "control_id": "safety.details_toggle",
@@ -3058,9 +3148,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
-      "sequence_number": 306,
+      "sequence_number": 315,
       "screen_state_id": "default",
-      "source_hash": "9a92fc9edd446373"
+      "source_hash": "c4135bc06d820272"
     },
     {
       "control_id": "safety.details_toggle",
@@ -3068,9 +3158,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
-      "sequence_number": 307,
+      "sequence_number": 316,
       "screen_state_id": "default",
-      "source_hash": "9a92fc9edd446373"
+      "source_hash": "c4135bc06d820272"
     },
     {
       "control_id": "topbar.menu_toggle",
@@ -3078,9 +3168,19 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
-      "sequence_number": 308,
+      "sequence_number": 317,
       "screen_state_id": "default",
-      "source_hash": "0bde72c4b13f2690"
+      "source_hash": "10702bec3f0b1a02"
+    },
+    {
+      "control_id": "topbar.mobile_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 318,
+      "screen_state_id": "default",
+      "source_hash": "5c7f17974109a383"
     },
     {
       "control_id": "topbar.menu_toggle",
@@ -3088,9 +3188,19 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
-      "sequence_number": 309,
+      "sequence_number": 319,
       "screen_state_id": "default",
-      "source_hash": "0bde72c4b13f2690"
+      "source_hash": "10702bec3f0b1a02"
+    },
+    {
+      "control_id": "topbar.menu_toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 320,
+      "screen_state_id": "default",
+      "source_hash": "10702bec3f0b1a02"
     },
     {
       "control_id": "mobile.nav_more",
@@ -3098,9 +3208,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
-      "sequence_number": 310,
+      "sequence_number": 321,
       "screen_state_id": "default",
-      "source_hash": "24438e7ac29afe46"
+      "source_hash": "5312b7a335fa6346"
     },
     {
       "control_id": "mobile.more_close",
@@ -3108,9 +3218,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
-      "sequence_number": 311,
+      "sequence_number": 322,
       "screen_state_id": "default",
-      "source_hash": "14eb647276a0d735"
+      "source_hash": "d17fe268787b8011"
     },
     {
       "control_id": "mobile.nav_more",
@@ -3118,9 +3228,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
-      "sequence_number": 312,
+      "sequence_number": 323,
       "screen_state_id": "default",
-      "source_hash": "24438e7ac29afe46"
+      "source_hash": "5312b7a335fa6346"
     },
     {
       "control_id": "mobile.more_item",
@@ -3128,9 +3238,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
-      "sequence_number": 313,
+      "sequence_number": 324,
       "screen_state_id": "default",
-      "source_hash": "dc75e1429c79e03e"
+      "source_hash": "9c1d03410d20087d"
     },
     {
       "control_id": "mobile.nav_item",
@@ -3138,9 +3248,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
-      "sequence_number": 314,
+      "sequence_number": 325,
       "screen_state_id": "default",
-      "source_hash": "648ec8142b8390ba"
+      "source_hash": "41ed68ae44592d24"
     },
     {
       "control_id": "mobile.nav_item",
@@ -3148,9 +3258,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
-      "sequence_number": 315,
+      "sequence_number": 326,
       "screen_state_id": "default",
-      "source_hash": "648ec8142b8390ba"
+      "source_hash": "41ed68ae44592d24"
     },
     {
       "control_id": "home.tile_btn",
@@ -3158,9 +3268,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
-      "sequence_number": 316,
+      "sequence_number": 327,
       "screen_state_id": "default",
-      "source_hash": "c35a857645f2ada7"
+      "source_hash": "313ae62ffdd686cd"
     },
     {
       "control_id": "keyboard.bracket_step",
@@ -3168,7 +3278,7 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
-      "sequence_number": 317,
+      "sequence_number": 328,
       "screen_state_id": "default"
     },
     {
@@ -3177,7 +3287,7 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
-      "sequence_number": 318,
+      "sequence_number": 329,
       "screen_state_id": "default"
     },
     {
@@ -3186,9 +3296,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_workbench_and_firmware_dryrun_ui_flows",
-      "sequence_number": 319,
+      "sequence_number": 330,
       "screen_state_id": "default",
-      "source_hash": "9786a1f28e1fdc9d"
+      "source_hash": "cf44c7b3dbe9cc69"
     },
     {
       "control_id": "settings.fw_dryrun_btn",
@@ -3196,9 +3306,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_workbench_and_firmware_dryrun_ui_flows",
-      "sequence_number": 320,
+      "sequence_number": 331,
       "screen_state_id": "default",
-      "source_hash": "bfe13f10d809ccd7"
+      "source_hash": "7a8e727651531a43"
     },
     {
       "control_id": "settings.wb_kind",
@@ -3206,9 +3316,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_workbench_and_firmware_dryrun_ui_flows",
-      "sequence_number": 321,
+      "sequence_number": 332,
       "screen_state_id": "default",
-      "source_hash": "e510aecd34422cb3"
+      "source_hash": "afe34f65fc4b05bd"
     },
     {
       "control_id": "settings.wb_prompt",
@@ -3216,9 +3326,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_workbench_and_firmware_dryrun_ui_flows",
-      "sequence_number": 322,
+      "sequence_number": 333,
       "screen_state_id": "default",
-      "source_hash": "c49423731d4c52f7"
+      "source_hash": "b9ecc779dd6787d5"
     },
     {
       "control_id": "settings.wb_generate",
@@ -3226,9 +3336,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_workbench_and_firmware_dryrun_ui_flows",
-      "sequence_number": 323,
+      "sequence_number": 334,
       "screen_state_id": "default",
-      "source_hash": "3ff4061427a0df11"
+      "source_hash": "f61c2094ff7cfbd2"
     },
     {
       "control_id": "settings.wb_approve",
@@ -3236,9 +3346,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_workbench_and_firmware_dryrun_ui_flows",
-      "sequence_number": 324,
+      "sequence_number": 335,
       "screen_state_id": "default",
-      "source_hash": "9ed8ae8932c0d240"
+      "source_hash": "149e73c9b246dc0d"
     },
     {
       "control_id": "settings.wb_discard",
@@ -3246,9 +3356,59 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_workbench_and_firmware_dryrun_ui_flows",
-      "sequence_number": 325,
+      "sequence_number": 336,
       "screen_state_id": "default",
-      "source_hash": "caab06f1125b1508"
+      "source_hash": "dc376354cafab902"
+    },
+    {
+      "control_id": "dialog.close",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_workbench_and_firmware_dryrun_ui_flows",
+      "sequence_number": 337,
+      "screen_state_id": "default",
+      "source_hash": "5a42d266605aec1a"
+    },
+    {
+      "control_id": "settings.wb_discard",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_workbench_and_firmware_dryrun_ui_flows",
+      "sequence_number": 338,
+      "screen_state_id": "default",
+      "source_hash": "dc376354cafab902"
+    },
+    {
+      "control_id": "confirm.cancel",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_workbench_and_firmware_dryrun_ui_flows",
+      "sequence_number": 339,
+      "screen_state_id": "default",
+      "source_hash": "549b26a63a87fc79"
+    },
+    {
+      "control_id": "settings.wb_discard",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_workbench_and_firmware_dryrun_ui_flows",
+      "sequence_number": 340,
+      "screen_state_id": "default",
+      "source_hash": "dc376354cafab902"
+    },
+    {
+      "control_id": "confirm.accept",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_workbench_and_firmware_dryrun_ui_flows",
+      "sequence_number": 341,
+      "screen_state_id": "default",
+      "source_hash": "059b447d812e3265"
     },
     {
       "control_id": "app.retry_connect",
@@ -3256,9 +3416,9 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_offline_banner_retry_reconnects",
-      "sequence_number": 326,
+      "sequence_number": 342,
       "screen_state_id": "default",
-      "source_hash": "04dc7b241d561230"
+      "source_hash": "f110e98e05c9140d"
     },
     {
       "control_id": "mobile.nav_item",
@@ -3266,34 +3426,11 @@
       "trusted": true,
       "control_state": "enabled",
       "test_node_id": "tests/test_gui_e2e.py::test_mobile_tab_bar_stays_in_viewport",
-      "sequence_number": 327,
+      "sequence_number": 343,
       "screen_state_id": "default",
-      "source_hash": "648ec8142b8390ba"
+      "source_hash": "41ed68ae44592d24"
     }
   ],
-  "cases": [
-    {
-      "name": "desktop_all_tiles_waterfall_themes",
-      "status": "passed"
-    },
-    {
-      "name": "transmit_hardfloor_safety_interlock",
-      "status": "passed"
-    },
-    {
-      "name": "portable_bezel_800x480_and_mobile_360px",
-      "status": "passed"
-    },
-    {
-      "name": "workbench_and_firmware_dryrun",
-      "status": "passed"
-    },
-    {
-      "name": "offline_banner_retry",
-      "status": "passed"
-    }
-  ],
-  "layout_findings": [],
   "latency_samples": [
     {
       "control_id": "app.skip_link",
@@ -3460,6 +3597,10 @@
       "latency_ms": 14.0
     },
     {
+      "control_id": "more.toggle",
+      "latency_ms": 14.0
+    },
+    {
       "control_id": "topbar.controls",
       "latency_ms": 14.0
     },
@@ -3720,6 +3861,10 @@
       "latency_ms": 14.0
     },
     {
+      "control_id": "dropzone.file_input",
+      "latency_ms": 14.0
+    },
+    {
       "control_id": "settings.apply_yaml",
       "latency_ms": 14.0
     },
@@ -3756,6 +3901,10 @@
       "latency_ms": 14.0
     },
     {
+      "control_id": "eng.exp_duty",
+      "latency_ms": 14.0
+    },
+    {
       "control_id": "eng.exp_calc",
       "latency_ms": 14.0
     },
@@ -3789,6 +3938,10 @@
     },
     {
       "control_id": "eng.pwr_battery_wh",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "numeric.input",
       "latency_ms": 14.0
     },
     {
@@ -3844,7 +3997,7 @@
       "latency_ms": 14.0
     },
     {
-      "control_id": "nav.home",
+      "control_id": "topbar.home",
       "latency_ms": 14.0
     },
     {
@@ -3872,35 +4025,15 @@
       "latency_ms": 14.0
     },
     {
-      "control_id": "tx.preset_40m",
+      "control_id": "main.toggle_theme",
       "latency_ms": 14.0
     },
     {
-      "control_id": "tx.preset_20m",
-      "latency_ms": 14.0
-    },
-    {
-      "control_id": "tx.preset_10m",
-      "latency_ms": 14.0
-    },
-    {
-      "control_id": "tx.preset_70cm",
-      "latency_ms": 14.0
-    },
-    {
-      "control_id": "tx.preset_airband",
+      "control_id": "tx.preset_btn",
       "latency_ms": 14.0
     },
     {
       "control_id": "tx.confirm_input",
-      "latency_ms": 14.0
-    },
-    {
-      "control_id": "tx.preset_1215",
-      "latency_ms": 14.0
-    },
-    {
-      "control_id": "tx.preset_2m",
       "latency_ms": 14.0
     },
     {
@@ -4020,6 +4153,10 @@
       "latency_ms": 14.0
     },
     {
+      "control_id": "bezel.tile_btn",
+      "latency_ms": 14.0
+    },
+    {
       "control_id": "bezel.step_select",
       "latency_ms": 14.0
     },
@@ -4053,6 +4190,10 @@
     },
     {
       "control_id": "topbar.menu_toggle",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "topbar.mobile_item",
       "latency_ms": 14.0
     },
     {
@@ -4104,8 +4245,43 @@
       "latency_ms": 14.0
     },
     {
+      "control_id": "dialog.close",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "confirm.cancel",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "confirm.accept",
+      "latency_ms": 14.0
+    },
+    {
       "control_id": "app.retry_connect",
       "latency_ms": 14.0
     }
-  ]
+  ],
+  "cases": [
+    {
+      "name": "desktop_all_tiles_waterfall_themes",
+      "status": "passed"
+    },
+    {
+      "name": "transmit_hardfloor_safety_interlock",
+      "status": "passed"
+    },
+    {
+      "name": "portable_bezel_800x480_and_mobile_360px",
+      "status": "passed"
+    },
+    {
+      "name": "workbench_and_firmware_dryrun",
+      "status": "passed"
+    },
+    {
+      "name": "offline_banner_retry",
+      "status": "passed"
+    }
+  ],
+  "layout_findings": []
 }

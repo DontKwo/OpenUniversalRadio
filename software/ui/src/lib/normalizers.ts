@@ -432,6 +432,10 @@ export function normalizeTransmitLog(raw: unknown): TransmitLogEntry[] {
   return list.map((entry) => {
     const rec = asRecord(entry);
     if (typeof rec.center_hz === 'number') {
+      const blockedCode = typeof rec.blocked_by === 'string' ? rec.blocked_by : '';
+      const mappedNote = blockedCode
+        ? (BLOCK_REASON_LABELS[blockedCode] ?? blockedCode)
+        : 'Verified through TransmitService';
       return {
         id: String(rec.id ?? rec.timestamp ?? Math.random()),
         timestamp: asString(rec.timestamp, ''),
@@ -442,7 +446,7 @@ export function normalizeTransmitLog(raw: unknown): TransmitLogEntry[] {
         station_id: asString(rec.station_identifier, ''),
         outcome: asBool(rec.allowed, false) ? 'KEYED' : 'BLOCKED',
         citation: null,
-        notes: asString(rec.blocked_by, 'Verified through TransmitService'),
+        notes: mappedNote,
       };
     }
     return rec as unknown as TransmitLogEntry;

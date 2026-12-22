@@ -6,7 +6,7 @@ Open Universal Radio (OUR) uses a contract-driven modular architecture so laptop
 
 ```
 +-------------------------------------------------------------------+
-| Any Browser / 800x480 Device Screen / Phone (Svelte 4 + TS SPA)   |
+| Any Browser / 800x480 Bezel / Phone (React 19 + Astryx + WASM)    |
 | - Live Canvas Waterfall  - Un-hideable Safety Strip               |
 | - Device Skin + VFO Dial - TX Console & Engineering Calculators   |
 +------------------------------+------------------------------------+

@@ -1,13 +1,13 @@
 # Developer Guide
 
-This guide covers building, running, testing, and extending Open Universal Radio from source across Rust, TypeScript/Svelte, C++20, and Python toolchains.
+This guide covers building, running, testing, and extending Open Universal Radio from source across Rust, React 19 / TypeScript, C++20, and Python toolchains.
 
 ---
 
 ## Toolchain Requirements
 
 - **Rust**: 1.90+ (`cargo`, `rustc`) with `wasm32-unknown-unknown` target installed (`rustup target add wasm32-unknown-unknown`)
-- **Node.js**: 18.12+ and `npm` 8+ (UI dependencies pinned to Vite 5.4 / Svelte 4.2 for Node 18 compatibility)
+- **Node.js**: 20+ and `npm` 10+ (Vite 6 + React 19 + StyleX frontend with compiled `our-wasm`)
 - **C++ Compiler**: `g++` (GCC 13+ / MinGW64 / Clang 16+) supporting `-std=c++20` for native firmware simulator tests
 - **Python**: 3.12+ with `numpy`, `matplotlib`, `pillow`, `pyyaml`, `pytest`, `playwright` invoked via [Astral `uv`](UV_INSTALLATION.md)
 
@@ -32,8 +32,8 @@ npm run verify:fast  # Same without the Playwright E2E
 ```bash
 cd software/ui
 npm install
-npx svelte-check
 npm run build
+npm test
 ```
 
 ### 2. Build and Run `our-daemon` (`software/rust`)
@@ -91,7 +91,7 @@ uv run --no-project --python "<python_exe>" python -m pytest tests/ -v
 - `hardware/` - Multi-tier YAML BOMs (`bom/`), netlists and schematic generators (`schematics/`), parametric `.scad` sources and watertight `.stl` meshes (`cad/`).
 - `firmware/` - RP2040 Safety Controller Rust crate, ESP32-S3/RP2040 C++20 `OurAppFramework`, Raspberry Pi/N100 A/B OS image scripts, and custom firmware SDK templates.
 - `software/rust/` - Multi-crate Rust daemon, DSP, HAL, OUR-Sim, Hard Floor, Safety FSM, Planner, and Transmit Service.
-- `software/ui/` - Responsive Svelte 4 + TypeScript SPA with theme tokens and canvas spectrum/waterfall.
+- `software/ui/` - Responsive React 19 + Astryx StyleX + TypeScript SPA with `our-wasm` and canvas spectrum/waterfall.
 - `software/workbench/` - RF physics engine, schema validator, Template Workbench pipeline, and firmware UF2/OTA packager.
 - `tests/` - Hardware engineering, CAD manifold, Workbench, and live Playwright GUI E2E test suites.
 

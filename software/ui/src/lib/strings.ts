@@ -172,6 +172,9 @@ export const TOOLTIPS = {
   settingsHalSelect: 'Select radio hardware or simulator backend',
   settingsHalEndpoint: 'Enter network TCP host:port endpoint',
   settingsHalStem: 'Enter saved SigMF recording stem',
+  topbarMoreOptions: 'Open developer tools, bezel simulation, and help menu',
+  mobileNavMore: 'Open additional workspaces',
+  mobileMoreClose: 'Close workspace drawer',
   settingsHalConnect: 'Connect selected radio source',
   settingsHalDisconnect: 'Disconnect hardware and return to OUR-Sim',
   settingsPolicySelect: 'Select regulatory policy mode',
@@ -393,6 +396,74 @@ export function formatFrequencyHz(freqHz: number): string {
     return `${(freqHz / 1_000).toFixed(2)} kHz`;
   }
   return `${freqHz.toFixed(0)} Hz`;
+}
+
+export function formatHardwareName(hardwareId: string): string {
+  const known: Record<string, string> = {
+    ant_telescopic_whip: 'Telescopic Whip',
+    ant_vdipole_137: '137 MHz V-Dipole',
+    ant_discone_wideband: 'Wideband Discone',
+    ant_efhw_wire: 'End-Fed Half-Wave Wire',
+    ant_adsb_1090: '1090 MHz ADS-B Collinear',
+    ant_dummy_load_100w: '100 W 50-Ohm Dummy Load',
+    ant_gnss_active_patch: 'GNSS Active Patch',
+    rtl_sdr_v4: 'RTL-SDR Blog V4',
+    hackrf_pro: 'HackRF Pro',
+    adalm_pluto: 'ADALM-Pluto',
+    hermes_lite_2: 'Hermes-Lite 2',
+    sdrplay_rspdx_r2: 'SDRplay RSPdx R2',
+    airspy_hf_discovery: 'Airspy HF+ Discovery',
+    krakensdr_5ch: 'KrakenSDR 5-Channel',
+    amp_p1_vhf_5w: 'P1 5 W VHF/UHF Amplifier',
+    amp_p2_hf_100w: 'P2 100 W HF Amplifier',
+    amp_p3_ldmos_1kw: 'P3 1.5 kW LDMOS Amplifier',
+    flt_fm_notch: 'FM Broadcast Notch Filter',
+    flt_hf_vhf_lpf_bank: 'HF/VHF LPF Bank',
+    lna_wideband_spf5189z: 'Wideband LNA',
+    our_sim: 'OUR-Sim Engine',
+    our_sim_client: 'OUR-Sim WASM',
+  };
+  if (known[hardwareId]) {
+    return known[hardwareId];
+  }
+  return hardwareId
+    .replace(/^ant_|^amp_|^flt_|^lna_/, '')
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+export function formatAlertCode(code: string | null | undefined): string {
+  if (!code) {
+    return '';
+  }
+  const known: Record<string, string> = {
+    drive_ladder: 'Antenna tuner or drive step mismatch detected',
+    hard_floor: 'Blocked by ITU RR 2024 Hard Floor protection',
+    safety_controller_disarmed: 'Safety controller must be armed above 50 mW',
+    safety_controller_fault: 'Latched hardware safety fault active',
+    analog_swr_trip: 'High reflected SWR fault latched',
+    interlock_open: 'Hardware DE-9 safety interlock is open',
+    heartbeat_timeout: 'Watchdog heartbeat signal lost',
+    thermal_over_limit: 'Power amplifier thermal limit exceeded',
+    supply_out_of_range: 'DC supply voltage out of safe range',
+    relay_sense_mismatch: 'T/R relay sense mismatch detected',
+    tot_expired: 'Time-out timer limit reached',
+    missing_lpf_confirm: 'Confirm per-band low-pass filter before transmit',
+    typed_confirmation_required: 'Type CONFIRM to acknowledge sensitive band',
+    overload_clipping: 'ADC input overload clipping',
+    swr_spike: 'High SWR fault simulation active',
+    thermal_throttle: 'Amplifier thermal throttle simulation',
+    low_battery: 'Low battery voltage alert',
+    gps_loss: 'GNSS lock lost',
+    unplugged_antenna: 'No antenna detected on port',
+    heartbeat_loss: 'Watchdog heartbeat fault simulated',
+  };
+  if (known[code]) {
+    return known[code];
+  }
+  return code
+    .replace(/_/g, ' ')
+    .replace(/^\w/, (ch) => ch.toUpperCase());
 }
 
 export function formatBytes(sizeBytes: number): string {

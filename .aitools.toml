@@ -5,6 +5,7 @@ diff_only = false
 
 [ui]
 frameworks = ["web"]
-ui_globs = ["software/ui/src/**/*.svelte", "software/ui/src/**/*.ts"]
-theme_files = ["software/ui/src/lib/theme.css", "software/ui/src/lib/theme.ts", "hardware/schematics/diagram_theme.py", "hardware/cad/cad_theme.py"]
+ui_globs = ["software/ui/src/**/*.tsx", "software/ui/src/**/*.ts"]
+evidence_path = "ui_evidence.json"
+theme_files = ["packages/astryx-ui/src/themeTokens.css", "packages/astryx-ui/src/tokens.stylex.ts", "software/ui/src/lib/tokens.stylex.ts", "software/ui/src/lib/theme.ts", "hardware/schematics/diagram_theme.py", "hardware/cad/cad_theme.py"]
 id_pattern = "^[a-z0-9_]+\\.[a-z0-9_]+$"

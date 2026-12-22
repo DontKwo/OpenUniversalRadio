@@ -1,17 +1,36 @@
+#[cfg(not(target_arch = "wasm32"))]
 use std::time::{SystemTime, UNIX_EPOCH};
 
+#[cfg(target_arch = "wasm32")]
+use std::sync::atomic::{AtomicU64, Ordering};
+
+#[cfg(target_arch = "wasm32")]
+static WASM_CLOCK_MS: AtomicU64 = AtomicU64::new(1_767_225_600_000);
+
+#[cfg(target_arch = "wasm32")]
+pub fn set_wasm_clock_ms(ms: u64) {
+    WASM_CLOCK_MS.store(ms, Ordering::Relaxed);
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub fn set_wasm_clock_ms(_ms: u64) {}
+
 pub fn unix_now_ms() -> u64 {
-    let dur = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default();
-    dur.as_millis() as u64
+    #[cfg(target_arch = "wasm32")]
+    {
+        WASM_CLOCK_MS.fetch_add(16, Ordering::Relaxed)
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let dur = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default();
+        dur.as_millis() as u64
+    }
 }
 
 pub fn utc_now_iso() -> String {
-    let secs = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_secs();
+    let secs = unix_now_ms() / 1_000;
     format_utc_iso(secs)
 }
 

@@ -102,7 +102,7 @@ Source netlist: [06_lite_mcu_pocket_wiring.yaml](../hardware/schematics/netlists
 
 - **MCU Core (`U1` ESP32-S3 or RP2040)**: Powered via a `3.7 V 3000 mAh` LiPo cell protected by a `2 A` polyfuse, `TP4056`/`BQ24074` USB-C charger, master slide switch, and `3.3 V` low-dropout regulator (`VBAT/2` monitored on `GPIO4`).
 - **Broadcast RX + Clock TX (`U2` Si4732 + `U3` Si5351A)**: Share the `400 kHz` I2C bus (`GPIO8`/`GPIO9` with `4.7 kohm` pull-ups). Because the `Si5351A` outputs a harmonic-rich square wave, the output passes through a hardware TX Kill slide switch AND a mandatory 7-pole per-band low-pass filter before reaching the SMA port.
-- **LoRa + TFT UI**: `SX1262` (`+22 dBm`) connects on `SPI1` (`GPIO10-16`) with dedicated band LPF; the `2.8-inch` `ILI9341` TFT uses `SPI2` (`GPIO35-39`); `EC11` rotary encoder (`GPIO1-3`), PTT (`GPIO17`), kill switch sense (`GPIO18`), and audio DAC (`GPIO21`) complete the handheld interface.
+- **LoRa + TFT UI**: `SX1262` (`+22 dBm`) connects on `SPI1` (`GPIO10-16`) with dedicated band LPF, while the `2.8-inch` `ILI9341` TFT uses `SPI2` (`GPIO35-39`). `EC11` rotary encoder (`GPIO1-3`), PTT (`GPIO17`), kill switch sense (`GPIO18`), and audio DAC (`GPIO21`) complete the handheld interface.
 
 ## Related Documentation
 
