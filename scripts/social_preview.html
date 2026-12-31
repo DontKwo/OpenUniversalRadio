@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-theme="modern-dark">
+<head>
+<meta charset="utf-8">
+<title>Open Universal Radio social preview</title>
+<link rel="stylesheet" href="../software/ui/src/lib/theme.css">
+<link rel="stylesheet" href="social_preview_theme.css">
+<style>
+  body { margin: 0; width: var(--sp-width); height: var(--sp-height); overflow: hidden; display: flex; background: var(--bg-primary); color: var(--text-primary); font-family: system-ui, "Segoe UI", sans-serif; }
+  .stripe { width: var(--sp-stripe); background: var(--accent-primary); }
+  .left { width: var(--sp-left-w); padding: var(--sp-pad-left); box-sizing: border-box; }
+  .brand { display: flex; align-items: center; gap: var(--sp-gap-brand); }
+  .brand img { width: var(--sp-icon); height: var(--sp-icon); border-radius: var(--sp-icon-radius); }
+  .brand h1 { margin: 0; font-size: var(--sp-title-size); line-height: 1.05; }
+  .hero { font-size: var(--sp-hero-size); line-height: 1.35; color: var(--text-secondary); margin: var(--sp-hero-margin); }
+  .chips { display: flex; gap: var(--sp-chip-gap); flex-wrap: wrap; }
+  .chip { border: var(--sp-border-w) solid var(--border-strong); border-radius: var(--sp-pill-radius); padding: var(--sp-chip-pad); font-size: var(--sp-chip-size); }
+  .url { display: inline-block; margin-top: var(--sp-url-top); background: var(--accent-primary); color: var(--accent-contrast); border-radius: var(--sp-pill-radius); padding: var(--sp-url-pad); font-size: var(--sp-url-size); font-weight: 600; }
+  .right { flex: 1; padding: var(--sp-pad-right); box-sizing: border-box; }
+  .window { border: var(--sp-border-w) solid var(--border-strong); border-radius: var(--sp-win-radius); overflow: hidden; background: var(--bg-secondary); }
+  .dots { display: flex; gap: var(--sp-dot-gap); padding: var(--sp-dot-pad); }
+  .dots span { width: var(--sp-dot-size); height: var(--sp-dot-size); border-radius: var(--sp-dot-radius); background: var(--border-strong); }
+  .window img { display: block; width: 100%; }
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<div class="left">
+  <div class="brand"><img src="../assets/icon.png" alt=""><h1>Open Universal Radio</h1></div>
+  <p class="hero">Practice software-defined radio with no hardware. Simulated signals and a transmit rule sandbox.</p>
+  <div class="chips"><span class="chip">Windows, macOS, Linux</span><span class="chip">Offline, no account</span><span class="chip">MIT</span></div>
+  <span class="url">github.com/DontKwo/OpenUniversalRadio</span>
+</div>
+<div class="right"><div class="window"><div class="dots"><span></span><span></span><span></span></div><img src="../assets/screenshots/01_desktop_explore.png" alt=""></div></div>
+</body>
+</html>

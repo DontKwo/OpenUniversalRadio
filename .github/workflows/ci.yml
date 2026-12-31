@@ -1,0 +1,582 @@
+# Open Universal Radio CI/CD Workflow
+name: CI & Release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    uses: DontKwo/ai-dev-tools/.github/workflows/reusable-lint.yml@main
+
+  wasm:
+    name: Build WASM & UI Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: software/rust
+
+      - name: Setup sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: software/ui/package-lock.json
+
+      - name: Install wasm-pack
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack
+
+      - name: Build our-wasm and test Astryx React 19 UI SPA
+        env:
+          RUSTC_WRAPPER: sccache
+          SCCACHE_GHA_ENABLED: "true"
+        run: |
+          wasm-pack build software/rust/crates/our-wasm --target web --out-dir ../../../ui/src/wasm
+          npm --prefix software/ui ci
+          npm --prefix software/ui run build
+          npm --prefix software/ui test
+
+      - name: Upload built WASM pkg & UI dist artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-assets
+          path: |
+            software/ui/src/wasm/*
+            software/ui/dist
+          if-no-files-found: error
+
+  test:
+    name: Multi-Language Verification Suite
+    needs: wasm
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown, thumbv6m-none-eabi
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            software/rust
+            firmware/safety-controller
+            firmware/sdk-templates/wasm-dsp-plugin
+            src-tauri
+
+      - name: Setup sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Download built WASM & UI dist artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: web-assets
+          path: software/ui
+
+      - name: Ensure wasm & dist layout
+        run: |
+          mkdir -p software/ui/src/wasm software/ui/dist
+          mv software/ui/*.js software/ui/*.wasm software/ui/*.ts software/ui/package.json software/ui/src/wasm/ 2>/dev/null || true
+
+      - name: Install Linux Tauri system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev pkg-config
+
+      - name: Run Rust workspace, embedded safety, WASM SDK, and release daemon build
+        env:
+          RUSTC_WRAPPER: sccache
+          SCCACHE_GHA_ENABLED: "true"
+        run: |
+          cargo test --manifest-path software/rust/Cargo.toml --workspace
+          cargo check --manifest-path software/rust/Cargo.toml -p our-safety --no-default-features
+          cargo test --manifest-path software/rust/Cargo.toml -p our-transmit --no-default-features --features receive-only
+          cargo check --manifest-path software/rust/Cargo.toml -p our-daemon --no-default-features --features receive-only
+          cargo test --manifest-path firmware/safety-controller/Cargo.toml
+          cargo build --manifest-path firmware/safety-controller/Cargo.toml --target thumbv6m-none-eabi --features rp2040-hal --release
+          uv run --no-project python firmware/safety-controller/build_uf2.py --input-elf firmware/safety-controller/target/thumbv6m-none-eabi/release/our_safety_controller --output /tmp/our_safety_controller.uf2
+          cargo test --manifest-path firmware/sdk-templates/wasm-dsp-plugin/Cargo.toml
+          cargo build --manifest-path firmware/sdk-templates/wasm-dsp-plugin/Cargo.toml --target wasm32-unknown-unknown --release
+          cargo build --manifest-path software/rust/Cargo.toml --release --bin our-daemon
+          cargo check --manifest-path src-tauri/Cargo.toml
+
+      - name: Verify OS builders, variant planner, and data profiles CLI
+        run: |
+          bash firmware/os-image/pi_ab_image.sh --dry-run
+          bash firmware/os-image/n100_image.sh --dry-run
+          uv run --no-project python firmware/os-image/build_variant.py --variant receive-only --dry-run
+          uv run --no-project python -m software.workbench.profile_validator --all data
+
+      - name: Compile and run C++20 firmware simulator tests (all board pin maps)
+        run: |
+          g++ -std=c++20 -Wall -Wextra -Werror -Ifirmware/lite-mcu/include -Ifirmware/lite-mcu/src -Ifirmware/lite-mcu/apps firmware/lite-mcu/sim_host/test_firmware.cpp -o /tmp/test_fw_host
+          /tmp/test_fw_host
+          g++ -std=c++20 -Wall -Wextra -Werror -DBOARD_ESP32S3=1 -Ifirmware/lite-mcu/include -Ifirmware/lite-mcu/src -Ifirmware/lite-mcu/apps firmware/lite-mcu/sim_host/test_firmware.cpp -o /tmp/test_fw_esp32s3
+          /tmp/test_fw_esp32s3
+          g++ -std=c++20 -Wall -Wextra -Werror -DBOARD_RP2040=1 -Ifirmware/lite-mcu/include -Ifirmware/lite-mcu/src -Ifirmware/lite-mcu/apps firmware/lite-mcu/sim_host/test_firmware.cpp -o /tmp/test_fw_rp2040
+          /tmp/test_fw_rp2040
+
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-linux-chromium
+
+      - name: Install Playwright Chromium on cache miss
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: uv run --no-project --with playwright python -m playwright install --with-deps chromium
+
+      - name: Install Playwright OS deps on cache hit
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: uv run --no-project --with playwright python -m playwright install-deps chromium
+
+      - name: Run all Python + Playwright E2E suites
+        run: uv run --no-project --with numpy --with matplotlib --with pillow --with pyyaml --with pytest --with playwright python -m pytest tests/ -v
+
+      - name: Upload fresh screenshots for sync check
+        uses: actions/upload-artifact@v7
+        with:
+          name: fresh-screenshots
+          path: assets/screenshots/*.png
+          if-no-files-found: error
+
+  build:
+    name: Build & Self-Test Standalone Artifacts
+    needs: wasm
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15, ubuntu-latest]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            software/rust
+            firmware/safety-controller
+            src-tauri
+
+      - name: Setup sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: software/ui/package-lock.json
+
+      - name: Download built WASM pkg
+        uses: actions/download-artifact@v8
+        with:
+          name: web-assets
+          path: software/ui
+
+      - name: Restore WASM & UI dist layout and build if needed
+        shell: bash
+        run: |
+          mkdir -p software/ui/src/wasm software/ui/dist
+          mv software/ui/*.js software/ui/*.wasm software/ui/*.ts software/ui/package.json software/ui/src/wasm/ 2>/dev/null || true
+          if [ ! -f software/ui/dist/index.html ]; then
+            npm --prefix software/ui ci
+            npm --prefix software/ui run build
+          fi
+
+      - name: Install Linux Tauri system packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev pkg-config
+
+      - name: Build release our-daemon and desktop binaries
+        shell: bash
+        env:
+          RUSTC_WRAPPER: sccache
+          SCCACHE_GHA_ENABLED: "true"
+          OUR_RELEASE_VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
+        run: |
+          cargo build --manifest-path software/rust/Cargo.toml --release --bin our-daemon
+          cargo build --manifest-path src-tauri/Cargo.toml --release --bin open_universal_radio_desktop
+
+      - name: Run Rust workspace tests
+        shell: bash
+        env:
+          RUSTC_WRAPPER: sccache
+          SCCACHE_GHA_ENABLED: "true"
+        run: cargo test --manifest-path software/rust/Cargo.toml --workspace
+
+      - name: Make macOS universal binary
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          RUSTC_WRAPPER: sccache
+          SCCACHE_GHA_ENABLED: "true"
+          OUR_RELEASE_VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
+        run: |
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          cargo build --release --bin our-daemon --manifest-path software/rust/Cargo.toml --target aarch64-apple-darwin
+          cargo build --release --bin our-daemon --manifest-path software/rust/Cargo.toml --target x86_64-apple-darwin
+          lipo -create -output our-daemon.universal software/rust/target/aarch64-apple-darwin/release/our-daemon software/rust/target/x86_64-apple-darwin/release/our-daemon
+          mv our-daemon.universal software/rust/target/release/our-daemon
+          cargo build --release --bin open_universal_radio_desktop --manifest-path src-tauri/Cargo.toml --target aarch64-apple-darwin
+          cargo build --release --bin open_universal_radio_desktop --manifest-path src-tauri/Cargo.toml --target x86_64-apple-darwin
+          lipo -create -output our-desktop.universal src-tauri/target/aarch64-apple-darwin/release/open_universal_radio_desktop src-tauri/target/x86_64-apple-darwin/release/open_universal_radio_desktop
+          mv our-desktop.universal src-tauri/target/release/open_universal_radio_desktop
+          lipo -archs src-tauri/target/release/open_universal_radio_desktop
+
+      - name: Make Linux static binaries (x86_64 and aarch64)
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          RUSTC_WRAPPER: sccache
+          SCCACHE_GHA_ENABLED: "true"
+          OUR_RELEASE_VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y musl-tools gcc-aarch64-linux-gnu
+          rustup target add x86_64-unknown-linux-musl aarch64-unknown-linux-musl
+          cargo build --release --bin our-daemon --manifest-path software/rust/Cargo.toml --target x86_64-unknown-linux-musl
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER=aarch64-linux-gnu-gcc cargo build --release --bin our-daemon --manifest-path software/rust/Cargo.toml --target aarch64-unknown-linux-musl
+          cp software/rust/target/x86_64-unknown-linux-musl/release/our-daemon software/rust/target/release/our-daemon
+          file software/rust/target/release/our-daemon
+          file software/rust/target/aarch64-unknown-linux-musl/release/our-daemon
+
+      - name: Package standalone our-daemon and run isolated --self-test
+        shell: bash
+        env:
+          RUSTC_WRAPPER: sccache
+          SCCACHE_GHA_ENABLED: "true"
+        run: |
+          mkdir -p release-dist
+          ISO_DIR="$(mktemp -d)"
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            cp src-tauri/target/release/open_universal_radio_desktop.exe release-dist/OpenUniversalRadio-Windows.exe
+            BIN_ABS="$(pwd -W)/release-dist/OpenUniversalRadio-Windows.exe"
+            WIN_ISO="$(cd "$ISO_DIR" && pwd -W)"
+            (cd "$ISO_DIR" && LOCALAPPDATA="$WIN_ISO/localappdata" HOME="$WIN_ISO/home" "$BIN_ABS" --self-test)
+          elif [ "${{ runner.os }}" = "macOS" ]; then
+            mkdir -p stage-mac
+            cp src-tauri/target/release/open_universal_radio_desktop stage-mac/open_universal_radio_desktop
+            cp scripts/install-desktop-tarball.sh stage-mac/install.sh
+            chmod +x stage-mac/install.sh stage-mac/open_universal_radio_desktop
+            tar -czf release-dist/OpenUniversalRadio-macOS.tar.gz -C stage-mac open_universal_radio_desktop install.sh
+            tar -xzf release-dist/OpenUniversalRadio-macOS.tar.gz -C "$ISO_DIR"
+            (cd "$ISO_DIR" && HOME="$ISO_DIR/home" ./open_universal_radio_desktop --self-test)
+          else
+            mkdir -p stage-linux stage-arm64
+            cp software/rust/target/release/our-daemon stage-linux/our-daemon
+            cp scripts/install-tarball.sh stage-linux/install.sh
+            chmod +x stage-linux/install.sh stage-linux/our-daemon
+            tar -czf release-dist/OpenUniversalRadio-Linux.tar.gz -C stage-linux our-daemon install.sh
+            cp software/rust/target/aarch64-unknown-linux-musl/release/our-daemon stage-arm64/our-daemon
+            cp scripts/install-tarball.sh stage-arm64/install.sh
+            chmod +x stage-arm64/install.sh stage-arm64/our-daemon
+            tar -czf release-dist/OpenUniversalRadio-Linux-arm64.tar.gz -C stage-arm64 our-daemon install.sh
+            rustup target add thumbv6m-none-eabi
+            cargo build --manifest-path firmware/safety-controller/Cargo.toml --target thumbv6m-none-eabi --features rp2040-hal --release
+            python3 firmware/safety-controller/build_uf2.py --input-elf firmware/safety-controller/target/thumbv6m-none-eabi/release/our_safety_controller --output release-dist/OpenUniversalRadio-SafetyController-RP2040.uf2
+            tar -xzf release-dist/OpenUniversalRadio-Linux.tar.gz -C "$ISO_DIR"
+            (cd "$ISO_DIR" && HOME="$ISO_DIR/home" XDG_DATA_HOME="$ISO_DIR/xdg" ./our-daemon --self-test)
+          fi
+          rm -rf "$ISO_DIR"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-${{ matrix.os }}
+          path: release-dist/*
+          if-no-files-found: error
+
+  build-android:
+    name: Build Android APK
+    needs: wasm
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Download built UI bundle
+        uses: actions/download-artifact@v8
+        with:
+          name: web-assets
+          path: software/ui
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: "9.9.4"
+
+      - name: Bundle UI into Android Assets
+        run: |
+          rm -rf android/app/src/main/assets
+          mkdir -p android/app/src/main/assets
+          cp -r software/ui/dist/* android/app/src/main/assets/
+
+      - name: Build Signed Release APK
+        env:
+          SIGNING_KEY_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SIGNING_KEY_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          cd android
+          if [ -n "$SIGNING_KEY_BASE64" ]; then
+            echo "$SIGNING_KEY_BASE64" | base64 -d > app/release-keystore.jks
+            export ANDROID_KEYSTORE_PATH="$(pwd)/app/release-keystore.jks"
+            export ANDROID_KEYSTORE_PASSWORD="$SIGNING_KEY_PASS"
+            export ANDROID_KEY_ALIAS="$SIGNING_KEY_ALIAS"
+            export ANDROID_KEY_PASSWORD="$SIGNING_KEY_PASS"
+          else
+            keytool -genkeypair -v -keystore app/release-keystore.jks \
+              -storepass ouradio-release -keypass ouradio-release \
+              -alias ouradio -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=DontKwo,OU=OpenUniversalRadio,O=DontKwo,L=Unknown,ST=Unknown,C=US"
+            export ANDROID_KEYSTORE_PATH="$(pwd)/app/release-keystore.jks"
+            export ANDROID_KEYSTORE_PASSWORD="ouradio-release"
+            export ANDROID_KEY_ALIAS="ouradio"
+            export ANDROID_KEY_PASSWORD="ouradio-release"
+          fi
+          gradle --no-daemon assembleRelease
+          rm -f app/release-keystore.jks
+          mkdir -p ../release-dist
+          APK_SRC=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          cp "$APK_SRC" ../release-dist/OpenUniversalRadio-Android.apk
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-android
+          path: release-dist/*
+          if-no-files-found: error
+
+  deploy-pages:
+    name: Deploy Live Web App to GitHub Pages
+    needs: wasm
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Download built UI bundle
+        uses: actions/download-artifact@v8
+        with:
+          name: web-assets
+          path: software/ui
+
+      - name: Prepare Pages directory
+        run: |
+          mkdir -p dist-pages
+          cp -r software/ui/dist/* dist-pages/
+          cp assets/logo.png dist-pages/logo.png
+          touch dist-pages/.nojekyll
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+        with:
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist-pages
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+  release:
+    name: Publish Semantic Release
+    needs: [lint, test, build, build-android]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: build-*
+          path: artifacts
+
+      - name: Collect release assets
+        run: |
+          mkdir -p release-dist
+          find artifacts -type f -exec cp {} release-dist/ \;
+
+      - name: Checksums
+        run: |
+          cd release-dist
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: spdx-json
+          output-file: release-dist/OpenUniversalRadio-sbom.spdx.json
+          upload-artifact: false
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: "release-dist/*"
+
+      - name: Resolve auto-incrementing vX.Y.Z release tag
+        id: version
+        run: |
+          python3 -c '
+          import os, re, subprocess
+          subprocess.run(["git", "fetch", "--tags", "--force"], check=True)
+          def parse_ver(s):
+              m = re.match(r"^v?(\d+)\.(\d+)\.(\d+)$", s.strip())
+              return (int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
+          raw_tags = subprocess.check_output(["git", "tag", "--list", "v*"], text=True).splitlines()
+          existing = {t.strip() for t in raw_tags if t.strip()}
+          parsed = [v for v in (parse_ver(t) for t in existing) if v]
+          ref = os.environ.get("GITHUB_REF", "")
+          head_tags = [v for v in (parse_ver(t) for t in subprocess.check_output(["git", "tag", "--points-at", "HEAD", "--list", "v*"], text=True).splitlines()) if v]
+          if ref.startswith("refs/tags/v"):
+              target = parse_ver(ref[len("refs/tags/"):]) or (0, 1, 0)
+          elif head_tags:
+              target = sorted(head_tags)[-1]
+          else:
+              highest = max(parsed) if parsed else (0, 1, 0)
+              candidate = f"v{highest[0]}.{highest[1]}.{highest[2]}"
+              if candidate in existing:
+                  highest = (highest[0], highest[1], highest[2] + 1)
+              target = highest
+          tag = f"v{target[0]}.{target[1]}.{target[2]}"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"tag={tag}\n")
+          '
+
+      - name: Tag commit on main
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -f "${{ steps.version.outputs.tag }}"
+          git push origin "refs/tags/${{ steps.version.outputs.tag }}" --force
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: "Open Universal Radio ${{ steps.version.outputs.tag }}"
+          target_commitish: ${{ github.sha }}
+          prerelease: false
+          make_latest: true
+          generate_release_notes: true
+          files: |
+            release-dist/*
+
+  update-screenshots:
+    name: Refresh Out-of-Sync Screenshots
+    needs: test
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '[skip ci]')) || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Checkout ai-dev-tools
+        uses: actions/checkout@v7
+        with:
+          repository: DontKwo/ai-dev-tools
+          path: .toolchain/ai-dev-tools
+          ref: 39794340f908eac09a370ee96d55db7fd3cc276e
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Download fresh screenshots from test job
+        uses: actions/download-artifact@v8
+        with:
+          name: fresh-screenshots
+          path: /tmp/fresh-shots
+
+      - name: Sync changed screenshots
+        run: |
+          uv run --no-project --with pillow python .toolchain/ai-dev-tools/scripts/capture_screenshots.py --sync-dir /tmp/fresh-shots assets/screenshots --threshold 2.0
+          if [ -n "$(git status --porcelain assets/screenshots)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add assets/screenshots
+            git commit -m "chore(screenshots): refresh app screenshots [skip ci]"
+            git pull --rebase origin main || true
+            git push origin HEAD:main
+          fi

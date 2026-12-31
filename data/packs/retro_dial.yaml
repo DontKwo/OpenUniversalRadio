@@ -1,0 +1,14 @@
+id: "retro_dial"
+name: "Retro Dial"
+version: "1.0.0"
+author: "Open Universal Radio"
+license: "MIT"
+screen_sizes: ["desktop", "bezel_800x480", "mobile_360"]
+permissions: ["receive", "audio", "library", "transmit_request"]
+tokens:
+  bg: "#16120C"
+  surface: "#231D14"
+  text: "#FDE68A"
+  accent: "#F59E0B"
+  danger: "#DC2626"
+  font_scale: 1.0

@@ -1,0 +1,11 @@
+id: "ant_vdipole_137"
+kind: "antenna"
+name: "137 MHz NOAA V-Dipole (53 cm arms)"
+min_hz: 130000000
+max_hz: 150000000
+can_tx: true
+gain_db: 2.0
+connector: "SMA-M"
+expected_swr: 1.4
+power_rating_w: 50.0
+datasheet_source: "OUR Reference 137 MHz V-Dipole Geometry & NanoVNA Sweep"

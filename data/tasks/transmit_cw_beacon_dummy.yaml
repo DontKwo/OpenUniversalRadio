@@ -1,0 +1,14 @@
+id: "transmit_cw_beacon_dummy"
+title: "QRP CW Bench Test into Dummy Load"
+category: "amateur"
+direction: "tx"
+center_hz: 14060000
+search_min_hz: 14050000
+search_max_hz: 14070000
+mode: "CW"
+bandwidth_hz: 500
+decoder: null
+recommended_antenna: "ant_dummy_load_100w"
+recommended_filter: "flt_hf_vhf_lpf_bank"
+summary: "Safe CW Morse keying bench verification into a calibrated 50-ohm dummy load with harmonic LPF."
+why_text: "Testing transmit power, drive ladder, LPF attenuation, and SWR safety into a dummy load avoids radiating spurious signals."

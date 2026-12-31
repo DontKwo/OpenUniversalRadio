@@ -1,0 +1,14 @@
+id: "high_contrast_aa"
+name: "High-Contrast WCAG AA"
+version: "1.0.0"
+author: "Open Universal Radio"
+license: "MIT"
+screen_sizes: ["desktop", "bezel_800x480", "mobile_360"]
+permissions: ["receive", "audio", "library", "position", "transmit_request"]
+tokens:
+  bg: "#000000"
+  surface: "#0F0F0F"
+  text: "#FFFFFF"
+  accent: "#FACC15"
+  danger: "#FF4D4D"
+  font_scale: 1.15

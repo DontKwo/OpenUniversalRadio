@@ -1,0 +1,14 @@
+id: "listen_noaa_weather"
+title: "NOAA Weather Radio and SAME Alerts"
+category: "weather"
+direction: "rx"
+center_hz: 162550000
+search_min_hz: 162400000
+search_max_hz: 162550000
+mode: "NFM"
+bandwidth_hz: 16000
+decoder: "same"
+recommended_antenna: "ant_telescopic_whip"
+recommended_filter: "flt_fm_notch"
+summary: "Continuous VHF weather forecasts and emergency Specific Area Message Encoding alerts."
+why_text: "NOAA Weather Radio operates on seven narrowband FM channels near 162.4-162.55 MHz."

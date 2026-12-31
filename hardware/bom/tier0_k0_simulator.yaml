@@ -1,0 +1,21 @@
+tier_id: tier0_k0_simulator
+tier_name: OUR-Sim
+kit_ids:
+  - K0
+build_class: class0_laptop
+power_class: P0
+budget_range_usd:
+  min_usd: 0.0
+  max_usd: 0.0
+description: Software-only laptop station running OUR-Sim L0-L4 virtual RF ether and public network receivers.
+notes:
+  - Requires zero additional hardware purchases; runs on any supported Windows, macOS, or Linux laptop.
+  - Real SDR devices cannot receive simulated transmit commands in OUR-Sim mode.
+slots: []
+totals:
+  min_cost_usd: 0.0
+  max_cost_usd: 0.0
+  total_mass_g: 0.0
+  total_power_w: 0.0
+  peak_power_w: 0.0
+  min_thermal_limit_c: null

@@ -1,0 +1,14 @@
+id: "decode_noaa_apt_137"
+title: "NOAA Weather Satellite APT Imagery"
+category: "satellite"
+direction: "rx"
+center_hz: 137100000
+search_min_hz: 137050000
+search_max_hz: 137950000
+mode: "NFM"
+bandwidth_hz: 40000
+decoder: "apt"
+recommended_antenna: "ant_vdipole_137"
+recommended_filter: "flt_fm_notch"
+summary: "Capture analog Automatic Picture Transmission weather cloud imagery from polar-orbiting passes."
+why_text: "Polar satellites use circular polarization and produce ~+/-3 kHz Doppler shift requiring a 40 kHz wide NFM filter."

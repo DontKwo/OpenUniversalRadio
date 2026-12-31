@@ -1,0 +1,14 @@
+id: "decode_aprs_2m"
+title: "2m Amateur APRS Packet Network"
+category: "amateur"
+direction: "trx"
+center_hz: 144390000
+search_min_hz: 144380000
+search_max_hz: 144400000
+mode: "APRS"
+bandwidth_hz: 16000
+decoder: "aprs"
+recommended_antenna: "ant_telescopic_whip"
+recommended_filter: "flt_hf_vhf_lpf_bank"
+summary: "Decode and send AX.25 Bell 202 AFSK position and telemetry packets at 144.390 MHz."
+why_text: "North American APRS uses 1200-baud AFSK on 144.390 MHz FM; transmit requires an LPF to suppress harmonics."

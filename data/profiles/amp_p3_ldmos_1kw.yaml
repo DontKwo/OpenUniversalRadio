@@ -1,0 +1,16 @@
+id: "amp_p3_ldmos_1kw"
+kind: "amplifier"
+name: "P3 1kW Commercial 50V LDMOS Amplifier"
+min_hz: 1800000
+max_hz: 54000000
+can_tx: true
+tx_power_max_w: 1000.0
+required_drive_dbm: 37.0
+max_input_drive_dbm: 41.0
+gain_db: 23.0
+efficiency: 0.62
+dc_input_w: 1750.0
+supply_voltage_v: 50.0
+connector: "N-type"
+power_rating_w: 1000.0
+datasheet_source: "NXP MRFX1K80H 50V LDMOS 1 kW Linear Reference Design"

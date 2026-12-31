@@ -1,0 +1,15 @@
+id: "sdrplay_rspdx_r2"
+kind: "sdr"
+name: "SDRplay RSPdx-R2"
+min_hz: 1000
+max_hz: 2000000000
+max_sample_rate_hz: 10000000
+can_tx: false
+full_duplex: false
+max_rx_input_dbm: 0.0
+gain_db: 59.0
+noise_figure_db: 2.0
+clock_ppm: 0.5
+bias_tee_v: 4.7
+connector: "SMA-F / BNC"
+datasheet_source: "SDRplay RSPdx-R2 Datasheet (1 kHz-2 GHz, 14-bit ADC)"

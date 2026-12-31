@@ -1,0 +1,29 @@
+id: "adsb_airport_approach"
+title: "1090 MHz ADS-B and 978 MHz UAT Traffic"
+multi_band_world: true
+seed: 42004
+sample_rate_hz: 2400000
+center_hz: 1090000000
+noise_floor_dbfs: -93.0
+emitters:
+  - id: "adsb_flight_our101"
+    label: "OUR101 FL340 Mode-S"
+    freq_hz: 1090000000
+    modulation: "ADSB"
+    power_dbfs: -15.0
+    bandwidth_hz: 2000000
+    payload: "ICAO A1B2C3 ALT 34000 GS 460"
+  - id: "adsb_flight_our204"
+    label: "OUR204 Approach FL080"
+    freq_hz: 1090050000
+    modulation: "ADSB"
+    power_dbfs: -22.0
+    bandwidth_hz: 2000000
+    payload: "ICAO D4E5F6 ALT 08000 GS 215"
+  - id: "uat_978_ga"
+    label: "N739UR 978 UAT"
+    freq_hz: 978000000
+    modulation: "NFM"
+    power_dbfs: -28.0
+    bandwidth_hz: 1000000
+    payload: "UAT FIS-B Weather"

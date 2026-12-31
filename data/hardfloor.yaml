@@ -1,0 +1,450 @@
+edition: "ITU Radio Regulations 2024"
+last_verified: "2026-11-28"
+entries:
+  - id: "aero_emergency_121_5"
+    name: "Aeronautical emergency channel"
+    category: "distress_safety"
+    min_hz: 121487500
+    max_hz: 121512500
+    citation: "ITU RR 5.200; Appendix 15"
+    last_checked: "2026-11-28"
+    notes: "121.5 MHz +/- 12.5 kHz worldwide aeronautical emergency and distress."
+  - id: "aero_emergency_243"
+    name: "Survival-craft and military emergency channel"
+    category: "distress_safety"
+    min_hz: 242987500
+    max_hz: 243012500
+    citation: "ITU RR 5.256; Appendix 15"
+    last_checked: "2026-11-28"
+    notes: "243.0 MHz +/- 12.5 kHz survival-craft distress."
+  - id: "cospas_sarsat_406"
+    name: "Cospas-Sarsat emergency beacons"
+    category: "distress_safety"
+    min_hz: 406000000
+    max_hz: 406100000
+    citation: "ITU RR 5.266; 5.267"
+    last_checked: "2026-11-28"
+    notes: "406.0-406.1 MHz satellite EPIRB/ELT/PLB distress uplink."
+  - id: "maritime_ch70_dsc"
+    name: "Maritime VHF Ch 70 DSC distress"
+    category: "distress_safety"
+    min_hz: 156512500
+    max_hz: 156537500
+    citation: "ITU RR 5.226; Article 31; Appendix 18"
+    last_checked: "2026-11-28"
+    notes: "156.525 MHz +/- 12.5 kHz exclusive DSC distress and safety calling."
+  - id: "maritime_ch16_voice"
+    name: "Maritime VHF Ch 16 distress and calling"
+    category: "distress_safety"
+    min_hz: 156787500
+    max_hz: 156812500
+    citation: "ITU RR 5.226; Article 31; Appendix 18"
+    last_checked: "2026-11-28"
+    notes: "156.8 MHz +/- 12.5 kHz maritime international distress voice."
+  - id: "hf_tel_2182"
+    name: "HF distress telephony 2182 kHz"
+    category: "distress_safety"
+    min_hz: 2179000
+    max_hz: 2185000
+    citation: "ITU RR 5.108; 5.109; 5.110; Appendix 15"
+    last_checked: "2026-11-28"
+    notes: "2182 kHz +/- 3 kHz international MF distress telephony."
+  - id: "hf_tel_3023"
+    name: "HF SAR scene-of-action telephony 3023 kHz"
+    category: "distress_safety"
+    min_hz: 3020000
+    max_hz: 3026000
+    citation: "ITU RR 5.111; Appendix 15"
+    last_checked: "2026-11-28"
+    notes: "3023 kHz +/- 3 kHz aeronautical/maritime SAR coordination."
+  - id: "hf_tel_4125"
+    name: "HF distress telephony 4125 kHz"
+    category: "distress_safety"
+    min_hz: 4122000
+    max_hz: 4128000
+    citation: "ITU RR 5.109; 5.110; Appendix 15"
+    last_checked: "2026-11-28"
+    notes: "4125 kHz +/- 3 kHz HF distress and safety voice."
+  - id: "hf_tel_5680"
+    name: "HF SAR scene-of-action telephony 5680 kHz"
+    category: "distress_safety"
+    min_hz: 5677000
+    max_hz: 5683000
+    citation: "ITU RR 5.111; Appendix 15"
+    last_checked: "2026-11-28"
+    notes: "5680 kHz +/- 3 kHz SAR coordination."
+  - id: "hf_tel_6215"
+    name: "HF distress telephony 6215 kHz"
+    category: "distress_safety"
+    min_hz: 6212000
+    max_hz: 6218000
+    citation: "ITU RR 5.109; 5.110; Appendix 15"
+    last_checked: "2026-11-28"
+    notes: "6215 kHz +/- 3 kHz HF distress and safety voice."
+  - id: "hf_tel_8291"
+    name: "HF distress telephony 8291 kHz"
+    category: "distress_safety"
+    min_hz: 8288000
+    max_hz: 8294000
+    citation: "ITU RR 5.109; 5.110; Appendix 15"
+    last_checked: "2026-11-28"
+    notes: "8291 kHz +/- 3 kHz HF distress and safety voice."
+  - id: "hf_tel_8364"
+    name: "HF survival-craft telephony 8364 kHz"
+    category: "distress_safety"
+    min_hz: 8361000
+    max_hz: 8367000
+    citation: "ITU RR 5.111; Appendix 15"
+    last_checked: "2026-11-28"
+    notes: "8364 kHz +/- 3 kHz survival-craft search and rescue."
+  - id: "hf_tel_12290"
+    name: "HF distress telephony 12290 kHz"
+    category: "distress_safety"
+    min_hz: 12287000
+    max_hz: 12293000
+    citation: "ITU RR 5.109; 5.110; Appendix 15"
+    last_checked: "2026-11-28"
+    notes: "12290 kHz +/- 3 kHz HF distress and safety voice."
+  - id: "hf_tel_16420"
+    name: "HF distress telephony 16420 kHz"
+    category: "distress_safety"
+    min_hz: 16417000
+    max_hz: 16423000
+    citation: "ITU RR 5.109; 5.110; Appendix 15"
+    last_checked: "2026-11-28"
+    notes: "16420 kHz +/- 3 kHz HF distress and safety voice."
+  - id: "hf_dsc_2187_5"
+    name: "MF DSC distress 2187.5 kHz"
+    category: "distress_safety"
+    min_hz: 2184500
+    max_hz: 2190500
+    citation: "ITU RR 5.109; Appendix 15"
+    last_checked: "2026-11-28"
+    notes: "2187.5 kHz +/- 3 kHz GMDSS DSC distress alerting."
+  - id: "hf_dsc_4207_5"
+    name: "HF DSC distress 4207.5 kHz"
+    category: "distress_safety"
+    min_hz: 4204500
+    max_hz: 4210500
+    citation: "ITU RR 5.109; Appendix 15"
+    last_checked: "2026-11-28"
+    notes: "4207.5 kHz +/- 3 kHz GMDSS DSC distress alerting."
+  - id: "hf_dsc_6312"
+    name: "HF DSC distress 6312 kHz"
+    category: "distress_safety"
+    min_hz: 6309000
+    max_hz: 6315000
+    citation: "ITU RR 5.109; Appendix 15"
+    last_checked: "2026-11-28"
+    notes: "6312 kHz +/- 3 kHz GMDSS DSC distress alerting."
+  - id: "hf_dsc_8414_5"
+    name: "HF DSC distress 8414.5 kHz"
+    category: "distress_safety"
+    min_hz: 8411500
+    max_hz: 8417500
+    citation: "ITU RR 5.109; Appendix 15"
+    last_checked: "2026-11-28"
+    notes: "8414.5 kHz +/- 3 kHz GMDSS DSC distress alerting."
+  - id: "hf_dsc_12577"
+    name: "HF DSC distress 12577 kHz"
+    category: "distress_safety"
+    min_hz: 12574000
+    max_hz: 12580000
+    citation: "ITU RR 5.109; Appendix 15"
+    last_checked: "2026-11-28"
+    notes: "12577 kHz +/- 3 kHz GMDSS DSC distress alerting."
+  - id: "hf_dsc_16804_5"
+    name: "HF DSC distress 16804.5 kHz"
+    category: "distress_safety"
+    min_hz: 16801500
+    max_hz: 16807500
+    citation: "ITU RR 5.109; Appendix 15"
+    last_checked: "2026-11-28"
+    notes: "16804.5 kHz +/- 3 kHz GMDSS DSC distress alerting."
+  - id: "hf_nbdp_2174_5"
+    name: "MF NBDP distress 2174.5 kHz"
+    category: "distress_safety"
+    min_hz: 2171500
+    max_hz: 2177500
+    citation: "ITU RR 5.109; Appendix 15"
+    last_checked: "2026-11-28"
+    notes: "2174.5 kHz +/- 3 kHz GMDSS NBDP distress telex."
+  - id: "hf_nbdp_4177_5"
+    name: "HF NBDP distress 4177.5 kHz"
+    category: "distress_safety"
+    min_hz: 4174500
+    max_hz: 4180500
+    citation: "ITU RR 5.109; Appendix 15"
+    last_checked: "2026-11-28"
+    notes: "4177.5 kHz +/- 3 kHz GMDSS NBDP distress telex."
+  - id: "hf_nbdp_6268"
+    name: "HF NBDP distress 6268 kHz"
+    category: "distress_safety"
+    min_hz: 6265000
+    max_hz: 6271000
+    citation: "ITU RR 5.109; Appendix 15"
+    last_checked: "2026-11-28"
+    notes: "6268 kHz +/- 3 kHz GMDSS NBDP distress telex."
+  - id: "hf_nbdp_8376_5"
+    name: "HF NBDP distress 8376.5 kHz"
+    category: "distress_safety"
+    min_hz: 8373500
+    max_hz: 8379500
+    citation: "ITU RR 5.109; Appendix 15"
+    last_checked: "2026-11-28"
+    notes: "8376.5 kHz +/- 3 kHz GMDSS NBDP distress telex."
+  - id: "hf_nbdp_12520"
+    name: "HF NBDP distress 12520 kHz"
+    category: "distress_safety"
+    min_hz: 12517000
+    max_hz: 12523000
+    citation: "ITU RR 5.109; Appendix 15"
+    last_checked: "2026-11-28"
+    notes: "12520 kHz +/- 3 kHz GMDSS NBDP distress telex."
+  - id: "hf_nbdp_16695"
+    name: "HF NBDP distress 16695 kHz"
+    category: "distress_safety"
+    min_hz: 16692000
+    max_hz: 16698000
+    citation: "ITU RR 5.109; Appendix 15"
+    last_checked: "2026-11-28"
+    notes: "16695 kHz +/- 3 kHz GMDSS NBDP distress telex."
+  - id: "distress_sat_1544"
+    name: "Mobile-satellite distress downlink 1544-1545 MHz"
+    category: "distress_safety"
+    min_hz: 1544000000
+    max_hz: 1545000000
+    citation: "ITU RR 5.356"
+    last_checked: "2026-11-28"
+    notes: "Restricted exclusively to distress and safety operations."
+  - id: "distress_sat_1645_5"
+    name: "Mobile-satellite distress uplink 1645.5-1646.5 MHz"
+    category: "distress_safety"
+    min_hz: 1645500000
+    max_hz: 1646500000
+    citation: "ITU RR 5.375"
+    last_checked: "2026-11-28"
+    notes: "Restricted exclusively to distress and safety operations."
+  - id: "passive_5_340_1400"
+    name: "Exclusive passive hydrogen-line band 1400-1427 MHz"
+    category: "passive_science"
+    min_hz: 1400000000
+    max_hz: 1427000000
+    citation: "ITU RR 5.340"
+    last_checked: "2026-11-28"
+    notes: "All emissions prohibited; 1420.405 MHz neutral hydrogen line."
+  - id: "passive_5_340_2690"
+    name: "Exclusive passive band 2690-2700 MHz"
+    category: "passive_science"
+    min_hz: 2690000000
+    max_hz: 2700000000
+    citation: "ITU RR 5.340; 5.422"
+    last_checked: "2026-11-28"
+    notes: "All emissions prohibited except legacy RR 5.422 exceptions."
+  - id: "passive_5_340_10680"
+    name: "Exclusive passive band 10.68-10.7 GHz"
+    category: "passive_science"
+    min_hz: 10680000000
+    max_hz: 10700000000
+    citation: "ITU RR 5.340; 5.483"
+    last_checked: "2026-11-28"
+    notes: "All emissions prohibited except RR 5.483 exceptions."
+  - id: "passive_5_340_15350"
+    name: "Exclusive passive band 15.35-15.4 GHz"
+    category: "passive_science"
+    min_hz: 15350000000
+    max_hz: 15400000000
+    citation: "ITU RR 5.340; 5.511"
+    last_checked: "2026-11-28"
+    notes: "All emissions prohibited except RR 5.511 exceptions."
+  - id: "passive_5_340_23600"
+    name: "Exclusive passive band 23.6-24.0 GHz"
+    category: "passive_science"
+    min_hz: 23600000000
+    max_hz: 24000000000
+    citation: "ITU RR 5.340"
+    last_checked: "2026-11-28"
+    notes: "All emissions prohibited; water vapor atmospheric sensing."
+  - id: "passive_5_340_31300"
+    name: "Exclusive passive band 31.3-31.5 GHz"
+    category: "passive_science"
+    min_hz: 31300000000
+    max_hz: 31500000000
+    citation: "ITU RR 5.340"
+    last_checked: "2026-11-28"
+    notes: "All emissions prohibited worldwide."
+  - id: "passive_5_340_31500"
+    name: "Exclusive passive band 31.5-31.8 GHz"
+    category: "passive_science"
+    min_hz: 31500000000
+    max_hz: 31800000000
+    citation: "ITU RR 5.340"
+    last_checked: "2026-11-28"
+    notes: "All emissions prohibited in Region 2 under RR 5.340."
+  - id: "passive_5_340_48940"
+    name: "Exclusive passive band 48.94-49.04 GHz"
+    category: "passive_science"
+    min_hz: 48940000000
+    max_hz: 49040000000
+    citation: "ITU RR 5.340"
+    last_checked: "2026-11-28"
+    notes: "All emissions from airborne stations prohibited under RR 5.340."
+  - id: "passive_5_340_50200"
+    name: "Exclusive passive band 50.2-50.4 GHz"
+    category: "passive_science"
+    min_hz: 50200000000
+    max_hz: 50400000000
+    citation: "ITU RR 5.340"
+    last_checked: "2026-11-28"
+    notes: "All emissions prohibited; oxygen atmospheric sounding."
+  - id: "passive_5_340_52600"
+    name: "Exclusive passive band 52.6-54.25 GHz"
+    category: "passive_science"
+    min_hz: 52600000000
+    max_hz: 54250000000
+    citation: "ITU RR 5.340"
+    last_checked: "2026-11-28"
+    notes: "All emissions prohibited worldwide."
+  - id: "passive_5_340_86000"
+    name: "Exclusive passive band 86-92 GHz"
+    category: "passive_science"
+    min_hz: 86000000000
+    max_hz: 92000000000
+    citation: "ITU RR 5.340"
+    last_checked: "2026-11-28"
+    notes: "All emissions prohibited worldwide."
+  - id: "passive_5_340_100000"
+    name: "Exclusive passive band 100-102 GHz"
+    category: "passive_science"
+    min_hz: 100000000000
+    max_hz: 102000000000
+    citation: "ITU RR 5.340"
+    last_checked: "2026-11-28"
+    notes: "All emissions prohibited worldwide."
+  - id: "passive_5_340_109500"
+    name: "Exclusive passive band 109.5-111.8 GHz"
+    category: "passive_science"
+    min_hz: 109500000000
+    max_hz: 111800000000
+    citation: "ITU RR 5.340"
+    last_checked: "2026-11-28"
+    notes: "All emissions prohibited worldwide."
+  - id: "passive_5_340_114250"
+    name: "Exclusive passive band 114.25-116 GHz"
+    category: "passive_science"
+    min_hz: 114250000000
+    max_hz: 116000000000
+    citation: "ITU RR 5.340"
+    last_checked: "2026-11-28"
+    notes: "All emissions prohibited worldwide."
+  - id: "passive_5_340_148500"
+    name: "Exclusive passive band 148.5-151.5 GHz"
+    category: "passive_science"
+    min_hz: 148500000000
+    max_hz: 151500000000
+    citation: "ITU RR 5.340"
+    last_checked: "2026-11-28"
+    notes: "All emissions prohibited worldwide."
+  - id: "passive_5_340_164000"
+    name: "Exclusive passive band 164-167 GHz"
+    category: "passive_science"
+    min_hz: 164000000000
+    max_hz: 167000000000
+    citation: "ITU RR 5.340"
+    last_checked: "2026-11-28"
+    notes: "All emissions prohibited worldwide."
+  - id: "passive_5_340_182000"
+    name: "Exclusive passive band 182-185 GHz"
+    category: "passive_science"
+    min_hz: 182000000000
+    max_hz: 185000000000
+    citation: "ITU RR 5.340"
+    last_checked: "2026-11-28"
+    notes: "All emissions prohibited worldwide."
+  - id: "passive_5_340_190000"
+    name: "Exclusive passive band 190-191.8 GHz"
+    category: "passive_science"
+    min_hz: 190000000000
+    max_hz: 191800000000
+    citation: "ITU RR 5.340"
+    last_checked: "2026-11-28"
+    notes: "All emissions prohibited worldwide."
+  - id: "passive_5_340_200000"
+    name: "Exclusive passive band 200-209 GHz"
+    category: "passive_science"
+    min_hz: 200000000000
+    max_hz: 209000000000
+    citation: "ITU RR 5.340"
+    last_checked: "2026-11-28"
+    notes: "All emissions prohibited worldwide."
+  - id: "passive_5_340_226000"
+    name: "Exclusive passive band 226-231.5 GHz"
+    category: "passive_science"
+    min_hz: 226000000000
+    max_hz: 231500000000
+    citation: "ITU RR 5.340"
+    last_checked: "2026-11-28"
+    notes: "All emissions prohibited worldwide."
+  - id: "passive_5_340_250000"
+    name: "Exclusive passive band 250-252 GHz"
+    category: "passive_science"
+    min_hz: 250000000000
+    max_hz: 252000000000
+    citation: "ITU RR 5.340"
+    last_checked: "2026-11-28"
+    notes: "All emissions prohibited worldwide."
+  - id: "aero_marker_75"
+    name: "Aeronautical marker beacons"
+    category: "radionavigation"
+    min_hz: 74800000
+    max_hz: 75200000
+    citation: "ITU RR Article 5; 5.180"
+    last_checked: "2026-11-28"
+    notes: "75 MHz ILS marker beacons."
+  - id: "aero_ils_vor_gbas"
+    name: "Aeronautical ILS localizer, VOR, and GBAS"
+    category: "radionavigation"
+    min_hz: 108000000
+    max_hz: 117975000
+    citation: "ITU RR Article 5 Table"
+    last_checked: "2026-11-28"
+    notes: "108-117.975 MHz protected aeronautical radionavigation."
+  - id: "aero_ils_glidepath"
+    name: "Aeronautical ILS glide path"
+    category: "radionavigation"
+    min_hz: 328600000
+    max_hz: 335400000
+    citation: "ITU RR Article 5; 5.258"
+    last_checked: "2026-11-28"
+    notes: "328.6-335.4 MHz ILS glide slope navigation."
+  - id: "dme_ssr_gnss_lower"
+    name: "DME, SSR, ADS-B, and GNSS lower bands"
+    category: "radionavigation"
+    min_hz: 960000000
+    max_hz: 1240000000
+    citation: "ITU RR Article 5; 5.328; 5.328A; 5.329"
+    last_checked: "2026-11-28"
+    notes: "960-1240 MHz protected aeronautical and satellite radionavigation."
+  - id: "gnss_upper"
+    name: "GNSS upper L1/E1/B1 bands"
+    category: "radionavigation"
+    min_hz: 1559000000
+    max_hz: 1610000000
+    citation: "ITU RR Article 5; 5.328B"
+    last_checked: "2026-11-28"
+    notes: "1559-1610 MHz GPS/Galileo/GLONASS/BeiDou upper navigation."
+  - id: "radio_altimeters"
+    name: "Aeronautical radio altimeters"
+    category: "radionavigation"
+    min_hz: 4200000000
+    max_hz: 4400000000
+    citation: "ITU RR 5.438"
+    last_checked: "2026-11-28"
+    notes: "4200-4400 MHz reserved exclusively for radio altimeters."
+open_exclusions:
+  - min_hz: 1240000000
+    max_hz: 1300000000
+    reason: "Secondary amateur allocation (23 cm band); remains open outside national rules."
+  - min_hz: 4990000000
+    max_hz: 5000000000
+    reason: "ITU RR 5.149 urges radio astronomy protection without prohibiting emissions."

@@ -1,0 +1,14 @@
+id: "observe_hydrogen_line"
+title: "1420 MHz Galactic Neutral Hydrogen Line"
+category: "astronomy"
+direction: "rx"
+center_hz: 1420405751
+search_min_hz: 1419400000
+search_max_hz: 1421400000
+mode: "USB"
+bandwidth_hz: 2000000
+decoder: "spectral_integrate"
+recommended_antenna: "ant_discone_wideband"
+recommended_filter: null
+summary: "Integrate Milky Way 21 cm neutral hydrogen spin-flip emissions inside the RR 5.340 passive band."
+why_text: "Neutral hydrogen emits at 1420.405 MHz; RR 5.340 prohibits all transmit emissions across 1400-1427 MHz worldwide."

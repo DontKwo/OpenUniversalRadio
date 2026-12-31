@@ -1,0 +1,21 @@
+id: "hydrogen_line_zenith"
+title: "1420.405 MHz Galactic Neutral Hydrogen Line"
+seed: 42006
+sample_rate_hz: 2400000
+center_hz: 1420405751
+noise_floor_dbfs: -98.0
+emitters:
+  - id: "hi_cygnus_arm"
+    label: "Milky Way Local Arm HI Peak"
+    freq_hz: 1420405751
+    modulation: "HI"
+    power_dbfs: -52.0
+    bandwidth_hz: 180000
+    payload: "HI 21cm Spin-Flip Line v_lsr +12 km/s"
+  - id: "hi_perseus_arm"
+    label: "Milky Way Perseus Arm Doppler Wing"
+    freq_hz: 1420620000
+    modulation: "HI"
+    power_dbfs: -58.0
+    bandwidth_hz: 140000
+    payload: "HI 21cm Doppler Shift -45 km/s"

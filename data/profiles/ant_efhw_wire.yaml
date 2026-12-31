@@ -1,0 +1,11 @@
+id: "ant_efhw_wire"
+kind: "antenna"
+name: "End-Fed 10-20m HF Wire with 9:1 UnUn"
+min_hz: 1800000
+max_hz: 30000000
+can_tx: true
+gain_db: 0.0
+connector: "BNC / SO-239"
+expected_swr: 2.0
+power_rating_w: 100.0
+datasheet_source: "ARRL HF Random-Wire 9:1 UnUn Reference Design (1.8-30 MHz)"

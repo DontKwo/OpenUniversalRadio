@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OURTaskRecipe",
+  "type": "object",
+  "required": ["id", "title", "category", "direction", "center_hz", "mode", "bandwidth_hz", "recommended_antenna", "summary", "why_text"],
+  "properties": {
+    "id": { "type": "string" },
+    "title": { "type": "string" },
+    "category": { "type": "string" },
+    "direction": { "type": "string", "enum": ["rx", "tx", "trx"] },
+    "center_hz": { "type": "number", "minimum": 500 },
+    "search_min_hz": { "type": "number", "minimum": 500 },
+    "search_max_hz": { "type": "number", "minimum": 500 },
+    "mode": { "type": "string" },
+    "bandwidth_hz": { "type": "number", "minimum": 10 },
+    "decoder": { "type": ["string", "null"] },
+    "recommended_antenna": { "type": "string" },
+    "recommended_filter": { "type": ["string", "null"] },
+    "summary": { "type": "string" },
+    "why_text": { "type": "string" }
+  }
+}

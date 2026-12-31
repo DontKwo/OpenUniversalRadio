@@ -1,0 +1,14 @@
+id: "track_ais_maritime"
+title: "Maritime AIS Ship Tracking"
+category: "maritime"
+direction: "rx"
+center_hz: 161975000
+search_min_hz: 161950000
+search_max_hz: 162050000
+mode: "NFM"
+bandwidth_hz: 25000
+decoder: "ais"
+recommended_antenna: "ant_discone_wideband"
+recommended_filter: "flt_fm_notch"
+summary: "Receive coastal vessel Automatic Identification System position reports on 161.975/162.025 MHz."
+why_text: "Ships broadcast GMSK packets on maritime VHF channels 87B and 88B with vessel MMSI, course, and speed."

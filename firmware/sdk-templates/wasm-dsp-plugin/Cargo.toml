@@ -1,0 +1,14 @@
+[package]
+name = "our-wasm-dsp-plugin"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Zero-dependency Rust WASM DSP plugin template for Open Universal Radio"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+panic = "abort"

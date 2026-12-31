@@ -1,0 +1,15 @@
+id: "krakensdr_5ch"
+kind: "sdr"
+name: "KrakenSDR 5-Channel Coherent Array"
+min_hz: 24000000
+max_hz: 1766000000
+max_sample_rate_hz: 2560000
+can_tx: false
+full_duplex: false
+max_rx_input_dbm: 0.0
+gain_db: 49.6
+noise_figure_db: 3.5
+clock_ppm: 1.0
+bias_tee_v: 4.5
+connector: "SMA-F x5"
+datasheet_source: "KrakenRF KrakenSDR Technical Datasheet (24-1766 MHz, 5-ch)"

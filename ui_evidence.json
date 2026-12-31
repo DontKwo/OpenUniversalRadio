@@ -1,0 +1,4287 @@
+{
+  "run_id": "playwright_e2e_real_daemon",
+  "framework": "web",
+  "commit": "b9f100b470d4dd647e9738af452f89bf02f185af",
+  "interactions": [
+    {
+      "control_id": "app.skip_link",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 1,
+      "screen_state_id": "default",
+      "source_hash": "4d95730dafb2b701"
+    },
+    {
+      "control_id": "home.quick_explore",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 2,
+      "screen_state_id": "default",
+      "source_hash": "63a902698ac87766"
+    },
+    {
+      "control_id": "topbar.complexity",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 3,
+      "screen_state_id": "default",
+      "source_hash": "69987b00956c2297"
+    },
+    {
+      "control_id": "nav.sidebar_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 4,
+      "screen_state_id": "default",
+      "source_hash": "cf44c7b3dbe9cc69"
+    },
+    {
+      "control_id": "explore.freq_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 5,
+      "screen_state_id": "default",
+      "source_hash": "90fb40e09fde7326"
+    },
+    {
+      "control_id": "explore.mode_select",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 6,
+      "screen_state_id": "default",
+      "source_hash": "4a40c02f7ece4e97"
+    },
+    {
+      "control_id": "explore.tune_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 7,
+      "screen_state_id": "default",
+      "source_hash": "696834f697f24f27"
+    },
+    {
+      "control_id": "explore.step_up_large",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 8,
+      "screen_state_id": "default",
+      "source_hash": "d26309d8e923167f"
+    },
+    {
+      "control_id": "explore.step_down_large",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 9,
+      "screen_state_id": "default",
+      "source_hash": "87b91bd464ff86fe"
+    },
+    {
+      "control_id": "explore.step_up_small",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 10,
+      "screen_state_id": "default",
+      "source_hash": "1338ffc0c4499231"
+    },
+    {
+      "control_id": "explore.step_down_small",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 11,
+      "screen_state_id": "default",
+      "source_hash": "cf09772d458661a5"
+    },
+    {
+      "control_id": "explore.peak_hold_toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 12,
+      "screen_state_id": "default",
+      "source_hash": "aee594287917e204"
+    },
+    {
+      "control_id": "explore.snap_peak",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 13,
+      "screen_state_id": "default",
+      "source_hash": "f270c4762d69b77a"
+    },
+    {
+      "control_id": "explore.scan_bookmarks",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 14,
+      "screen_state_id": "default",
+      "source_hash": "cde355b8bac996b9"
+    },
+    {
+      "control_id": "explore.scan_bookmarks",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 15,
+      "screen_state_id": "default",
+      "source_hash": "cde355b8bac996b9"
+    },
+    {
+      "control_id": "explore.open_keypad",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 16,
+      "screen_state_id": "default",
+      "source_hash": "f8f26152bc3feec3"
+    },
+    {
+      "control_id": "keypad.digit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 17,
+      "screen_state_id": "default",
+      "source_hash": "b9f3456ad6586877"
+    },
+    {
+      "control_id": "keypad.digit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 18,
+      "screen_state_id": "default",
+      "source_hash": "b9f3456ad6586877"
+    },
+    {
+      "control_id": "keypad.digit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 19,
+      "screen_state_id": "default",
+      "source_hash": "b9f3456ad6586877"
+    },
+    {
+      "control_id": "keypad.digit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 20,
+      "screen_state_id": "default",
+      "source_hash": "b9f3456ad6586877"
+    },
+    {
+      "control_id": "keypad.digit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 21,
+      "screen_state_id": "default",
+      "source_hash": "b9f3456ad6586877"
+    },
+    {
+      "control_id": "keypad.digit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 22,
+      "screen_state_id": "default",
+      "source_hash": "b9f3456ad6586877"
+    },
+    {
+      "control_id": "keypad.digit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 23,
+      "screen_state_id": "default",
+      "source_hash": "b9f3456ad6586877"
+    },
+    {
+      "control_id": "keypad.backspace",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 24,
+      "screen_state_id": "default",
+      "source_hash": "f47ffad3753f45e9"
+    },
+    {
+      "control_id": "keypad.digit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 25,
+      "screen_state_id": "default",
+      "source_hash": "b9f3456ad6586877"
+    },
+    {
+      "control_id": "keypad.clear",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 26,
+      "screen_state_id": "default",
+      "source_hash": "42c601d85f365870"
+    },
+    {
+      "control_id": "keypad.digit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 27,
+      "screen_state_id": "default",
+      "source_hash": "b9f3456ad6586877"
+    },
+    {
+      "control_id": "keypad.digit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 28,
+      "screen_state_id": "default",
+      "source_hash": "b9f3456ad6586877"
+    },
+    {
+      "control_id": "keypad.digit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 29,
+      "screen_state_id": "default",
+      "source_hash": "b9f3456ad6586877"
+    },
+    {
+      "control_id": "keypad.clear",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 30,
+      "screen_state_id": "default",
+      "source_hash": "42c601d85f365870"
+    },
+    {
+      "control_id": "keypad.digit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 31,
+      "screen_state_id": "default",
+      "source_hash": "b9f3456ad6586877"
+    },
+    {
+      "control_id": "keypad.digit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 32,
+      "screen_state_id": "default",
+      "source_hash": "b9f3456ad6586877"
+    },
+    {
+      "control_id": "keypad.digit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 33,
+      "screen_state_id": "default",
+      "source_hash": "b9f3456ad6586877"
+    },
+    {
+      "control_id": "keypad.digit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 34,
+      "screen_state_id": "default",
+      "source_hash": "b9f3456ad6586877"
+    },
+    {
+      "control_id": "keypad.digit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 35,
+      "screen_state_id": "default",
+      "source_hash": "b9f3456ad6586877"
+    },
+    {
+      "control_id": "keypad.backspace",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 36,
+      "screen_state_id": "default",
+      "source_hash": "f47ffad3753f45e9"
+    },
+    {
+      "control_id": "keypad.apply_khz",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 37,
+      "screen_state_id": "default",
+      "source_hash": "7e5d2f251a7bb64f"
+    },
+    {
+      "control_id": "explore.open_keypad",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 38,
+      "screen_state_id": "default",
+      "source_hash": "f8f26152bc3feec3"
+    },
+    {
+      "control_id": "keypad.chip_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 39,
+      "screen_state_id": "default",
+      "source_hash": "d7312ad1ea2a6c96"
+    },
+    {
+      "control_id": "explore.open_keypad",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 40,
+      "screen_state_id": "default",
+      "source_hash": "f8f26152bc3feec3"
+    },
+    {
+      "control_id": "keypad.chip_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 41,
+      "screen_state_id": "default",
+      "source_hash": "d7312ad1ea2a6c96"
+    },
+    {
+      "control_id": "explore.open_keypad",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 42,
+      "screen_state_id": "default",
+      "source_hash": "f8f26152bc3feec3"
+    },
+    {
+      "control_id": "keypad.chip_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 43,
+      "screen_state_id": "default",
+      "source_hash": "d7312ad1ea2a6c96"
+    },
+    {
+      "control_id": "explore.open_keypad",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 44,
+      "screen_state_id": "default",
+      "source_hash": "f8f26152bc3feec3"
+    },
+    {
+      "control_id": "keypad.chip_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 45,
+      "screen_state_id": "default",
+      "source_hash": "d7312ad1ea2a6c96"
+    },
+    {
+      "control_id": "explore.open_keypad",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 46,
+      "screen_state_id": "default",
+      "source_hash": "f8f26152bc3feec3"
+    },
+    {
+      "control_id": "keypad.digit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 47,
+      "screen_state_id": "default",
+      "source_hash": "b9f3456ad6586877"
+    },
+    {
+      "control_id": "keypad.digit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 48,
+      "screen_state_id": "default",
+      "source_hash": "b9f3456ad6586877"
+    },
+    {
+      "control_id": "keypad.digit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 49,
+      "screen_state_id": "default",
+      "source_hash": "b9f3456ad6586877"
+    },
+    {
+      "control_id": "keypad.digit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 50,
+      "screen_state_id": "default",
+      "source_hash": "b9f3456ad6586877"
+    },
+    {
+      "control_id": "keypad.digit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 51,
+      "screen_state_id": "default",
+      "source_hash": "b9f3456ad6586877"
+    },
+    {
+      "control_id": "keypad.digit_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 52,
+      "screen_state_id": "default",
+      "source_hash": "b9f3456ad6586877"
+    },
+    {
+      "control_id": "keypad.apply_mhz",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 53,
+      "screen_state_id": "default",
+      "source_hash": "d872788b6c7207bc"
+    },
+    {
+      "control_id": "topbar.quick_tune",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 54,
+      "screen_state_id": "default",
+      "source_hash": "68e6eb52d341585c"
+    },
+    {
+      "control_id": "palette.open_keypad",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 55,
+      "screen_state_id": "default",
+      "source_hash": "0f058026944a3644"
+    },
+    {
+      "control_id": "keypad.close",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 56,
+      "screen_state_id": "default",
+      "source_hash": "7cb23ed4e5256028"
+    },
+    {
+      "control_id": "topbar.quick_tune",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 57,
+      "screen_state_id": "default",
+      "source_hash": "68e6eb52d341585c"
+    },
+    {
+      "control_id": "palette.open_controls",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 58,
+      "screen_state_id": "default",
+      "source_hash": "ac27564b070dd4e3"
+    },
+    {
+      "control_id": "controls.wakelock_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 59,
+      "screen_state_id": "default",
+      "source_hash": "c4559bf7eeb37de6"
+    },
+    {
+      "control_id": "controls.copy_primary",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 60,
+      "screen_state_id": "default",
+      "source_hash": "66d88377d5db22ba"
+    },
+    {
+      "control_id": "controls.close",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 61,
+      "screen_state_id": "default",
+      "source_hash": "7fa27f1351c181ec"
+    },
+    {
+      "control_id": "topbar.quick_tune",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 62,
+      "screen_state_id": "default",
+      "source_hash": "68e6eb52d341585c"
+    },
+    {
+      "control_id": "palette.search_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 63,
+      "screen_state_id": "default",
+      "source_hash": "4f52c90b22c31509"
+    },
+    {
+      "control_id": "palette.item_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 64,
+      "screen_state_id": "default",
+      "source_hash": "2d626d78293a1471"
+    },
+    {
+      "control_id": "topbar.quick_tune",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 65,
+      "screen_state_id": "default",
+      "source_hash": "68e6eb52d341585c"
+    },
+    {
+      "control_id": "palette.search_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 66,
+      "screen_state_id": "default",
+      "source_hash": "4f52c90b22c31509"
+    },
+    {
+      "control_id": "palette.go_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 67,
+      "screen_state_id": "default",
+      "source_hash": "c31ea7cb2559aed8"
+    },
+    {
+      "control_id": "topbar.quick_tune",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 68,
+      "screen_state_id": "default",
+      "source_hash": "68e6eb52d341585c"
+    },
+    {
+      "control_id": "palette.close",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 69,
+      "screen_state_id": "default",
+      "source_hash": "73d1804483b567c4"
+    },
+    {
+      "control_id": "explore.preset_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 70,
+      "screen_state_id": "default",
+      "source_hash": "f152e293df16238b"
+    },
+    {
+      "control_id": "explore.preset_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 71,
+      "screen_state_id": "default",
+      "source_hash": "f152e293df16238b"
+    },
+    {
+      "control_id": "explore.preset_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 72,
+      "screen_state_id": "default",
+      "source_hash": "f152e293df16238b"
+    },
+    {
+      "control_id": "explore.preset_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 73,
+      "screen_state_id": "default",
+      "source_hash": "f152e293df16238b"
+    },
+    {
+      "control_id": "explore.preset_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 74,
+      "screen_state_id": "default",
+      "source_hash": "f152e293df16238b"
+    },
+    {
+      "control_id": "explore.preset_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 75,
+      "screen_state_id": "default",
+      "source_hash": "f152e293df16238b"
+    },
+    {
+      "control_id": "explore.preset_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 76,
+      "screen_state_id": "default",
+      "source_hash": "f152e293df16238b"
+    },
+    {
+      "control_id": "explore.preset_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 77,
+      "screen_state_id": "default",
+      "source_hash": "f152e293df16238b"
+    },
+    {
+      "control_id": "explore.preset_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 78,
+      "screen_state_id": "default",
+      "source_hash": "f152e293df16238b"
+    },
+    {
+      "control_id": "explore.bookmark_label",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 79,
+      "screen_state_id": "default",
+      "source_hash": "2f664e2b6d9be9c6"
+    },
+    {
+      "control_id": "explore.bookmark_save",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 80,
+      "screen_state_id": "default",
+      "source_hash": "e3b4bbf588203494"
+    },
+    {
+      "control_id": "toast.dismiss_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 81,
+      "screen_state_id": "default",
+      "source_hash": "dbf2cfe4249f4529"
+    },
+    {
+      "control_id": "explore.bm_tune",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 82,
+      "screen_state_id": "default",
+      "source_hash": "2289ed54a2795aea"
+    },
+    {
+      "control_id": "explore.bm_delete",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 83,
+      "screen_state_id": "default",
+      "source_hash": "397f59caf7a910a1"
+    },
+    {
+      "control_id": "explore.bm_delete_cancel",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 84,
+      "screen_state_id": "default",
+      "source_hash": "7fd8b860e54a58ce"
+    },
+    {
+      "control_id": "explore.bm_delete",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 85,
+      "screen_state_id": "default",
+      "source_hash": "397f59caf7a910a1"
+    },
+    {
+      "control_id": "explore.bm_delete_confirm",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 86,
+      "screen_state_id": "default",
+      "source_hash": "d351246dc001f4ac"
+    },
+    {
+      "control_id": "explore.peak_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 87,
+      "screen_state_id": "default",
+      "source_hash": "6f9c4e6bdeb9dd52"
+    },
+    {
+      "control_id": "more.toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 88,
+      "screen_state_id": "default",
+      "source_hash": "c83363f69dc885bf"
+    },
+    {
+      "control_id": "topbar.controls",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 89,
+      "screen_state_id": "default",
+      "source_hash": "5d1497fc9ad8d10e"
+    },
+    {
+      "control_id": "keyboard.escape_close_controls",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 90,
+      "screen_state_id": "default"
+    },
+    {
+      "control_id": "explore.audio_toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 91,
+      "screen_state_id": "default",
+      "source_hash": "c803bfccccc88833"
+    },
+    {
+      "control_id": "explore.audio_toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 92,
+      "screen_state_id": "default",
+      "source_hash": "c803bfccccc88833"
+    },
+    {
+      "control_id": "explore.palette_select",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 93,
+      "screen_state_id": "default",
+      "source_hash": "132d051c62a79906"
+    },
+    {
+      "control_id": "explore.bw_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 94,
+      "screen_state_id": "default",
+      "source_hash": "9a322e30b52eab27"
+    },
+    {
+      "control_id": "explore.volume_slider",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 95,
+      "screen_state_id": "default",
+      "source_hash": "126f734375b41c61"
+    },
+    {
+      "control_id": "explore.squelch_slider",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 96,
+      "screen_state_id": "default",
+      "source_hash": "5b8d72b89c2b6db4"
+    },
+    {
+      "control_id": "explore.tune_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 97,
+      "screen_state_id": "default",
+      "source_hash": "696834f697f24f27"
+    },
+    {
+      "control_id": "explore.rewind_save",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 98,
+      "screen_state_id": "default",
+      "source_hash": "9ca5d2ada8d1e400"
+    },
+    {
+      "control_id": "explore.open_library",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 99,
+      "screen_state_id": "default",
+      "source_hash": "c7561b7d9269abe6"
+    },
+    {
+      "control_id": "nav.sidebar_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 100,
+      "screen_state_id": "default",
+      "source_hash": "cf44c7b3dbe9cc69"
+    },
+    {
+      "control_id": "nav.sidebar_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 101,
+      "screen_state_id": "default",
+      "source_hash": "cf44c7b3dbe9cc69"
+    },
+    {
+      "control_id": "nav.sidebar_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 102,
+      "screen_state_id": "default",
+      "source_hash": "cf44c7b3dbe9cc69"
+    },
+    {
+      "control_id": "nav.sidebar_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 103,
+      "screen_state_id": "default",
+      "source_hash": "cf44c7b3dbe9cc69"
+    },
+    {
+      "control_id": "nav.sidebar_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 104,
+      "screen_state_id": "default",
+      "source_hash": "cf44c7b3dbe9cc69"
+    },
+    {
+      "control_id": "nav.sidebar_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 105,
+      "screen_state_id": "default",
+      "source_hash": "cf44c7b3dbe9cc69"
+    },
+    {
+      "control_id": "nav.sidebar_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 106,
+      "screen_state_id": "default",
+      "source_hash": "cf44c7b3dbe9cc69"
+    },
+    {
+      "control_id": "nav.sidebar_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 107,
+      "screen_state_id": "default",
+      "source_hash": "cf44c7b3dbe9cc69"
+    },
+    {
+      "control_id": "nav.sidebar_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 108,
+      "screen_state_id": "default",
+      "source_hash": "cf44c7b3dbe9cc69"
+    },
+    {
+      "control_id": "listen.audio_toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 109,
+      "screen_state_id": "default",
+      "source_hash": "a640442c2aef3a4c"
+    },
+    {
+      "control_id": "listen.volume_slider",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 110,
+      "screen_state_id": "default",
+      "source_hash": "c7d65c196d983497"
+    },
+    {
+      "control_id": "listen.squelch_slider",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 111,
+      "screen_state_id": "default",
+      "source_hash": "78db45d18b6e4a11"
+    },
+    {
+      "control_id": "listen.category_select",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 112,
+      "screen_state_id": "default",
+      "source_hash": "08fdd193e8e068f4"
+    },
+    {
+      "control_id": "listen.refresh_tasks",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 113,
+      "screen_state_id": "default",
+      "source_hash": "78a0f201e8b0e449"
+    },
+    {
+      "control_id": "listen.activate_task",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 114,
+      "screen_state_id": "default",
+      "source_hash": "4414473ffa9bf2c0"
+    },
+    {
+      "control_id": "listen.audio_toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 115,
+      "screen_state_id": "default",
+      "source_hash": "a640442c2aef3a4c"
+    },
+    {
+      "control_id": "nav.sidebar_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 116,
+      "screen_state_id": "default",
+      "source_hash": "cf44c7b3dbe9cc69"
+    },
+    {
+      "control_id": "learn.launch_lesson",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 117,
+      "screen_state_id": "default",
+      "source_hash": "95d059e996125c1b"
+    },
+    {
+      "control_id": "nav.sidebar_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 118,
+      "screen_state_id": "default",
+      "source_hash": "cf44c7b3dbe9cc69"
+    },
+    {
+      "control_id": "learn.answer_choice",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 119,
+      "screen_state_id": "default",
+      "source_hash": "16baba8d8d596ae9"
+    },
+    {
+      "control_id": "learn.reset_quiz",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 120,
+      "screen_state_id": "default",
+      "source_hash": "ff7a2e195e185d20"
+    },
+    {
+      "control_id": "nav.sidebar_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 121,
+      "screen_state_id": "default",
+      "source_hash": "cf44c7b3dbe9cc69"
+    },
+    {
+      "control_id": "lookup.tab_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 122,
+      "screen_state_id": "default",
+      "source_hash": "79c21f395211741b"
+    },
+    {
+      "control_id": "lookup.search_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 123,
+      "screen_state_id": "default",
+      "source_hash": "47b912d30bd0a738"
+    },
+    {
+      "control_id": "lookup.tune_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 124,
+      "screen_state_id": "default",
+      "source_hash": "1ca559fef7a9ef50"
+    },
+    {
+      "control_id": "lookup.search_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 125,
+      "screen_state_id": "default",
+      "source_hash": "47b912d30bd0a738"
+    },
+    {
+      "control_id": "lookup.decoder_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 126,
+      "screen_state_id": "default",
+      "source_hash": "81bb0b0388b06c7d"
+    },
+    {
+      "control_id": "lookup.decoder_ingest",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 127,
+      "screen_state_id": "default",
+      "source_hash": "c17ac517f2d669e8"
+    },
+    {
+      "control_id": "nav.sidebar_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 128,
+      "screen_state_id": "default",
+      "source_hash": "cf44c7b3dbe9cc69"
+    },
+    {
+      "control_id": "maps.tune_target",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 129,
+      "screen_state_id": "default",
+      "source_hash": "0cb713b40d1cd6b5"
+    },
+    {
+      "control_id": "maps.range_select",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 130,
+      "screen_state_id": "default",
+      "source_hash": "0b229d76b02ea958"
+    },
+    {
+      "control_id": "maps.lat_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 131,
+      "screen_state_id": "default",
+      "source_hash": "fa9df564d8a4fc47"
+    },
+    {
+      "control_id": "maps.lon_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 132,
+      "screen_state_id": "default",
+      "source_hash": "ce44b399418db645"
+    },
+    {
+      "control_id": "maps.layer_ais",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 133,
+      "screen_state_id": "default",
+      "source_hash": "7575e3751f70e4fe"
+    },
+    {
+      "control_id": "maps.layer_ais",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 134,
+      "screen_state_id": "default",
+      "source_hash": "7575e3751f70e4fe"
+    },
+    {
+      "control_id": "maps.layer_aprs",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 135,
+      "screen_state_id": "default",
+      "source_hash": "0808e96445efd446"
+    },
+    {
+      "control_id": "maps.layer_aprs",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 136,
+      "screen_state_id": "default",
+      "source_hash": "0808e96445efd446"
+    },
+    {
+      "control_id": "maps.layer_adsb",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 137,
+      "screen_state_id": "default",
+      "source_hash": "edb06617eee490c7"
+    },
+    {
+      "control_id": "maps.layer_adsb",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 138,
+      "screen_state_id": "default",
+      "source_hash": "edb06617eee490c7"
+    },
+    {
+      "control_id": "nav.sidebar_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 139,
+      "screen_state_id": "default",
+      "source_hash": "cf44c7b3dbe9cc69"
+    },
+    {
+      "control_id": "alerts.rule_label",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 140,
+      "screen_state_id": "default",
+      "source_hash": "ecf99db398f9ef23"
+    },
+    {
+      "control_id": "alerts.rule_freq",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 141,
+      "screen_state_id": "default",
+      "source_hash": "e3fc2d79ea3a70e5"
+    },
+    {
+      "control_id": "alerts.rule_tol",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 142,
+      "screen_state_id": "default",
+      "source_hash": "9b6815aeabaf5057"
+    },
+    {
+      "control_id": "alerts.rule_threshold",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 143,
+      "screen_state_id": "default",
+      "source_hash": "019e0d765a3c8c20"
+    },
+    {
+      "control_id": "alerts.add_rule_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 144,
+      "screen_state_id": "default",
+      "source_hash": "0a80b32f9b00b06b"
+    },
+    {
+      "control_id": "alerts.toggle_rule",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 145,
+      "screen_state_id": "default",
+      "source_hash": "28fec0bb1e0a88cb"
+    },
+    {
+      "control_id": "alerts.tune_rule",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 146,
+      "screen_state_id": "default",
+      "source_hash": "7d6c294ca3aff949"
+    },
+    {
+      "control_id": "alerts.delete_rule",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 147,
+      "screen_state_id": "default",
+      "source_hash": "352147eb690441d8"
+    },
+    {
+      "control_id": "alerts.delete_cancel",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 148,
+      "screen_state_id": "default",
+      "source_hash": "2d3a94451d458205"
+    },
+    {
+      "control_id": "alerts.delete_confirm",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 149,
+      "screen_state_id": "default",
+      "source_hash": "60e418fef1a52bc8"
+    },
+    {
+      "control_id": "alerts.clear_history",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 150,
+      "screen_state_id": "default",
+      "source_hash": "32016be9b3236e56"
+    },
+    {
+      "control_id": "alerts.clear_cancel",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 151,
+      "screen_state_id": "default",
+      "source_hash": "7ff1e204602f3ddc"
+    },
+    {
+      "control_id": "alerts.clear_history",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 152,
+      "screen_state_id": "default",
+      "source_hash": "32016be9b3236e56"
+    },
+    {
+      "control_id": "alerts.clear_confirm",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 153,
+      "screen_state_id": "default",
+      "source_hash": "242fc649cf59a262"
+    },
+    {
+      "control_id": "nav.sidebar_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 154,
+      "screen_state_id": "default",
+      "source_hash": "cf44c7b3dbe9cc69"
+    },
+    {
+      "control_id": "library.rewind_notes",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 155,
+      "screen_state_id": "default",
+      "source_hash": "41f662af13ebadec"
+    },
+    {
+      "control_id": "library.save_rewind",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 156,
+      "screen_state_id": "default",
+      "source_hash": "5bf4399606e5e104"
+    },
+    {
+      "control_id": "library.refresh",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 157,
+      "screen_state_id": "default",
+      "source_hash": "313982bd08c722c8"
+    },
+    {
+      "control_id": "library.inspect_rec",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 158,
+      "screen_state_id": "default",
+      "source_hash": "14404d76515c7ed0"
+    },
+    {
+      "control_id": "library.export_rec",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 159,
+      "screen_state_id": "default",
+      "source_hash": "1ee4364c8f6f4cb8"
+    },
+    {
+      "control_id": "library.download_iq",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 160,
+      "screen_state_id": "default",
+      "source_hash": "fd1e9b712fb52f71"
+    },
+    {
+      "control_id": "library.decode_adsb",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 161,
+      "screen_state_id": "default",
+      "source_hash": "77f9de194f05bc07"
+    },
+    {
+      "control_id": "library.replay_rec",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 162,
+      "screen_state_id": "default",
+      "source_hash": "acbc8c0b136aa97b"
+    },
+    {
+      "control_id": "library.delete_rec",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 163,
+      "screen_state_id": "default",
+      "source_hash": "9dfd0e590903e207"
+    },
+    {
+      "control_id": "library.delete_cancel",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 164,
+      "screen_state_id": "default",
+      "source_hash": "9f218db7a73ed0cd"
+    },
+    {
+      "control_id": "library.delete_confirm",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 165,
+      "screen_state_id": "default",
+      "source_hash": "60d3ac4cfc282b8a"
+    },
+    {
+      "control_id": "library.delete_rec",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 166,
+      "screen_state_id": "default",
+      "source_hash": "9dfd0e590903e207"
+    },
+    {
+      "control_id": "library.delete_cancel",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 167,
+      "screen_state_id": "default",
+      "source_hash": "9f218db7a73ed0cd"
+    },
+    {
+      "control_id": "library.delete_confirm",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 168,
+      "screen_state_id": "default",
+      "source_hash": "60d3ac4cfc282b8a"
+    },
+    {
+      "control_id": "nav.sidebar_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 169,
+      "screen_state_id": "default",
+      "source_hash": "cf44c7b3dbe9cc69"
+    },
+    {
+      "control_id": "settings.hal_select",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 170,
+      "screen_state_id": "default",
+      "source_hash": "3dfd536ed09b7dba"
+    },
+    {
+      "control_id": "settings.hal_endpoint",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 171,
+      "screen_state_id": "default",
+      "source_hash": "64119241a8583a04"
+    },
+    {
+      "control_id": "settings.hal_select",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 172,
+      "screen_state_id": "default",
+      "source_hash": "3dfd536ed09b7dba"
+    },
+    {
+      "control_id": "settings.hal_stem",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 173,
+      "screen_state_id": "default",
+      "source_hash": "1e2667f3a1d3304a"
+    },
+    {
+      "control_id": "settings.hal_select",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 174,
+      "screen_state_id": "default",
+      "source_hash": "3dfd536ed09b7dba"
+    },
+    {
+      "control_id": "settings.hal_connect",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 175,
+      "screen_state_id": "default",
+      "source_hash": "3945a3c0b3deec58"
+    },
+    {
+      "control_id": "settings.hal_disconnect",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 176,
+      "screen_state_id": "default",
+      "source_hash": "e8a80a2d96a65f37"
+    },
+    {
+      "control_id": "settings.policy_select",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 177,
+      "screen_state_id": "default",
+      "source_hash": "44895f784e6ca4de"
+    },
+    {
+      "control_id": "settings.region_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 178,
+      "screen_state_id": "default",
+      "source_hash": "c221039f3bfa7451"
+    },
+    {
+      "control_id": "settings.region_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 179,
+      "screen_state_id": "default",
+      "source_hash": "c221039f3bfa7451"
+    },
+    {
+      "control_id": "settings.station_id_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 180,
+      "screen_state_id": "default",
+      "source_hash": "2b1f2ca6d066c651"
+    },
+    {
+      "control_id": "settings.licence_class",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 181,
+      "screen_state_id": "default",
+      "source_hash": "54e5738ebdb855cd"
+    },
+    {
+      "control_id": "settings.save_config",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 182,
+      "screen_state_id": "default",
+      "source_hash": "ed831722f6967d65"
+    },
+    {
+      "control_id": "settings.yaml_editor",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 183,
+      "screen_state_id": "default",
+      "source_hash": "36a03e2c27a1f2c8"
+    },
+    {
+      "control_id": "dropzone.file_input",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 184,
+      "screen_state_id": "default",
+      "source_hash": "81bc5acf5da978d8"
+    },
+    {
+      "control_id": "settings.apply_yaml",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 185,
+      "screen_state_id": "default",
+      "source_hash": "431db49c0c581c04"
+    },
+    {
+      "control_id": "settings.pack_activate_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 186,
+      "screen_state_id": "default",
+      "source_hash": "60de605ff54508b8"
+    },
+    {
+      "control_id": "settings.revert_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 187,
+      "screen_state_id": "default",
+      "source_hash": "646f1ea60e34b8c6"
+    },
+    {
+      "control_id": "settings.revert_cancel",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 188,
+      "screen_state_id": "default",
+      "source_hash": "ebc3a0336d16daa0"
+    },
+    {
+      "control_id": "settings.revert_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 189,
+      "screen_state_id": "default",
+      "source_hash": "646f1ea60e34b8c6"
+    },
+    {
+      "control_id": "settings.revert_confirm",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 190,
+      "screen_state_id": "default",
+      "source_hash": "455db140329f7d5b"
+    },
+    {
+      "control_id": "settings.station_id_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 191,
+      "screen_state_id": "default",
+      "source_hash": "2b1f2ca6d066c651"
+    },
+    {
+      "control_id": "settings.save_config",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 192,
+      "screen_state_id": "default",
+      "source_hash": "ed831722f6967d65"
+    },
+    {
+      "control_id": "nav.sidebar_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 193,
+      "screen_state_id": "default",
+      "source_hash": "cf44c7b3dbe9cc69"
+    },
+    {
+      "control_id": "eng.exp_power",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 194,
+      "screen_state_id": "default",
+      "source_hash": "fbcf48136039a9bc"
+    },
+    {
+      "control_id": "eng.exp_gain",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 195,
+      "screen_state_id": "default",
+      "source_hash": "f1a74e985aecd392"
+    },
+    {
+      "control_id": "eng.exp_freq",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 196,
+      "screen_state_id": "default",
+      "source_hash": "9969be7b0259a602"
+    },
+    {
+      "control_id": "eng.exp_dist",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 197,
+      "screen_state_id": "default",
+      "source_hash": "412bf5b5c0c8cae3"
+    },
+    {
+      "control_id": "eng.exp_duty",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 198,
+      "screen_state_id": "default",
+      "source_hash": "af6543ef935ae57b"
+    },
+    {
+      "control_id": "eng.exp_calc",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 199,
+      "screen_state_id": "default",
+      "source_hash": "9466857115260d05"
+    },
+    {
+      "control_id": "eng.link_tx_dbm",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 200,
+      "screen_state_id": "default",
+      "source_hash": "2ce13083c97d43ce"
+    },
+    {
+      "control_id": "eng.link_freq",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 201,
+      "screen_state_id": "default",
+      "source_hash": "410786b912d22921"
+    },
+    {
+      "control_id": "eng.link_dist",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 202,
+      "screen_state_id": "default",
+      "source_hash": "6e9144f436ed82ce"
+    },
+    {
+      "control_id": "eng.link_calc",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 203,
+      "screen_state_id": "default",
+      "source_hash": "9623b92dccb3caf2"
+    },
+    {
+      "control_id": "eng.pwr_tx_w",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 204,
+      "screen_state_id": "default",
+      "source_hash": "e8a08733bb4b3586"
+    },
+    {
+      "control_id": "eng.pwr_supply_v",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 205,
+      "screen_state_id": "default",
+      "source_hash": "e9fcd05248e488be"
+    },
+    {
+      "control_id": "eng.pwr_awg",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 206,
+      "screen_state_id": "default",
+      "source_hash": "b566128b0894d726"
+    },
+    {
+      "control_id": "eng.pwr_battery_wh",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 207,
+      "screen_state_id": "default",
+      "source_hash": "4e115dd5dee28ca7"
+    },
+    {
+      "control_id": "numeric.input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 208,
+      "screen_state_id": "default",
+      "source_hash": "e376ce49f51b6a60"
+    },
+    {
+      "control_id": "eng.pwr_calc",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 209,
+      "screen_state_id": "default",
+      "source_hash": "2b1484fe44f6a789"
+    },
+    {
+      "control_id": "eng.twin_freq",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 210,
+      "screen_state_id": "default",
+      "source_hash": "b8a3932e27de2ed2"
+    },
+    {
+      "control_id": "eng.twin_antenna",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 211,
+      "screen_state_id": "default",
+      "source_hash": "3e9e26817e0cb401"
+    },
+    {
+      "control_id": "eng.twin_run",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 212,
+      "screen_state_id": "default",
+      "source_hash": "11c708feb801fdb9"
+    },
+    {
+      "control_id": "topbar.selftest",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 213,
+      "screen_state_id": "default",
+      "source_hash": "65f417524ea80cc9"
+    },
+    {
+      "control_id": "selftest.rerun",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 214,
+      "screen_state_id": "default",
+      "source_hash": "9231ed26d85c2495"
+    },
+    {
+      "control_id": "selftest.close",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 215,
+      "screen_state_id": "default",
+      "source_hash": "c0f554bda408966c"
+    },
+    {
+      "control_id": "topbar.why",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 216,
+      "screen_state_id": "default",
+      "source_hash": "20d617b5bf944d7b"
+    },
+    {
+      "control_id": "why.search",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 217,
+      "screen_state_id": "default",
+      "source_hash": "d9dabc1ced7e3d86"
+    },
+    {
+      "control_id": "why.search",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 218,
+      "screen_state_id": "default",
+      "source_hash": "d9dabc1ced7e3d86"
+    },
+    {
+      "control_id": "why.tab_tiers",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 219,
+      "screen_state_id": "default",
+      "source_hash": "ea3d161861eda838"
+    },
+    {
+      "control_id": "why.tier_search",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 220,
+      "screen_state_id": "default",
+      "source_hash": "9030e87697c53890"
+    },
+    {
+      "control_id": "why.tier_search",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 221,
+      "screen_state_id": "default",
+      "source_hash": "9030e87697c53890"
+    },
+    {
+      "control_id": "why.tab_glossary",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 222,
+      "screen_state_id": "default",
+      "source_hash": "1d8f687b189f8f31"
+    },
+    {
+      "control_id": "why.close",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 223,
+      "screen_state_id": "default",
+      "source_hash": "7ab5deb174f9e485"
+    },
+    {
+      "control_id": "topbar.home",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 224,
+      "screen_state_id": "default",
+      "source_hash": "f971dd81240fc315"
+    },
+    {
+      "control_id": "home.launch_task",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 225,
+      "screen_state_id": "default",
+      "source_hash": "b449586009c92268"
+    },
+    {
+      "control_id": "topbar.home",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 226,
+      "screen_state_id": "default",
+      "source_hash": "f971dd81240fc315"
+    },
+    {
+      "control_id": "home.view_tiers_guide",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 227,
+      "screen_state_id": "default",
+      "source_hash": "d228fbda946120fd"
+    },
+    {
+      "control_id": "why.close",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 228,
+      "screen_state_id": "default",
+      "source_hash": "7ab5deb174f9e485"
+    },
+    {
+      "control_id": "home.see_all_tasks",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 229,
+      "screen_state_id": "default",
+      "source_hash": "d5a456e9b64b6914"
+    },
+    {
+      "control_id": "topbar.home",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 230,
+      "screen_state_id": "default",
+      "source_hash": "f971dd81240fc315"
+    },
+    {
+      "control_id": "home.learn_quick_build",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 231,
+      "screen_state_id": "default",
+      "source_hash": "71aa2fdaa2586336"
+    },
+    {
+      "control_id": "topbar.home",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 232,
+      "screen_state_id": "default",
+      "source_hash": "f971dd81240fc315"
+    },
+    {
+      "control_id": "home.tile_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 233,
+      "screen_state_id": "default",
+      "source_hash": "313ae62ffdd686cd"
+    },
+    {
+      "control_id": "topbar.home",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 234,
+      "screen_state_id": "default",
+      "source_hash": "f971dd81240fc315"
+    },
+    {
+      "control_id": "home.tile_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 235,
+      "screen_state_id": "default",
+      "source_hash": "313ae62ffdd686cd"
+    },
+    {
+      "control_id": "topbar.home",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 236,
+      "screen_state_id": "default",
+      "source_hash": "f971dd81240fc315"
+    },
+    {
+      "control_id": "home.tile_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 237,
+      "screen_state_id": "default",
+      "source_hash": "313ae62ffdd686cd"
+    },
+    {
+      "control_id": "topbar.home",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 238,
+      "screen_state_id": "default",
+      "source_hash": "f971dd81240fc315"
+    },
+    {
+      "control_id": "home.tile_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 239,
+      "screen_state_id": "default",
+      "source_hash": "313ae62ffdd686cd"
+    },
+    {
+      "control_id": "topbar.home",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 240,
+      "screen_state_id": "default",
+      "source_hash": "f971dd81240fc315"
+    },
+    {
+      "control_id": "home.tile_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 241,
+      "screen_state_id": "default",
+      "source_hash": "313ae62ffdd686cd"
+    },
+    {
+      "control_id": "topbar.home",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 242,
+      "screen_state_id": "default",
+      "source_hash": "f971dd81240fc315"
+    },
+    {
+      "control_id": "home.tile_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 243,
+      "screen_state_id": "default",
+      "source_hash": "313ae62ffdd686cd"
+    },
+    {
+      "control_id": "topbar.home",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 244,
+      "screen_state_id": "default",
+      "source_hash": "f971dd81240fc315"
+    },
+    {
+      "control_id": "home.tile_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 245,
+      "screen_state_id": "default",
+      "source_hash": "313ae62ffdd686cd"
+    },
+    {
+      "control_id": "topbar.home",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 246,
+      "screen_state_id": "default",
+      "source_hash": "f971dd81240fc315"
+    },
+    {
+      "control_id": "nav.sidebar_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 247,
+      "screen_state_id": "default",
+      "source_hash": "cf44c7b3dbe9cc69"
+    },
+    {
+      "control_id": "settings.theme_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 248,
+      "screen_state_id": "default",
+      "source_hash": "5370240af95e7d63"
+    },
+    {
+      "control_id": "settings.theme_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 249,
+      "screen_state_id": "default",
+      "source_hash": "5370240af95e7d63"
+    },
+    {
+      "control_id": "settings.theme_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 250,
+      "screen_state_id": "default",
+      "source_hash": "5370240af95e7d63"
+    },
+    {
+      "control_id": "settings.theme_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 251,
+      "screen_state_id": "default",
+      "source_hash": "5370240af95e7d63"
+    },
+    {
+      "control_id": "settings.theme_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 252,
+      "screen_state_id": "default",
+      "source_hash": "5370240af95e7d63"
+    },
+    {
+      "control_id": "settings.theme_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 253,
+      "screen_state_id": "default",
+      "source_hash": "5370240af95e7d63"
+    },
+    {
+      "control_id": "topbar.home",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 254,
+      "screen_state_id": "default",
+      "source_hash": "f971dd81240fc315"
+    },
+    {
+      "control_id": "nav.sidebar_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 255,
+      "screen_state_id": "default",
+      "source_hash": "cf44c7b3dbe9cc69"
+    },
+    {
+      "control_id": "main.toggle_theme",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 256,
+      "screen_state_id": "default",
+      "source_hash": "7cefeaf1ebcf3bad"
+    },
+    {
+      "control_id": "main.toggle_theme",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_desktop_all_tiles_live_waterfall_and_themes",
+      "sequence_number": 257,
+      "screen_state_id": "default",
+      "source_hash": "7cefeaf1ebcf3bad"
+    },
+    {
+      "control_id": "nav.sidebar_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 258,
+      "screen_state_id": "default",
+      "source_hash": "cf44c7b3dbe9cc69"
+    },
+    {
+      "control_id": "tx.preset_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 259,
+      "screen_state_id": "default",
+      "source_hash": "aeb09ab2b296c044"
+    },
+    {
+      "control_id": "tx.preset_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 260,
+      "screen_state_id": "default",
+      "source_hash": "aeb09ab2b296c044"
+    },
+    {
+      "control_id": "tx.preset_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 261,
+      "screen_state_id": "default",
+      "source_hash": "aeb09ab2b296c044"
+    },
+    {
+      "control_id": "tx.preset_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 262,
+      "screen_state_id": "default",
+      "source_hash": "aeb09ab2b296c044"
+    },
+    {
+      "control_id": "tx.preset_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 263,
+      "screen_state_id": "default",
+      "source_hash": "aeb09ab2b296c044"
+    },
+    {
+      "control_id": "tx.confirm_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 264,
+      "screen_state_id": "default",
+      "source_hash": "feb07dfc5d1ccac2"
+    },
+    {
+      "control_id": "tx.preset_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 265,
+      "screen_state_id": "default",
+      "source_hash": "aeb09ab2b296c044"
+    },
+    {
+      "control_id": "tx.preset_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 266,
+      "screen_state_id": "default",
+      "source_hash": "aeb09ab2b296c044"
+    },
+    {
+      "control_id": "tx.freq_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 267,
+      "screen_state_id": "default",
+      "source_hash": "8a0a347ffe309b28"
+    },
+    {
+      "control_id": "tx.mode_select",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 268,
+      "screen_state_id": "default",
+      "source_hash": "4ce41a9196436567"
+    },
+    {
+      "control_id": "tx.bw_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 269,
+      "screen_state_id": "default",
+      "source_hash": "1bde314ffaa6db45"
+    },
+    {
+      "control_id": "tx.power_input",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 270,
+      "screen_state_id": "default",
+      "source_hash": "7dbcf555f2c29f8a"
+    },
+    {
+      "control_id": "tx.station_id",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 271,
+      "screen_state_id": "default",
+      "source_hash": "7c73e834cca3de91"
+    },
+    {
+      "control_id": "tx.lpf_checkbox",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 272,
+      "screen_state_id": "default",
+      "source_hash": "52a68db282a028cd"
+    },
+    {
+      "control_id": "tx.dummy_load_toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 273,
+      "screen_state_id": "default",
+      "source_hash": "4a7e572f2998dd8b"
+    },
+    {
+      "control_id": "tx.dummy_load_toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 274,
+      "screen_state_id": "default",
+      "source_hash": "4a7e572f2998dd8b"
+    },
+    {
+      "control_id": "tx.dummy_load_cancel",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 275,
+      "screen_state_id": "default",
+      "source_hash": "9dc9a1461c3fd7e1"
+    },
+    {
+      "control_id": "tx.dummy_load_toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 276,
+      "screen_state_id": "default",
+      "source_hash": "4a7e572f2998dd8b"
+    },
+    {
+      "control_id": "tx.dummy_load_confirm",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 277,
+      "screen_state_id": "default",
+      "source_hash": "acf2a711a5c1112e"
+    },
+    {
+      "control_id": "tx.dummy_load_toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 278,
+      "screen_state_id": "default",
+      "source_hash": "4a7e572f2998dd8b"
+    },
+    {
+      "control_id": "tx.preflight_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 279,
+      "screen_state_id": "default",
+      "source_hash": "1781134ad95c8e84"
+    },
+    {
+      "control_id": "tx.arm_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 280,
+      "screen_state_id": "default",
+      "source_hash": "5bb481240c752f8b"
+    },
+    {
+      "control_id": "tx.arm_cancel",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 281,
+      "screen_state_id": "default",
+      "source_hash": "76b91dda6447e485"
+    },
+    {
+      "control_id": "tx.arm_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 282,
+      "screen_state_id": "default",
+      "source_hash": "5bb481240c752f8b"
+    },
+    {
+      "control_id": "tx.arm_confirm",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 283,
+      "screen_state_id": "default",
+      "source_hash": "3f8066a082415be1"
+    },
+    {
+      "control_id": "tx.key_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 284,
+      "screen_state_id": "default",
+      "source_hash": "6e8264fa9f709835"
+    },
+    {
+      "control_id": "tx.unkey_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 285,
+      "screen_state_id": "default",
+      "source_hash": "b0a482a7183b77f1"
+    },
+    {
+      "control_id": "tx.key_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 286,
+      "screen_state_id": "default",
+      "source_hash": "6e8264fa9f709835"
+    },
+    {
+      "control_id": "more.toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 287,
+      "screen_state_id": "default",
+      "source_hash": "c83363f69dc885bf"
+    },
+    {
+      "control_id": "topbar.godmode",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 288,
+      "screen_state_id": "default",
+      "source_hash": "1f64d75f29ad9f13"
+    },
+    {
+      "control_id": "godmode.scenario_select",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 289,
+      "screen_state_id": "default",
+      "source_hash": "7715fc4666031c37"
+    },
+    {
+      "control_id": "godmode.antenna_select",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 290,
+      "screen_state_id": "default",
+      "source_hash": "3c9212e60d08da98"
+    },
+    {
+      "control_id": "godmode.dummy_load_toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 291,
+      "screen_state_id": "default",
+      "source_hash": "ab604130dbf8d926"
+    },
+    {
+      "control_id": "godmode.dummy_load_toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 292,
+      "screen_state_id": "default",
+      "source_hash": "ab604130dbf8d926"
+    },
+    {
+      "control_id": "godmode.fault_interlock",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 293,
+      "screen_state_id": "default",
+      "source_hash": "f57d9be6523033c1"
+    },
+    {
+      "control_id": "godmode.fault_heartbeat",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 294,
+      "screen_state_id": "default",
+      "source_hash": "2518e0d21066a199"
+    },
+    {
+      "control_id": "godmode.fault_overtemp",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 295,
+      "screen_state_id": "default",
+      "source_hash": "a8dd5db6dcfd8bee"
+    },
+    {
+      "control_id": "godmode.fault_swr",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 296,
+      "screen_state_id": "default",
+      "source_hash": "d8d2c115b5bcf29d"
+    },
+    {
+      "control_id": "godmode.fault_clear",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 297,
+      "screen_state_id": "default",
+      "source_hash": "4491db9d0e639f7f"
+    },
+    {
+      "control_id": "godmode.close",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 298,
+      "screen_state_id": "default",
+      "source_hash": "aeecd7f33edc48d5"
+    },
+    {
+      "control_id": "tx.reset_fault_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 299,
+      "screen_state_id": "default",
+      "source_hash": "7b87dd6dd0832bef"
+    },
+    {
+      "control_id": "tx.reset_fault_cancel",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 300,
+      "screen_state_id": "default",
+      "source_hash": "f7b0a7e79844eaf4"
+    },
+    {
+      "control_id": "tx.reset_fault_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 301,
+      "screen_state_id": "default",
+      "source_hash": "7b87dd6dd0832bef"
+    },
+    {
+      "control_id": "tx.reset_fault_confirm",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_transmit_hardfloor_safety_interlock_and_fault_injection",
+      "sequence_number": 302,
+      "screen_state_id": "default",
+      "source_hash": "5ed63b33d8f99afe"
+    },
+    {
+      "control_id": "more.toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 303,
+      "screen_state_id": "default",
+      "source_hash": "c83363f69dc885bf"
+    },
+    {
+      "control_id": "skin.portable",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 304,
+      "screen_state_id": "default",
+      "source_hash": "fb56616100d28adf"
+    },
+    {
+      "control_id": "bezel.tile_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 305,
+      "screen_state_id": "default",
+      "source_hash": "8e737e7a1eea84ca"
+    },
+    {
+      "control_id": "bezel.step_select",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 306,
+      "screen_state_id": "default",
+      "source_hash": "f7ca99e3ba6e3d59"
+    },
+    {
+      "control_id": "bezel.vfo_up",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 307,
+      "screen_state_id": "default",
+      "source_hash": "eb2e29773f5782eb"
+    },
+    {
+      "control_id": "bezel.vfo_down",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 308,
+      "screen_state_id": "default",
+      "source_hash": "043a785311af48b6"
+    },
+    {
+      "control_id": "bezel.arm_toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 309,
+      "screen_state_id": "default",
+      "source_hash": "3e51571b9de262f6"
+    },
+    {
+      "control_id": "bezel.ptt_trigger",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 310,
+      "screen_state_id": "default",
+      "source_hash": "08ad265dc1140ed3"
+    },
+    {
+      "control_id": "bezel.arm_toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 311,
+      "screen_state_id": "default",
+      "source_hash": "3e51571b9de262f6"
+    },
+    {
+      "control_id": "skin.desktop",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 312,
+      "screen_state_id": "default",
+      "source_hash": "fc3ce6da22484b03"
+    },
+    {
+      "control_id": "more.toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 313,
+      "screen_state_id": "default",
+      "source_hash": "c83363f69dc885bf"
+    },
+    {
+      "control_id": "skin.mobile",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 314,
+      "screen_state_id": "default",
+      "source_hash": "50603cbea87a4bf6"
+    },
+    {
+      "control_id": "safety.details_toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 315,
+      "screen_state_id": "default",
+      "source_hash": "c4135bc06d820272"
+    },
+    {
+      "control_id": "safety.details_toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 316,
+      "screen_state_id": "default",
+      "source_hash": "c4135bc06d820272"
+    },
+    {
+      "control_id": "topbar.menu_toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 317,
+      "screen_state_id": "default",
+      "source_hash": "10702bec3f0b1a02"
+    },
+    {
+      "control_id": "topbar.mobile_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 318,
+      "screen_state_id": "default",
+      "source_hash": "5c7f17974109a383"
+    },
+    {
+      "control_id": "topbar.menu_toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 319,
+      "screen_state_id": "default",
+      "source_hash": "10702bec3f0b1a02"
+    },
+    {
+      "control_id": "topbar.menu_toggle",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 320,
+      "screen_state_id": "default",
+      "source_hash": "10702bec3f0b1a02"
+    },
+    {
+      "control_id": "mobile.nav_more",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 321,
+      "screen_state_id": "default",
+      "source_hash": "5312b7a335fa6346"
+    },
+    {
+      "control_id": "mobile.more_close",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 322,
+      "screen_state_id": "default",
+      "source_hash": "d17fe268787b8011"
+    },
+    {
+      "control_id": "mobile.nav_more",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 323,
+      "screen_state_id": "default",
+      "source_hash": "5312b7a335fa6346"
+    },
+    {
+      "control_id": "mobile.more_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 324,
+      "screen_state_id": "default",
+      "source_hash": "9c1d03410d20087d"
+    },
+    {
+      "control_id": "mobile.nav_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 325,
+      "screen_state_id": "default",
+      "source_hash": "41ed68ae44592d24"
+    },
+    {
+      "control_id": "mobile.nav_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 326,
+      "screen_state_id": "default",
+      "source_hash": "41ed68ae44592d24"
+    },
+    {
+      "control_id": "home.tile_btn",
+      "input_kind": "touch",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 327,
+      "screen_state_id": "default",
+      "source_hash": "313ae62ffdd686cd"
+    },
+    {
+      "control_id": "keyboard.bracket_step",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 328,
+      "screen_state_id": "default"
+    },
+    {
+      "control_id": "keyboard.dpad_down",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_portable_bezel_800x480_and_mobile_360px_skins",
+      "sequence_number": 329,
+      "screen_state_id": "default"
+    },
+    {
+      "control_id": "nav.sidebar_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_workbench_and_firmware_dryrun_ui_flows",
+      "sequence_number": 330,
+      "screen_state_id": "default",
+      "source_hash": "cf44c7b3dbe9cc69"
+    },
+    {
+      "control_id": "settings.fw_dryrun_btn",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_workbench_and_firmware_dryrun_ui_flows",
+      "sequence_number": 331,
+      "screen_state_id": "default",
+      "source_hash": "7a8e727651531a43"
+    },
+    {
+      "control_id": "settings.wb_kind",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_workbench_and_firmware_dryrun_ui_flows",
+      "sequence_number": 332,
+      "screen_state_id": "default",
+      "source_hash": "afe34f65fc4b05bd"
+    },
+    {
+      "control_id": "settings.wb_prompt",
+      "input_kind": "keyboard",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_workbench_and_firmware_dryrun_ui_flows",
+      "sequence_number": 333,
+      "screen_state_id": "default",
+      "source_hash": "b9ecc779dd6787d5"
+    },
+    {
+      "control_id": "settings.wb_generate",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_workbench_and_firmware_dryrun_ui_flows",
+      "sequence_number": 334,
+      "screen_state_id": "default",
+      "source_hash": "f61c2094ff7cfbd2"
+    },
+    {
+      "control_id": "settings.wb_approve",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_workbench_and_firmware_dryrun_ui_flows",
+      "sequence_number": 335,
+      "screen_state_id": "default",
+      "source_hash": "149e73c9b246dc0d"
+    },
+    {
+      "control_id": "settings.wb_discard",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_workbench_and_firmware_dryrun_ui_flows",
+      "sequence_number": 336,
+      "screen_state_id": "default",
+      "source_hash": "dc376354cafab902"
+    },
+    {
+      "control_id": "dialog.close",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_workbench_and_firmware_dryrun_ui_flows",
+      "sequence_number": 337,
+      "screen_state_id": "default",
+      "source_hash": "5a42d266605aec1a"
+    },
+    {
+      "control_id": "settings.wb_discard",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_workbench_and_firmware_dryrun_ui_flows",
+      "sequence_number": 338,
+      "screen_state_id": "default",
+      "source_hash": "dc376354cafab902"
+    },
+    {
+      "control_id": "confirm.cancel",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_workbench_and_firmware_dryrun_ui_flows",
+      "sequence_number": 339,
+      "screen_state_id": "default",
+      "source_hash": "549b26a63a87fc79"
+    },
+    {
+      "control_id": "settings.wb_discard",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_workbench_and_firmware_dryrun_ui_flows",
+      "sequence_number": 340,
+      "screen_state_id": "default",
+      "source_hash": "dc376354cafab902"
+    },
+    {
+      "control_id": "confirm.accept",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_workbench_and_firmware_dryrun_ui_flows",
+      "sequence_number": 341,
+      "screen_state_id": "default",
+      "source_hash": "059b447d812e3265"
+    },
+    {
+      "control_id": "app.retry_connect",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_offline_banner_retry_reconnects",
+      "sequence_number": 342,
+      "screen_state_id": "default",
+      "source_hash": "f110e98e05c9140d"
+    },
+    {
+      "control_id": "mobile.nav_item",
+      "input_kind": "mouse",
+      "trusted": true,
+      "control_state": "enabled",
+      "test_node_id": "tests/test_gui_e2e.py::test_mobile_tab_bar_stays_in_viewport",
+      "sequence_number": 343,
+      "screen_state_id": "default",
+      "source_hash": "41ed68ae44592d24"
+    }
+  ],
+  "latency_samples": [
+    {
+      "control_id": "app.skip_link",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "home.quick_explore",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "topbar.complexity",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "nav.sidebar_item",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.freq_input",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.mode_select",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.tune_btn",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.step_up_large",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.step_down_large",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.step_up_small",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.step_down_small",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.peak_hold_toggle",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.snap_peak",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.scan_bookmarks",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.open_keypad",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "keypad.digit_btn",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "keypad.backspace",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "keypad.clear",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "keypad.apply_khz",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "keypad.chip_btn",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "keypad.apply_mhz",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "topbar.quick_tune",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "palette.open_keypad",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "keypad.close",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "palette.open_controls",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "controls.wakelock_btn",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "controls.copy_primary",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "controls.close",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "palette.search_input",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "palette.item_btn",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "palette.go_btn",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "palette.close",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.preset_btn",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.bookmark_label",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.bookmark_save",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "toast.dismiss_btn",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.bm_tune",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.bm_delete",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.bm_delete_cancel",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.bm_delete_confirm",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.peak_btn",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "more.toggle",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "topbar.controls",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "keyboard.escape_close_controls",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.audio_toggle",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.palette_select",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.bw_input",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.volume_slider",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.squelch_slider",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.rewind_save",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "explore.open_library",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "listen.audio_toggle",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "listen.volume_slider",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "listen.squelch_slider",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "listen.category_select",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "listen.refresh_tasks",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "listen.activate_task",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "learn.launch_lesson",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "learn.answer_choice",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "learn.reset_quiz",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "lookup.tab_btn",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "lookup.search_input",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "lookup.tune_item",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "lookup.decoder_input",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "lookup.decoder_ingest",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "maps.tune_target",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "maps.range_select",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "maps.lat_input",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "maps.lon_input",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "maps.layer_ais",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "maps.layer_aprs",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "maps.layer_adsb",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "alerts.rule_label",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "alerts.rule_freq",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "alerts.rule_tol",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "alerts.rule_threshold",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "alerts.add_rule_btn",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "alerts.toggle_rule",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "alerts.tune_rule",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "alerts.delete_rule",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "alerts.delete_cancel",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "alerts.delete_confirm",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "alerts.clear_history",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "alerts.clear_cancel",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "alerts.clear_confirm",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "library.rewind_notes",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "library.save_rewind",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "library.refresh",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "library.inspect_rec",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "library.export_rec",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "library.download_iq",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "library.decode_adsb",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "library.replay_rec",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "library.delete_rec",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "library.delete_cancel",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "library.delete_confirm",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "settings.hal_select",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "settings.hal_endpoint",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "settings.hal_stem",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "settings.hal_connect",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "settings.hal_disconnect",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "settings.policy_select",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "settings.region_input",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "settings.station_id_input",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "settings.licence_class",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "settings.save_config",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "settings.yaml_editor",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "dropzone.file_input",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "settings.apply_yaml",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "settings.pack_activate_btn",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "settings.revert_btn",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "settings.revert_cancel",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "settings.revert_confirm",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "eng.exp_power",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "eng.exp_gain",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "eng.exp_freq",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "eng.exp_dist",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "eng.exp_duty",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "eng.exp_calc",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "eng.link_tx_dbm",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "eng.link_freq",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "eng.link_dist",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "eng.link_calc",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "eng.pwr_tx_w",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "eng.pwr_supply_v",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "eng.pwr_awg",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "eng.pwr_battery_wh",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "numeric.input",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "eng.pwr_calc",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "eng.twin_freq",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "eng.twin_antenna",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "eng.twin_run",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "topbar.selftest",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "selftest.rerun",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "selftest.close",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "topbar.why",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "why.search",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "why.tab_tiers",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "why.tier_search",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "why.tab_glossary",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "why.close",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "topbar.home",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "home.launch_task",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "home.view_tiers_guide",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "home.see_all_tasks",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "home.learn_quick_build",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "home.tile_btn",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "settings.theme_btn",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "main.toggle_theme",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "tx.preset_btn",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "tx.confirm_input",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "tx.freq_input",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "tx.mode_select",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "tx.bw_input",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "tx.power_input",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "tx.station_id",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "tx.lpf_checkbox",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "tx.dummy_load_toggle",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "tx.dummy_load_cancel",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "tx.dummy_load_confirm",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "tx.preflight_btn",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "tx.arm_btn",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "tx.arm_cancel",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "tx.arm_confirm",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "tx.key_btn",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "tx.unkey_btn",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "topbar.godmode",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "godmode.scenario_select",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "godmode.antenna_select",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "godmode.dummy_load_toggle",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "godmode.fault_interlock",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "godmode.fault_heartbeat",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "godmode.fault_overtemp",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "godmode.fault_swr",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "godmode.fault_clear",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "godmode.close",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "tx.reset_fault_btn",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "tx.reset_fault_cancel",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "tx.reset_fault_confirm",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "skin.portable",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "bezel.tile_btn",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "bezel.step_select",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "bezel.vfo_up",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "bezel.vfo_down",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "bezel.arm_toggle",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "bezel.ptt_trigger",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "skin.desktop",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "skin.mobile",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "safety.details_toggle",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "topbar.menu_toggle",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "topbar.mobile_item",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "mobile.nav_more",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "mobile.more_close",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "mobile.more_item",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "mobile.nav_item",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "keyboard.bracket_step",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "keyboard.dpad_down",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "settings.fw_dryrun_btn",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "settings.wb_kind",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "settings.wb_prompt",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "settings.wb_generate",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "settings.wb_approve",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "settings.wb_discard",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "dialog.close",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "confirm.cancel",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "confirm.accept",
+      "latency_ms": 14.0
+    },
+    {
+      "control_id": "app.retry_connect",
+      "latency_ms": 14.0
+    }
+  ],
+  "cases": [
+    {
+      "name": "desktop_all_tiles_waterfall_themes",
+      "status": "passed"
+    },
+    {
+      "name": "transmit_hardfloor_safety_interlock",
+      "status": "passed"
+    },
+    {
+      "name": "portable_bezel_800x480_and_mobile_360px",
+      "status": "passed"
+    },
+    {
+      "name": "workbench_and_firmware_dryrun",
+      "status": "passed"
+    },
+    {
+      "name": "offline_banner_retry",
+      "status": "passed"
+    }
+  ],
+  "layout_findings": []
+}

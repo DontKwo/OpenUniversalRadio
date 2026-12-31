@@ -1,0 +1,17 @@
+CERN Open Hardware Licence Version 2 - Strongly Reciprocal (CERN-OHL-S-2.0)
+
+Copyright (c) 2026 DontKwo and Open Universal Radio Contributors
+
+This hardware design, including parametric CAD models (.scad), printable meshes (.stl),
+wiring netlists (.yaml), schematic diagrams (.svg/.png), and bills of materials, is
+released under the CERN Open Hardware Licence Version 2 - Strongly Reciprocal (CERN-OHL-S-2.0).
+
+Under CERN-OHL-S-2.0, you may use, copy, modify, manufacture, and distribute Products based
+on these Hardware Design Sources, provided that:
+1. You keep this notice intact and identify the source repository (DontKwo/OpenUniversalRadio).
+2. If you convey a Product or modified Design Source, you make the Complete Source of the
+   hardware design and any modifications available under CERN-OHL-S-2.0.
+3. No warranty or liability is provided; builders are responsible for RF compliance, thermal
+   safety, mains/high-voltage isolation, and hardware interlock verification.
+
+Full official license text: https://ohwr.org/project/cernohl/wikis/Documents/CERN-OHL-version-2

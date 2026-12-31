@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OURInterfacePack",
+  "type": "object",
+  "required": ["id", "name", "version", "author", "license", "screen_sizes", "permissions", "tokens"],
+  "properties": {
+    "id": { "type": "string" },
+    "name": { "type": "string" },
+    "version": { "type": "string" },
+    "author": { "type": "string" },
+    "license": { "type": "string" },
+    "screen_sizes": { "type": "array", "items": { "type": "string" } },
+    "permissions": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["receive", "audio", "library", "position", "scripting", "transmit_request"] }
+    },
+    "tokens": {
+      "type": "object",
+      "required": ["bg", "surface", "text", "accent", "danger", "font_scale"]
+    }
+  }
+}

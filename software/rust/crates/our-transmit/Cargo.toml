@@ -1,0 +1,23 @@
+[package]
+name = "our-transmit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = ["full"]
+full = []
+ham = []
+strict = []
+receive-only = []
+classroom = []
+kiosk = []
+tethered = []
+simulator = []
+
+[dependencies]
+our-contracts = { path = "../our-contracts" }
+our-hardfloor = { path = "../our-hardfloor" }
+our-planner = { path = "../our-planner" }
+our-safety = { path = "../our-safety" }
+serde.workspace = true

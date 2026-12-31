@@ -1,0 +1,16 @@
+id: "amp_p2_hf_100w"
+kind: "amplifier"
+name: "P2 100W HF/6m Linear LDMOS Amplifier"
+min_hz: 1800000
+max_hz: 54000000
+can_tx: true
+tx_power_max_w: 100.0
+required_drive_dbm: 34.0
+max_input_drive_dbm: 38.0
+gain_db: 16.0
+efficiency: 0.50
+dc_input_w: 220.0
+supply_voltage_v: 13.8
+connector: "SO-239"
+power_rating_w: 100.0
+datasheet_source: "RM Italy HLA-150V / NXP MRF101AN 100W Reference Datasheet"

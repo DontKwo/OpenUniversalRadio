@@ -1,0 +1,15 @@
+id: "rtl_sdr_v4"
+kind: "sdr"
+name: "RTL-SDR Blog V4"
+min_hz: 500000
+max_hz: 1766000000
+max_sample_rate_hz: 2400000
+can_tx: false
+full_duplex: false
+max_rx_input_dbm: 0.0
+gain_db: 49.6
+noise_figure_db: 3.5
+clock_ppm: 1.0
+bias_tee_v: 4.5
+connector: "SMA-F"
+datasheet_source: "RTL-SDR Blog V4 Datasheet (R828D + RTL2832U, 2023)"

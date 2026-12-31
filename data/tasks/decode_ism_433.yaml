@@ -1,0 +1,14 @@
+id: "decode_ism_433"
+title: "433 MHz ISM Weather and Tire Sensors"
+category: "ism"
+direction: "rx"
+center_hz: 433920000
+search_min_hz: 433050000
+search_max_hz: 434790000
+mode: "NFM"
+bandwidth_hz: 250000
+decoder: "rtl_433"
+recommended_antenna: "ant_telescopic_whip"
+recommended_filter: null
+summary: "Decode low-power OOK and FSK backyard weather stations, thermometers, and ISM telemetry."
+why_text: "Short uncoordinated telemetry bursts share 433.92 MHz; wideband capture catches short OOK/FSK packets."

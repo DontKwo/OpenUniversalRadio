@@ -1,0 +1,36 @@
+id: "vhf_safety_and_aprs"
+title: "VHF Airband, NOAA APT, APRS, and Marine AIS"
+multi_band_world: true
+seed: 42002
+sample_rate_hz: 2400000
+center_hz: 144390000
+noise_floor_dbfs: -94.0
+emitters:
+  - id: "aprs_digi_144_39"
+    label: "W0OUR-10 APRS Digipeater"
+    freq_hz: 144390000
+    modulation: "APRS"
+    power_dbfs: -20.0
+    bandwidth_hz: 15000
+    payload: "W0OUR-10>APRS,WIDE2-1:!3853.40N/07702.20W#OUR-Sim IGate"
+  - id: "airband_twr_124_85"
+    label: "Regional Tower 124.850 AM"
+    freq_hz: 124850000
+    modulation: "AM"
+    power_dbfs: -25.0
+    bandwidth_hz: 12000
+    payload: "ATIS Information Bravo Wind 270 at 8"
+  - id: "noaa19_apt_137_1"
+    label: "NOAA-19 APT Downlink"
+    freq_hz: 137100000
+    modulation: "NFM"
+    power_dbfs: -30.0
+    bandwidth_hz: 36000
+    payload: "APT 2400 Hz Subcarrier"
+  - id: "ais_ch87b_161_975"
+    label: "AIS Vessel Traffic Ch 87B"
+    freq_hz: 161975000
+    modulation: "AIS"
+    power_dbfs: -26.0
+    bandwidth_hz: 25000
+    payload: "MMSI 366999123 COG 045 SOG 12.4"

@@ -1,0 +1,158 @@
+diagram_id: 02_rf_signal_chain_p0_to_p4
+doc_number: OUR-SCH-002
+revision: "1.0"
+title: RF SIGNAL CHAIN & DRIVE LADDER ARCHITECTURE (P0 TO P4)
+subtitle: Attenuator Ladder, Per-Band Switched LPF, Fail-Safe Dummy Load Relay, and Nearest-Antenna Coupler
+standards: ITU RR 2024 | FCC OET-65 | 50-ohm Impedance | CERN-OHL-S-2.0
+png_filename: 02_rf_signal_chain_p0_to_p4.png
+svg_filename: 02_rf_signal_chain_p0_to_p4.svg
+legend_classes:
+  - rf_tx
+  - rf_rx
+  - safety_interlock
+  - logic_digital
+  - analog_sense
+components:
+  - id: sdr_exciter
+    refdes: EXC-1
+    name: "SDR Exciter (P0)"
+    category: rf_tx
+    box: [5, 70, 21, 18]
+    specs: ["Pluto / HackRF / HL2", "10-50 mW (+10..17dBm)", "SMA-F Output"]
+    pins:
+      - {pin: "RF_OUT", name: "TX_50", side: "right", norm: 0.5}
+  - id: step_atten
+    refdes: ATT-1
+    name: "Step Attenuator"
+    category: passive
+    box: [32, 70, 19, 18]
+    specs: ["0 to 31.5 dB", "0.5 dB Steps", "Overdrive Guard"]
+    pins:
+      - {pin: "IN", name: "In", side: "left", norm: 0.5}
+      - {pin: "OUT", name: "Out", side: "right", norm: 0.5}
+      - {pin: "CTRL", name: "SPI", side: "bottom", norm: 0.5}
+  - id: driver_p1
+    refdes: PA-P1
+    name: "Driver Stage (P1)"
+    category: rf_tx
+    box: [57, 70, 20, 18]
+    specs: ["Gain +20 dB", "Max Out: 5W", "13.8V ~1A"]
+    pins:
+      - {pin: "IN", name: "In", side: "left", norm: 0.5}
+      - {pin: "OUT", name: "5W", side: "right", norm: 0.5}
+      - {pin: "KEY", name: "PTT", side: "bottom", norm: 0.5}
+  - id: final_pa
+    refdes: PA-P2/3
+    name: "Final PA (P2/P3/P4)"
+    category: rf_tx
+    box: [83, 70, 22, 18]
+    specs: ["P2: 100W (13.8V 22A)", "P3: 1.5kW (50V 40A)", "P4: >1.5kW Interface"]
+    pins:
+      - {pin: "IN", name: "Drv", side: "left", norm: 0.5}
+      - {pin: "OUT", name: "PA", side: "right", norm: 0.5}
+      - {pin: "PTT", name: "Key", side: "bottom", norm: 0.25}
+      - {pin: "FLT", name: "T/F", side: "bottom", norm: 0.45}
+  - id: lpf_bank
+    refdes: LPF-6B
+    name: "6-Band LPF Bank"
+    category: passive
+    box: [111, 70, 21, 18]
+    specs: ["7-Pole Elliptic", "IL <= 0.5 dB", "Harmonic >= 50 dB"]
+    pins:
+      - {pin: "IN", name: "In", side: "left", norm: 0.5}
+      - {pin: "OUT", name: "Filt", side: "right", norm: 0.5}
+      - {pin: "BCD", name: "4-Bit", side: "bottom", norm: 0.5}
+  - id: tr_relay
+    refdes: K-TR
+    name: "Fail-Safe T/R Relay"
+    category: safety
+    box: [138, 70, 22, 18]
+    specs: ["NC: Dummy Load", "NO: Antenna Path", "Aux Sense Contact"]
+    pins:
+      - {pin: "TX_IN", name: "TX", side: "left", norm: 0.5}
+      - {pin: "ANT_OUT", name: "NO", side: "right", norm: 0.5}
+      - {pin: "NC_LOAD", name: "NC", side: "bottom", norm: 0.25}
+      - {pin: "RX_OUT", name: "RX", side: "bottom", norm: 0.52}
+      - {pin: "COIL", name: "Coil", side: "bottom", norm: 0.80}
+  - id: swr_coupler
+    refdes: CPL-1
+    name: "SWR Coupler"
+    category: safety
+    box: [132, 43, 21, 16]
+    specs: ["Nearest Antenna", "-30dB Tandem", "FWD/REV Sense"]
+    pins:
+      - {pin: "IN", name: "In", side: "top", norm: 0.5}
+      - {pin: "OUT", name: "Ant", side: "right", norm: 0.5}
+      - {pin: "DET", name: "F/R", side: "left", norm: 0.5}
+  - id: antenna_port
+    refdes: ANT-1
+    name: "Antenna"
+    category: connector
+    box: [159, 43, 15, 16]
+    specs: ["N / SO-239", "7-16 DIN"]
+    pins:
+      - {pin: "FEED", name: "50", side: "left", norm: 0.5}
+  - id: dummy_load
+    refdes: R-LOAD
+    name: "50-ohm Dummy Load"
+    category: alert
+    box: [99, 43, 25, 15]
+    specs: ["100W / 1.5kW Rated", "Default NC Route"]
+    pins:
+      - {pin: "IN", name: "50", side: "top", norm: 0.5}
+      - {pin: "NTC", name: "Temp", side: "bottom", norm: 0.5}
+  - id: rx_lna_filt
+    refdes: LNA-1
+    name: "Limiter + Filter + LNA"
+    category: rf_rx
+    box: [42, 43, 35, 15]
+    specs: ["PIN Limiter + Band Filter", "LNA: +18dB, NF 0.8dB"]
+    pins:
+      - {pin: "RX_IN", name: "From_TR", side: "right", norm: 0.5}
+      - {pin: "RX_OUT", name: "To_SDR", side: "left", norm: 0.5}
+  - id: rx_sdr
+    refdes: RX-1
+    name: "RX SDR Input"
+    category: rf_rx
+    box: [5, 43, 30, 15]
+    specs: ["V4 / Airspy HF+ / RSPdx", "Max In: -5 to +10 dBm"]
+    pins:
+      - {pin: "RF_IN", name: "SMA", side: "right", norm: 0.5}
+  - id: safety_ctrl
+    refdes: SAFE-1
+    name: "Safety Controller (RP2040 + TPS3823 + LM393 + Interlock)"
+    category: safety
+    show_pin_labels: false
+    box: [34, 20, 96, 15]
+    specs: ["Drops TX < 1 ms on SWR > threshold, Interlock open, Thermal fault, or Watchdog trip", "Computes DSA attenuation so no stage exceeds max_input_dbm or efficiency ceiling"]
+    pins:
+      - {pin: "DSA_OUT", name: "DSA_SPI", side: "top", norm: 0.08}
+      - {pin: "P1_PTT", name: "P1_Key", side: "top", norm: 0.50}
+      - {pin: "P2_PTT", name: "PA_Key", side: "top", norm: 0.56}
+      - {pin: "PA_FLT", name: "PA_Temp", side: "top", norm: 0.60}
+      - {pin: "BCD_OUT", name: "Band_BCD", side: "top", norm: 0.90}
+      - {pin: "LOAD_T", name: "Load_NTC", side: "top", norm: 0.72}
+      - {pin: "SWR_IN", name: "FWD/REV", side: "right", norm: 0.35}
+      - {pin: "TR_DRV", name: "TR_Relay", side: "right", norm: 0.78}
+nets:
+  - {net_id: rf1, net_class: rf_tx, from_comp: sdr_exciter, from_pin: RF_OUT, to_comp: step_atten, to_pin: IN, label: "+17dBm", arrow: to, route: straight}
+  - {net_id: rf2, net_class: rf_tx, from_comp: step_atten, from_pin: OUT, to_comp: driver_p1, to_pin: IN, label: "Atten", arrow: to, route: straight}
+  - {net_id: rf3, net_class: rf_tx, from_comp: driver_p1, from_pin: OUT, to_comp: final_pa, to_pin: IN, label: "5W Drv", arrow: to, route: straight}
+  - {net_id: rf4, net_class: rf_tx, from_comp: final_pa, from_pin: OUT, to_comp: lpf_bank, to_pin: IN, label: "PA Out", arrow: to, route: straight}
+  - {net_id: rf5, net_class: rf_tx, from_comp: lpf_bank, from_pin: OUT, to_comp: tr_relay, to_pin: TX_IN, label: "Clean", arrow: to, route: straight}
+  - {net_id: rf6_ant, net_class: rf_tx, from_comp: tr_relay, from_pin: ANT_OUT, to_comp: swr_coupler, to_pin: IN, label: "NO -> Ant", label_pos: [165.0, 66.0], label_ha: center, arrow: to, route: mid_x, mid_x: 164}
+  - {net_id: rf7_ant, net_class: rf_tx, from_comp: swr_coupler, from_pin: OUT, to_comp: antenna_port, to_pin: FEED, label: "", arrow: to, route: straight}
+  - {net_id: rf_nc, net_class: rf_tx, from_comp: tr_relay, from_pin: NC_LOAD, to_comp: dummy_load, to_pin: IN, label: "NC Default", label_pos: [122.0, 62.6], label_ha: center, arrow: to, route: mid_y, mid_y: 61}
+  - {net_id: rx1, net_class: rf_rx, from_comp: tr_relay, from_pin: RX_OUT, to_comp: rx_lna_filt, to_pin: RX_IN, label: "RX Path", label_pos: [108.0, 66.4], label_ha: center, arrow: to, route: mid_y, mid_y: 65}
+  - {net_id: rx2, net_class: rf_rx, from_comp: rx_lna_filt, from_pin: RX_OUT, to_comp: rx_sdr, to_pin: RF_IN, label: "RX", arrow: to, route: straight}
+  - {net_id: c_dsa, net_class: logic_digital, from_comp: safety_ctrl, from_pin: DSA_OUT, to_comp: step_atten, to_pin: CTRL, label: "DSA", label_pos: [38.2, 37.5], label_ha: center, arrow: to, route: mid_y, mid_y: 39}
+  - {net_id: c_p1, net_class: safety_interlock, from_comp: safety_ctrl, from_pin: P1_PTT, to_comp: driver_p1, to_pin: KEY, label: "P1 Key", label_pos: [79.5, 62.0], label_ha: center, arrow: to, route: mid_y, mid_y: 60}
+  - {net_id: c_p2, net_class: safety_interlock, from_comp: safety_ctrl, from_pin: P2_PTT, to_comp: final_pa, to_pin: PTT, label: "DE-9 Key", label_pos: [89.0, 50.0], label_ha: center, arrow: to, route: mid_y, mid_y: 60}
+  - {net_id: s_pa, net_class: analog_sense, from_comp: final_pa, from_pin: FLT, to_comp: safety_ctrl, to_pin: PA_FLT, label: "T/F", label_pos: [94.5, 49.0], label_ha: center, arrow: to, route: mid_y, mid_y: 38}
+  - {net_id: c_bcd, net_class: logic_digital, from_comp: safety_ctrl, from_pin: BCD_OUT, to_comp: lpf_bank, to_pin: BCD, label: "BCD", label_pos: [127.0, 49.0], label_ha: center, arrow: to, route: mid_y, mid_y: 61}
+  - {net_id: s_load, net_class: analog_sense, from_comp: dummy_load, from_pin: NTC, to_comp: safety_ctrl, to_pin: LOAD_T, label: "Load NTC", label_pos: [110.0, 39.5], label_ha: center, arrow: to, route: mid_y, mid_y: 38}
+  - {net_id: s_swr, net_class: analog_sense, from_comp: swr_coupler, from_pin: DET, to_comp: safety_ctrl, to_pin: SWR_IN, label: "FWD/REV", label_pos: [137.0, 39.0], label_ha: center, arrow: to, route: mid_y, mid_y: 37}
+  - {net_id: c_tr, net_class: safety_interlock, from_comp: safety_ctrl, from_pin: TR_DRV, to_comp: tr_relay, to_pin: COIL, label: "T/R + Sense", label_pos: [165.0, 30.0], label_ha: center, arrow: both, route: mid_x, mid_x: 156}
+callouts:
+  - {box: [5, 91, 170, 6.5], text: "DRIVE LADDER POWER BUDGET: P0 SDR (10-50 mW / +10..+17 dBm) -> DSA Step Guard -> P1 Driver (5 W / +37 dBm) -> P2 PA (100 W / +50 dBm) -> P3 LDMOS (1.5 kW / +61.8 dBm)", category: alert}
+tables: []
